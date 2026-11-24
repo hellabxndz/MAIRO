@@ -86,7 +86,7 @@ export function ScrollProgress() {
 }
 
 /** Phones only: the action stays in reach between the hero's box and the closing one. */
-export function MobileCta() {
+export function MobileCta({ label }: { label: string }) {
   const [show, setShow] = useState(false);
   useEffect(() => {
     const hero = document.getElementById("hero-website");
@@ -110,7 +110,7 @@ export function MobileCta() {
       aria-hidden={!show}
     >
       <Link href="#hero-website" tabIndex={show ? 0 : -1} className="cine-cta flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full text-[15.5px] font-semibold">
-        See my first ad <span aria-hidden>→</span>
+        {label} <span aria-hidden>→</span>
       </Link>
     </div>
   );

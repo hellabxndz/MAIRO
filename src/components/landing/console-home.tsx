@@ -12,6 +12,7 @@ import { HomeNav } from "@/components/cinematic/home/nav";
 import { Closing, ControlBand, ExampleRun, HowItWorks, PracticalFaq, PricingSimple, TheWork, VersusAgency } from "@/components/cinematic/home/scenes";
 import { AskMairoScene } from "@/components/cinematic/home/conversation";
 import { MobileCta, ScrollProgress } from "@/components/cinematic/home/live";
+import { HOME_COPY, PLAN_TEXT, type Locale } from "@/lib/i18n/home";
 
 // The homepage, v3 "Signal" (docs/DESIGN-SPEC-v3.md §7). Six things, once each:
 //
@@ -34,13 +35,13 @@ import { MobileCta, ScrollProgress } from "@/components/cinematic/home/live";
 // the owner's approval. The page reads the same without WebGL, without
 // script and under reduced motion.
 
-const SOLUTIONS = [
-  { href: "/solutions/local-services", label: "Local services" },
-  { href: "/solutions/appointments", label: "Appointments" },
-  { href: "/solutions/online-stores", label: "Online stores" },
-];
+// The same page in English ("/") and Spanish ("/es"): every word comes from
+// lib/i18n/home.ts, and the layout, links and figures are shared.
+const SOLUTIONS = ["/solutions/local-services", "/solutions/appointments", "/solutions/online-stores"];
 
-export function ConsoleHome() {
+export function ConsoleHome({ locale = "en" }: { locale?: Locale }) {
+  const t = HOME_COPY[locale];
+  const pt = PLAN_TEXT[locale];
   const toolsLive = USABLE_TOOLS().length > 0;
   // The two plans as they're enforced: prices from lib/plans, allowances
   // from the entitlement table the server checks — so the comparison can't
@@ -54,45 +55,47 @@ export function ConsoleHome() {
         tier: p.tier,
         name: p.name,
         price: `$${p.priceMonthly.toFixed(2)}`,
-        line: p.spendGuidance,
-        start: trial ? `${trial}-day free trial, then monthly` : "Billed monthly from the day you start",
+        line: pt.guidance?.[p.tier] ?? p.spendGuidance,
+        start: pt.start(trial),
         rows: [
-          ["Meta ad accounts", e.ad_account_limit === 1 ? "1" : `Up to ${e.ad_account_limit}`],
-          ["AI creative credits a month", String(e.studio_credits_monthly)],
-          ["Changes to your ads", e.autopilot ? "You approve them, or let Autopilot act inside your limits" : "MAIRO recommends; you approve each one"],
-          ["Team members", e.member_limit === 1 ? "Just you" : "Your team, with approval permissions"],
-          ["Campaigns", Number.isFinite(p.limits.campaigns) ? `Up to ${p.limits.campaigns}` : "Unlimited"],
+          pt.rows.accounts(e.ad_account_limit),
+          pt.rows.credits(e.studio_credits_monthly),
+          pt.rows.changes(e.autopilot),
+          pt.rows.members(e.member_limit),
+          pt.rows.campaigns(p.limits.campaigns),
         ] as [string, string][],
       };
     });
   return (
-    <div className={`${brandFont.className} relative isolate min-h-screen overflow-x-clip bg-[color:var(--v3-ink)] text-white`}>
+    // lang on the page's root, so screen readers and translators read the Spanish page as Spanish.
+    <div lang={t.lang} className={`${brandFont.className} relative isolate min-h-screen overflow-x-clip bg-[color:var(--v3-ink)] text-white`}>
       <CinematicBackdrop />
       <RevealOnScroll />
       <ScrollProgress />
-      <HomeNav />
+      <HomeNav t={t.nav} home={locale === "en" ? "/" : `/${locale}`} />
       <main className="relative z-10">
-        <CinematicHero />
-        <TheWork />
-        <HowItWorks />
-        <AskMairoScene />
-        <ExampleRun />
-        <ControlBand />
-        <VersusAgency />
-        <PricingSimple plans={plans} />
-        <PracticalFaq />
-        <Closing />
-        <nav aria-label="Built for" className="mx-auto flex w-full max-w-[1320px] flex-wrap items-center gap-x-6 gap-y-2 px-5 pb-16 sm:px-10 lg:px-16">
-          <span className="v3-label">Built for</span>
-          {SOLUTIONS.map((s) => (
-            <Link key={s.href} href={s.href} className="inline-flex min-h-11 items-center text-[14.5px] text-white/75 hover:text-white">
-              {s.label}
+        <CinematicHero t={t.hero} start={t.start} ad={t.heroAd} />
+        <TheWork t={t.work} />
+        <HowItWorks t={t.how} />
+        <AskMairoScene t={t.ask} />
+        <ExampleRun t={t.example} />
+        <ControlBand t={t.control} />
+        <VersusAgency t={t.versus} />
+        <PricingSimple plans={plans} t={t.pricing} />
+        <PracticalFaq t={t.faq} />
+        <Closing t={t.closing} start={t.start} />
+        <nav aria-label={t.builtFor.label} className="mx-auto flex w-full max-w-[1320px] flex-wrap items-center gap-x-6 gap-y-2 px-5 pb-16 sm:px-10 lg:px-16">
+          <span className="v3-label">{t.builtFor.label}</span>
+          {SOLUTIONS.map((href) => (
+            <Link key={href} href={href} className="inline-flex min-h-11 items-center text-[14.5px] text-white/75 hover:text-white">
+              {t.builtFor.items[href.replace("/solutions/", "")]}
             </Link>
           ))}
         </nav>
+        {t.englishNote && <p className="mx-auto w-full max-w-[1320px] px-5 pb-12 text-[13px] text-[color:var(--v3-text-3)] sm:px-10 lg:px-16">{t.englishNote}</p>}
       </main>
-      <MobileCta />
-      <SiteFooter toolsLive={toolsLive} />
+      <MobileCta label={t.mobileCta} />
+      <SiteFooter toolsLive={toolsLive} locale={locale} />
       <LandingBeacon variant="story" />
     </div>
   );

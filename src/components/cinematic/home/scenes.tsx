@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { WebsiteStart } from "./website-start";
 import { SHOWCASE_PHOTOS } from "@/components/home/showcase-photos";
+import type { HomeCopy } from "@/lib/i18n/home";
 
 // The homepage after the hero (docs/DESIGN-SPEC-v3.md §7): how it works,
 // one example, the two plans, and the closing line. The Field behind the
@@ -14,21 +15,8 @@ import { SHOWCASE_PHOTOS } from "@/components/home/showcase-photos";
 // Nothing here is a claim about results: the example is a fictional business
 // with sample figures, and it says so where the figures are.
 
-const STEPS = [
-  { n: "01", title: "Analyze", text: "MAIRO reads your website and what you tell it: what you sell, who buys it, what makes you different." },
-  { n: "02", title: "Create", text: "It writes the campaign and makes the ads — pictures, headlines, copy — for you to approve or change." },
-  { n: "03", title: "Track", text: "It runs them on Facebook and Instagram, reads the results from Meta and tells you what's working." },
-];
-
-/** What each step looks like in MAIRO — an example readout beside the Field (fictional business). */
-const READOUT: { title: string; rows: [string, string][] }[] = [
-  { title: "Reading lumenskin.com", rows: [["Sells", "Skincare · 12 products"], ["Best seller", "Hydrating serum"], ["Customers", "Women 25–45, Austin"], ["Different", "Small-batch, local"]] },
-  { title: "Making your ads", rows: [["Headline", "Skin that drinks it in."], ["Picture", "Serum on a pale pink set"], ["Placements", "Instagram feed · Stories"], ["Status", "Waiting for your approval"]] },
-  { title: "Last 30 days", rows: [["Spent", "$600"], ["Purchases", "42"], ["Revenue (Meta)", "$2,310"], ["Tracking", "Working"]] },
-];
-
-function StepReadout({ step }: { step: number }) {
-  const r = READOUT[step];
+function StepReadout({ step, t }: { step: number; t: HomeCopy["how"] }) {
+  const r = t.readout[step];
   return (
     <div className="pointer-events-none absolute bottom-[9svh] right-5 hidden w-[300px] sm:right-10 sm:block lg:right-16" aria-hidden>
       <div key={step} className="v3-tick rounded-[20px] border border-[color:var(--v3-line)] bg-[color:var(--v3-ink)]/85 p-4">
@@ -37,7 +25,7 @@ function StepReadout({ step }: { step: number }) {
             <span className="v3-dot v3-breathe" />
             {r.title}
           </p>
-          <span className="v3-label !text-[9.5px]">Example</span>
+          <span className="v3-label !text-[9.5px]">{t.example}</span>
         </div>
         <dl className="mt-3 space-y-1.5">
           {r.rows.map(([k, v]) => (
@@ -78,8 +66,9 @@ function useStep(ref: React.RefObject<HTMLElement | null>, count: number) {
   return step;
 }
 
-export function HowItWorks() {
+export function HowItWorks({ t }: { t: HomeCopy["how"] }) {
   const ref = useRef<HTMLElement>(null);
+  const STEPS = t.steps.map((x, i) => ({ ...x, n: `0${i + 1}` }));
   const step = useStep(ref, STEPS.length);
   return (
     <section
@@ -94,12 +83,12 @@ export function HowItWorks() {
       className="relative h-[300vh] scroll-mt-0"
     >
       <div className="sticky top-0 flex min-h-[100svh] items-end pb-[8svh] sm:items-center sm:pb-0">
-        <StepReadout step={step} />
+        <StepReadout step={step} t={t} />
         <div className="mx-auto w-full max-w-[1320px] px-5 sm:px-10 lg:px-16">
           <div className="max-w-[520px]">
-            <p className="v3-label">How it works</p>
+            <p className="v3-label">{t.label}</p>
             <h2 id="how-title" className="v3-display mt-5 text-[clamp(40px,6vw,96px)] text-white">
-              Three things
+              {t.title}
             </h2>
             <div aria-hidden className="mt-8 h-px w-full bg-[color:var(--v3-line)] sm:mt-10">
               <div className="h-px bg-[color:var(--v3-signal)] transition-[width] duration-500 [transition-timing-function:var(--ease-mairo)]" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
@@ -126,49 +115,43 @@ export function HowItWorks() {
   );
 }
 
-const SAMPLE = [
-  { label: "Spent", value: "$600" },
-  { label: "Purchases", value: "42" },
-  { label: "Revenue", value: "$2,310" },
-  { label: "Return on ad spend", value: "3.85×" },
-];
-
-export function ExampleRun() {
+export function ExampleRun({ t }: { t: HomeCopy["example"] }) {
   return (
     <section id="example" aria-labelledby="example-title" className="relative bg-[color:var(--v3-ink)] py-[clamp(96px,14vw,200px)]">
       <div className="mx-auto w-full max-w-[1320px] px-5 sm:px-10 lg:px-16">
-        <p data-reveal className="v3-label">Example · fictional business</p>
+        <p data-reveal className="v3-label">{t.label}</p>
         <h2 id="example-title" data-reveal className="v3-display mt-5 text-[clamp(40px,6vw,96px)] text-white">
-          One sentence in,
-          <br />a campaign out
+          {t.title[0]}
+          <br />
+          {t.title[1]}
         </h2>
         <div className="mt-14 grid gap-4 lg:grid-cols-[1fr_1.1fr_1fr]">
           <div data-reveal className="flex flex-col rounded-[24px] border border-[color:var(--v3-line)] bg-[color:var(--v3-ink-2)] p-6">
-            <p className="v3-label">You type</p>
+            <p className="v3-label">{t.youType}</p>
             <p className="mt-5 text-[clamp(20px,1.9vw,26px)] font-medium leading-snug tracking-[-0.02em] text-white">
-              &ldquo;Promote our new hydrating serum to women 25–45 near Austin. $20 a day.&rdquo;
+              {t.prompt}
             </p>
-            <p className="mt-auto pt-8 text-[13px] text-[color:var(--v3-text-3)]">Lumen Skin — a fictional brand.</p>
+            <p className="mt-auto pt-8 text-[13px] text-[color:var(--v3-text-3)]">{t.brand}</p>
           </div>
           <div data-reveal className="flex flex-col rounded-[24px] border border-[color:var(--v3-line)] bg-[color:var(--v3-ink-2)] p-5">
             <div className="flex items-baseline justify-between px-1">
-              <p className="v3-label">MAIRO makes</p>
-              <p className="text-[12px] text-[color:var(--v3-text-3)]">Instagram feed</p>
+              <p className="v3-label">{t.makes}</p>
+              <p className="text-[12px] text-[color:var(--v3-text-3)]">{t.placement}</p>
             </div>
             <div className="v3-develop relative mt-4 aspect-square overflow-hidden rounded-[16px]">
-              <Image src="/showcase/skincare.jpg" alt="Example ad picture: two serum bottles on a pale pink set" fill sizes="(max-width: 1024px) 92vw, 400px" className="object-cover" />
+              <Image src="/showcase/skincare.jpg" alt={t.imageAlt} fill sizes="(max-width: 1024px) 92vw, 400px" className="object-cover" />
             </div>
-            <p className="mt-4 px-1 text-[18px] font-semibold tracking-[-0.02em] text-white">Skin that drinks it in.</p>
-            <p className="mt-1 px-1 text-[13.5px] leading-relaxed text-[color:var(--v3-text-2)]">Lightweight hydration that lasts all day. Made in small batches in Austin.</p>
+            <p className="mt-4 px-1 text-[18px] font-semibold tracking-[-0.02em] text-white">{t.headline}</p>
+            <p className="mt-1 px-1 text-[13.5px] leading-relaxed text-[color:var(--v3-text-2)]">{t.text}</p>
             <p className="mt-4 inline-flex items-center gap-2 px-1 text-[12.5px] text-white/70">
               <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-amber-300" />
-              Waiting for your approval
+              {t.waiting}
             </p>
           </div>
           <div data-reveal className="flex flex-col rounded-[24px] border border-[color:var(--v3-line)] bg-[color:var(--v3-ink-2)] p-6">
-            <p className="v3-label">After 30 days</p>
+            <p className="v3-label">{t.after}</p>
             <dl className="mt-4">
-              {SAMPLE.map((s) => (
+              {t.figures.map((s) => (
                 <div key={s.label} className="flex items-baseline justify-between border-b border-[color:var(--v3-line)] py-5">
                   <dt className="text-[14px] text-[color:var(--v3-text-2)]">{s.label}</dt>
                   <dd className="text-[clamp(26px,2.4vw,34px)] font-semibold tracking-[-0.035em] text-white">{s.value}</dd>
@@ -176,7 +159,7 @@ export function ExampleRun() {
               ))}
             </dl>
             <p className="mt-auto pt-6 text-[12.5px] leading-relaxed text-[color:var(--v3-text-3)]">
-              Sample figures for a fictional brand, to show the layout — not a result or a promise. Your own numbers come from your Meta ad account.
+              {t.footnote}
             </p>
           </div>
         </div>
@@ -186,17 +169,12 @@ export function ExampleRun() {
 }
 
 /** What stays in the owner's hands, as big as the headline says it. */
-export function ControlBand() {
-  const lines = [
-    { t: "You approve every dollar", s: "Nothing launches or spends more without your yes." },
-    { t: "Your own Meta account", s: "Campaigns run in your ad account. You can see and stop everything." },
-    { t: "Inside your limits", s: "Daily maximum, your area, your rules — checked before every change." },
-    { t: "Pause any time", s: "One tap stops Autopilot. MAIRO keeps watching and recommending." },
-  ];
+export function ControlBand({ t }: { t: HomeCopy["control"] }) {
+  const lines = t.lines;
   return (
     <section id="control" aria-labelledby="control-title" className="relative scroll-mt-20 border-y border-[color:var(--v3-line)] bg-[color:var(--v3-ink)] py-[clamp(80px,11vw,160px)]">
       <div className="mx-auto w-full max-w-[1320px] px-5 sm:px-10 lg:px-16">
-        <h2 id="control-title" data-reveal className="v3-label">MAIRO runs your ads, you stay in control</h2>
+        <h2 id="control-title" data-reveal className="v3-label">{t.title}</h2>
         <ul className="mt-10 divide-y divide-[color:var(--v3-line)]">
           {lines.map((l) => (
             <li key={l.t} data-reveal className="v3-row grid gap-2 py-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,380px)] sm:items-baseline sm:gap-10 sm:py-8">
@@ -214,19 +192,19 @@ export function ControlBand() {
 
 export type PricePlan = { tier: string; name: string; price: string; line: string; start: string; rows: [string, string][] };
 
-export function PricingSimple({ plans }: { plans: PricePlan[] }) {
+export function PricingSimple({ plans, t }: { plans: PricePlan[]; t: HomeCopy["pricing"] }) {
   return (
     <section id="pricing" aria-labelledby="pricing-title" className="relative bg-[color:var(--v3-ink)] py-[clamp(96px,14vw,200px)]">
       <div className="mx-auto w-full max-w-[1320px] px-5 sm:px-10 lg:px-16">
         <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
           <div>
-            <p data-reveal className="v3-label">Pricing</p>
+            <p data-reveal className="v3-label">{t.label}</p>
             <h2 id="pricing-title" data-reveal className="v3-display mt-5 text-[clamp(40px,6vw,96px)] text-white">
-              Two plans
+              {t.title}
             </h2>
           </div>
           <p data-reveal className="max-w-[420px] text-[15.5px] leading-relaxed text-[color:var(--v3-text-2)]">
-            Seeing your first ad is free. The subscription is MAIRO&rsquo;s fee for making and running your campaigns. Your ad spend is separate: you set it, and Meta charges it to your own ad account.
+            {t.body}
           </p>
         </div>
         <div className="mt-12 grid gap-4 md:grid-cols-2">
@@ -234,13 +212,13 @@ export function PricingSimple({ plans }: { plans: PricePlan[] }) {
             <div key={p.tier} data-reveal className="flex flex-col rounded-[28px] border border-[color:var(--v3-line)] bg-[color:var(--v3-ink-2)] p-7 sm:p-9">
               <div className="flex items-baseline justify-between gap-4">
                 <h3 className="text-[19px] font-semibold tracking-[-0.02em] text-white">{p.name}</h3>
-                {i === 0 && <span className="v3-label">Most businesses</span>}
+                {i === 0 && <span className="v3-label">{t.most}</span>}
               </div>
               <p className="mt-8 flex items-baseline gap-2">
                 <span className="text-[clamp(48px,5vw,68px)] font-semibold tracking-[-0.05em] text-white">{p.price}</span>
-                <span className="text-[14px] text-[color:var(--v3-text-3)]">/ month</span>
+                <span className="text-[14px] text-[color:var(--v3-text-3)]">{t.perMonth}</span>
               </p>
-              <p className="mt-1 text-[13px] text-[color:var(--v3-text-3)]">+ your Meta ad spend, paid to Meta · {p.start}</p>
+              <p className="mt-1 text-[13px] text-[color:var(--v3-text-3)]">{t.plusSpend} · {p.start}</p>
               <p className="mt-4 text-[15px] text-[color:var(--v3-text-2)]">{p.line}</p>
               <dl className="mt-7 divide-y divide-[color:var(--v3-line)] border-t border-[color:var(--v3-line)]">
                 {p.rows.map(([k, v]) => (
@@ -255,13 +233,13 @@ export function PricingSimple({ plans }: { plans: PricePlan[] }) {
         </div>
         <div data-reveal className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
           <a href="#hero-website" className="cine-cta inline-flex min-h-[52px] items-center gap-2 rounded-full px-7 text-[15.5px] font-semibold">
-            See my first ad <span aria-hidden>→</span>
+            {t.cta} <span aria-hidden>→</span>
           </a>
-          <nav aria-label="Plan details" className="flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-[color:var(--v3-text-2)]">
-            <Link href="/pricing" className="underline decoration-white/25 underline-offset-4 hover:text-white">Compare everything in each plan</Link>
-            <span>You approve every launch</span>
-            <span>Your own Meta ad account</span>
-            <span>Cancel any time</span>
+          <nav aria-label={t.detailsLabel} className="flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-[color:var(--v3-text-2)]">
+            <Link href="/pricing" className="underline decoration-white/25 underline-offset-4 hover:text-white">{t.compare}</Link>
+            {t.chips.map((c) => (
+              <span key={c}>{c}</span>
+            ))}
           </nav>
         </div>
       </div>
@@ -269,17 +247,17 @@ export function PricingSimple({ plans }: { plans: PricePlan[] }) {
   );
 }
 
-export function Closing() {
+export function Closing({ t, start }: { t: HomeCopy["closing"]; start: HomeCopy["start"] }) {
   return (
     <section aria-labelledby="close-title" data-scene="5:5" data-scene-y="0.36" data-scene-ym="0.5" data-scene-dim="0.8" className="relative flex min-h-[100svh] items-end pb-[10svh]">
       <div className="mx-auto w-full max-w-[1320px] px-5 sm:px-10 lg:px-16">
         <h2 id="close-title" data-reveal className="v3-display text-[clamp(48px,9vw,160px)] text-white">
-          Start with
+          {t.title[0]}
           <br />
-          your website
+          {t.title[1]}
         </h2>
         <div data-reveal className="mt-10 max-w-[620px]">
-          <WebsiteStart id="close-website" />
+          <WebsiteStart id="close-website" t={start} />
         </div>
       </div>
     </section>
@@ -294,40 +272,42 @@ export function Closing() {
 // renders made for this page (showcase-photos.ts) — never a customer's
 // product — and every card says "Sample".
 
+// The brands and formats are the same in every language; the words come from the dictionary.
 const WORK = [
-  { key: "online", brand: "Kiln & Co", format: "Feed · 1:1", aspect: "aspect-square", headline: "The gift that gets used every morning", idea: "Offer first", why: "Leads with the gift box, because a ready-to-give set is the reason to buy now." },
-  { key: "local", brand: "Harbour Plumbing", format: "Feed · 4:5", aspect: "aspect-[4/5]", headline: "Leak under the sink? Fixed today.", idea: "Problem first", why: "Opens on the problem customers call about most, then answers it in four words." },
-  { key: "fitness", brand: "Ironhouse", format: "Stories · 9:16", aspect: "aspect-[9/16]", headline: "Everything you need. Nothing you don't.", idea: "Show the product", why: "Shows exactly what arrives, so people who are comparing don't have to guess." },
-  { key: "furniture", brand: "Sage & Oak", format: "Feed · 4:5", aspect: "aspect-[4/5]", headline: "Picture it in your living room", idea: "Picture the outcome", why: "A real room, in afternoon light, so people imagine it in theirs before they see a price." },
+  { key: "online", brand: "Kiln & Co", format: "Feed · 1:1", aspect: "aspect-square" },
+  { key: "local", brand: "Harbour Plumbing", format: "Feed · 4:5", aspect: "aspect-[4/5]" },
+  { key: "fitness", brand: "Ironhouse", format: "Stories · 9:16", aspect: "aspect-[9/16]" },
+  { key: "furniture", brand: "Sage & Oak", format: "Feed · 4:5", aspect: "aspect-[4/5]" },
 ] as const;
 
-export function TheWork() {
+export function TheWork({ t }: { t: HomeCopy["work"] }) {
   return (
     <section id="work" aria-labelledby="work-title" className="relative scroll-mt-20 bg-[color:var(--v3-ink)] py-[clamp(80px,11vw,160px)]">
       <div className="mx-auto w-full max-w-[1320px] px-5 sm:px-10 lg:px-16">
         <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-5">
           <div>
-            <p data-reveal className="v3-label">The work · sample ads for fictional brands</p>
+            <p data-reveal className="v3-label">{t.label}</p>
             <h2 id="work-title" data-reveal className="v3-display mt-5 text-[clamp(40px,6vw,96px)] text-white">
-              Different ideas,
+              {t.title[0]}
               <br />
-              not one ad four ways
+              {t.title[1]}
             </h2>
           </div>
           <p data-reveal className="max-w-[420px] text-[15.5px] leading-relaxed text-[color:var(--v3-text-2)]">
-            MAIRO changes the idea, not just the colour: the offer, the problem, the product or the outcome — each in the format it&rsquo;ll run in, with the reason it might work.
+            {t.body}
           </p>
         </div>
         <ul className="mt-12 grid items-end gap-x-4 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-          {WORK.map((w) => {
+          {WORK.map((base) => {
+            const w = { ...base, ...t.items[base.key] };
             const photo = SHOWCASE_PHOTOS[w.key];
             return (
               <li key={w.key} data-reveal className="min-w-0">
                 <div className={`relative ${w.aspect} overflow-hidden rounded-[18px] border border-[color:var(--v3-line)] bg-[color:var(--v3-ink-2)]`}>
-                  {photo && <Image src={photo.src} alt={photo.alt} fill sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 300px" className="object-cover" style={photo.focus ? { objectPosition: photo.focus } : undefined} />}
-                  <span className="absolute left-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-white/90">Sample</span>
+                  {photo && <Image src={photo.src} alt={t.alts?.[w.key] ?? photo.alt} fill sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 300px" className="object-cover" style={photo.focus ? { objectPosition: photo.focus } : undefined} />}
+                  <span className="absolute left-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-white/90">{t.sample}</span>
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-4 pt-12">
-                    <p className="text-[11.5px] text-white/70">{w.brand} · Sponsored</p>
+                    <p className="text-[11.5px] text-white/70">{w.brand} · {t.sponsored}</p>
                     <p className="mt-1 text-[17px] font-semibold leading-snug tracking-[-0.01em] text-white">{w.headline}</p>
                   </div>
                 </div>
@@ -351,22 +331,15 @@ export function TheWork() {
 // does: who pays Meta, what access MAIRO gets, what needs approval, and what
 // they need to begin.
 
-const FAQ = [
-  { q: "Who pays for the ads?", a: "You do, directly to Meta. Ad spend is charged to your own Meta ad account at the budget you approve. MAIRO's subscription is separate and covers making and running your campaigns — MAIRO never takes a cut of your ad spend." },
-  { q: "What access does MAIRO get to my Meta account?", a: "You sign in with Facebook and choose the ad account and Page MAIRO may use. Campaigns are created in your account, where you can see, pause or stop them in Ads Manager. You can disconnect MAIRO at any time." },
-  { q: "Does anything go live without my approval?", a: "No launch, new ad or budget increase happens without your yes, and MAIRO shows the exact ad, budget, schedule and destination first. On Scale you can let Autopilot make smaller changes inside limits you set; it never raises your total budget." },
-  { q: "What do I need to get started?", a: "Just your website to see your first ad. To run it: a free account, a MAIRO plan, and a Meta ad account with a payment method and a Facebook Page. Online stores also need purchase tracking — MAIRO checks it before a sales campaign launches." },
-];
-
-export function PracticalFaq() {
+export function PracticalFaq({ t }: { t: HomeCopy["faq"] }) {
   return (
     <section id="faq" aria-labelledby="faq-title" className="relative scroll-mt-20 bg-[color:var(--v3-ink)] pb-[clamp(64px,9vw,128px)]">
       <div className="mx-auto grid w-full max-w-[1320px] gap-10 px-5 sm:px-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:px-16">
         <h2 id="faq-title" data-reveal className="v3-display text-[clamp(32px,4vw,56px)] text-white">
-          Before you start
+          {t.title}
         </h2>
         <div className="divide-y divide-[color:var(--v3-line)] border-y border-[color:var(--v3-line)]">
-          {FAQ.map((f) => (
+          {t.items.map((f) => (
             <details key={f.q} data-reveal className="group py-5">
               <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-6 text-[17px] font-medium text-white">
                 {f.q}
@@ -387,34 +360,26 @@ export function PracticalFaq() {
 // agencies (they vary too much to quote honestly) and no claimed savings or
 // results; MAIRO's own column is only what the product does and enforces.
 
-const VERSUS: [string, string, string][] = [
-  ["Who makes the ads", "An account team, on their schedule", "MAIRO, from your website and your results — ready in minutes"],
-  ["What you pay", "Often a monthly retainer, sometimes a share of your ad spend", "One flat MAIRO plan. Your ad spend goes to Meta, never through MAIRO"],
-  ["Whose ad account", "Sometimes theirs", "Always yours — you can see and stop everything in Ads Manager"],
-  ["What needs your yes", "Varies by agency", "Every launch, every new ad and every budget increase"],
-  ["How it improves", "Monthly reports and calls", "MAIRO reads your results every day and proposes the next test for you to approve"],
-];
-
-export function VersusAgency() {
+export function VersusAgency({ t }: { t: HomeCopy["versus"] }) {
   return (
     <section id="versus" aria-labelledby="versus-title" className="relative scroll-mt-20 bg-[color:var(--v3-ink)] py-[clamp(80px,11vw,160px)]">
       <div className="mx-auto w-full max-w-[1320px] px-5 sm:px-10 lg:px-16">
-        <p data-reveal className="v3-label">MAIRO or an agency</p>
+        <p data-reveal className="v3-label">{t.label}</p>
         <h2 id="versus-title" data-reveal className="v3-display mt-5 max-w-[900px] text-[clamp(40px,6vw,96px)] text-white">
-          The work of an ad team, without handing over the keys
+          {t.title}
         </h2>
         <div data-reveal className="mt-12 overflow-hidden rounded-[24px] border border-[color:var(--v3-line)]">
           <table className="w-full text-left">
-            <caption className="sr-only">How MAIRO compares with a typical agency</caption>
+            <caption className="sr-only">{t.caption}</caption>
             <thead>
               <tr className="border-b border-[color:var(--v3-line)] text-[13px] text-[color:var(--v3-text-3)]">
-                <th scope="col" className="hidden px-5 py-4 font-normal sm:table-cell sm:w-[24%]"><span className="sr-only">Question</span></th>
-                <th scope="col" className="px-5 py-4 font-normal">A typical agency</th>
+                <th scope="col" className="hidden px-5 py-4 font-normal sm:table-cell sm:w-[24%]"><span className="sr-only">{t.question}</span></th>
+                <th scope="col" className="px-5 py-4 font-normal">{t.agency}</th>
                 <th scope="col" className="px-5 py-4 font-medium text-white">MAIRO</th>
               </tr>
             </thead>
             <tbody>
-              {VERSUS.map(([q, agency, mairo]) => (
+              {t.rows.map(([q, agency, mairo]) => (
                 <tr key={q} className="border-b border-[color:var(--v3-line)] last:border-b-0 align-top">
                   <th scope="row" className="hidden px-5 py-5 text-[14.5px] font-medium text-white sm:table-cell">{q}</th>
                   <td className="px-5 py-5 text-[14.5px] leading-relaxed text-[color:var(--v3-text-3)]">
@@ -430,7 +395,7 @@ export function VersusAgency() {
             </tbody>
           </table>
         </div>
-        <p data-reveal className="mt-4 text-[13px] text-[color:var(--v3-text-3)]">Agencies differ; this describes how the work is commonly set up, not any particular one.</p>
+        <p data-reveal className="mt-4 text-[13px] text-[color:var(--v3-text-3)]">{t.footnote}</p>
       </div>
     </section>
   );

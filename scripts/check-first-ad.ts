@@ -32,7 +32,7 @@ const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 console.log("— the homepage's one action —");
 {
   const start = read("src/components/cinematic/home/website-start.tsx");
-  ok("the button says what the visitor gets", /label = "See my first ad"/.test(start));
+  ok("the button says what the visitor gets", /const label = t\.label;/.test(start) && /label: "See my first ad"/.test(read("src/lib/i18n/home.ts")) && /label: "Ver mi primer anuncio"/.test(read("src/lib/i18n/home.ts")));
   ok("it sends the website and generate=1 to /preview", /action="\/preview"/.test(start) && /name="generate" value="1"/.test(start) && /name="website"/.test(start));
   ok("the click is counted (no URL, no text)", /track\(\{ name: "hero_cta", props: \{ cta: "first_ad"/.test(start));
   const page = read("src/app/preview/page.tsx");

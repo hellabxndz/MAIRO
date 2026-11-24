@@ -20,10 +20,20 @@ function classicShare(): number {
   return Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : 0;
 }
 
+// A visitor who chose Spanish with the homepage's language button is sent
+// to /es when they come back to "/". Crawlers never are, so "/" is always
+// indexed in English; choosing English (or ?lang=en) clears it.
+const LANG_COOKIE = "mairo_lang"; // lib/i18n/home.ts
+
 function landing(req: NextRequest): NextResponse {
+  const bot = BOT.test(req.headers.get("user-agent") ?? "");
+  if (!bot && req.cookies.get(LANG_COOKIE)?.value === "es" && req.nextUrl.searchParams.get("lang") !== "en") {
+    const to = req.nextUrl.clone();
+    to.pathname = "/es";
+    return NextResponse.redirect(to, 307);
+  }
   const forced = req.nextUrl.searchParams.get("hero");
   const saved = req.cookies.get(HERO_COOKIE)?.value;
-  const bot = BOT.test(req.headers.get("user-agent") ?? "");
   let variant: "story" | "classic";
   let set = false;
   if (forced === "story" || forced === "classic") {

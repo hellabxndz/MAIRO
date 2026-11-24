@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { SHOWCASE_PHOTOS } from "@/components/home/showcase-photos";
+import type { HomeCopy } from "@/lib/i18n/home";
 
 // The hero's proof: the work MAIRO delivers, at a readable size — one sample
 // ad for a fictional brand, and the three moments of working with MAIRO on
@@ -13,13 +13,8 @@ import { SHOWCASE_PHOTOS } from "@/components/home/showcase-photos";
 // Without JavaScript, and under reduced motion, it rests on "approve" — the
 // moment the owner controls — with every step listed and selectable.
 
-const STATES = [
-  { key: "make", step: "MAIRO makes the ad", title: "Made from lumenskin.com", detail: "Picture, headline and copy for the Instagram feed, at 4:5." },
-  { key: "approve", step: "You approve it", title: "Waiting for your approval", detail: "$20 a day · your Meta ad account · nothing runs until you say yes." },
-  { key: "learn", step: "MAIRO reads the result", title: "First 7 days: 11 purchases at $12.73 each", detail: "Next test: the same serum in a 6-second video, against this ad." },
-] as const;
-
-export function HeroAd() {
+export function HeroAd({ t }: { t: HomeCopy["heroAd"] }) {
+  const STATES = t.states;
   const [i, setI] = useState(1);
   const [auto, setAuto] = useState(false);
 
@@ -33,34 +28,34 @@ export function HeroAd() {
     if (!auto) return;
     const t = window.setTimeout(() => setI((n) => (n + 1) % STATES.length), i === 1 ? 3400 : 2800);
     return () => window.clearTimeout(t);
-  }, [auto, i]);
+  }, [auto, i, STATES.length]);
 
   const s = STATES[i];
   return (
-    <figure className="mx-auto w-full max-w-[420px] lg:max-w-[340px]" aria-label="A sample ad MAIRO made for a fictional brand, and the three steps of working with MAIRO on it">
+    <figure className="mx-auto w-full max-w-[420px] lg:max-w-[340px]" aria-label={t.figure}>
       <div className="overflow-hidden rounded-[22px] border border-[color:var(--v3-line-strong)] bg-white text-[#111] shadow-[0_40px_120px_-40px_rgba(255,255,255,0.18)]">
         <div className="flex items-center gap-2.5 px-3.5 py-3">
           <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-full bg-[#111] text-[12px] font-semibold text-white">L</span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[13.5px] font-semibold">lumenskin</p>
-            <p className="text-[11.5px] text-[#737373]">Sponsored</p>
+            <p className="text-[11.5px] text-[#737373]">{t.sponsored}</p>
           </div>
-          <span className="rounded-full bg-[#f2f2f2] px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#555]">Sample</span>
+          <span className="rounded-full bg-[#f2f2f2] px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#555]">{t.sample}</span>
         </div>
         <div className="relative aspect-[4/5] w-full">
-          <Image src="/showcase/skincare.jpg" alt={SHOWCASE_PHOTOS.skincare?.alt ?? "Sample ad picture: skincare bottles on a blush backdrop"} fill priority sizes="(max-width: 1024px) 92vw, 420px" className="object-cover" />
+          <Image src="/showcase/skincare.jpg" alt={t.imageAlt} fill priority sizes="(max-width: 1024px) 92vw, 420px" className="object-cover" />
         </div>
         <div className="flex items-center justify-between border-b border-[#efefef] px-3.5 py-2.5">
-          <span className="text-[13px] font-semibold">Shop now</span>
+          <span className="text-[13px] font-semibold">{t.shopNow}</span>
           <span aria-hidden className="text-[14px] text-[#737373]">›</span>
         </div>
         <figcaption className="px-3.5 py-3 text-[13.5px] leading-snug">
-          <span className="font-semibold">lumenskin</span> Skin that drinks it in. Lightweight hydration that lasts all day — made in small batches in Austin.
+          <span className="font-semibold">lumenskin</span> {t.caption}
         </figcaption>
       </div>
 
       {/* The three moments. The list is the control; the card below says what's happening now. */}
-      <ol className="mt-4 grid grid-cols-3 gap-1.5" aria-label="Working with MAIRO on this ad">
+      <ol className="mt-4 grid grid-cols-3 gap-1.5" aria-label={t.stepsLabel}>
         {STATES.map((x, n) => (
           <li key={x.key}>
             <button
@@ -85,7 +80,7 @@ export function HeroAd() {
         </p>
         <p className="mt-1 text-[13px] leading-relaxed text-white/60">{s.detail}</p>
       </div>
-      <p className="mt-2 px-1 text-[11.5px] leading-relaxed text-white/45">Sample campaign for Lumen Skin, a fictional brand. The figures show the layout — not a result or a promise.</p>
+      <p className="mt-2 px-1 text-[11.5px] leading-relaxed text-white/45">{t.footnote}</p>
     </figure>
   );
 }

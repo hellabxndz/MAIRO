@@ -115,15 +115,20 @@ check("the core moves only for real operations: each report sits on a real pendi
 
 check("the pages read without the particles: real headings, decorative canvas, a fallback", () => {
   const hero = read("src/components/cinematic/home/hero.tsx");
+  // The words live in the dictionary (both languages); the components render them.
+  const words = read("src/lib/i18n/home.ts");
   assert.match(hero, /<h1 id="hero-title"/);
-  assert.match(hero, /Your AI advertising department\./);
-  assert.match(hero, /Without the agency fees\./);
+  assert.match(hero, /\{t\.title\}/);
+  assert.match(words, /title: "Your AI advertising department\."/);
+  assert.match(words, /titleSoft: "Without the agency fees\."/);
   // The hero's ad is a labelled sample, and it rests (no loop) under reduced motion.
   const ad = read("src/components/cinematic/home/hero-ad.tsx");
-  assert.match(ad, />Sample</);
-  assert.match(ad, /Sample campaign for Lumen Skin, a fictional brand/);
+  assert.match(ad, />\{t\.sample\}</);
+  assert.match(words, /sample: "Sample"/);
+  assert.match(words, /Sample campaign for Lumen Skin, a fictional brand/);
+  assert.match(words, /Campaña de muestra para Lumen Skin, una marca ficticia/);
   assert.match(ad, /prefers-reduced-motion: reduce\)"\)\.matches\) return/);
-  assert.match(hero, /<WebsiteStart id="hero-website" \/>/);
+  assert.match(hero, /<WebsiteStart id="hero-website" t=\{start\} \/>/);
   // The website box is a plain GET form into the free plan: it works before script.
   const start = read("src/components/cinematic/home/website-start.tsx");
   assert.match(start, /action="\/preview" method="get"/);
@@ -132,9 +137,9 @@ check("the pages read without the particles: real headings, decorative canvas, a
   assert.match(stage, /aria-hidden=\{label \? undefined : true\}/);
   assert.match(stage, /if \(failed\) return <>\{fallback\}<\/>/);
   assert.match(stage, /prefers-reduced-motion/);
-  const scenes = read("src/components/cinematic/home/scenes.tsx");
-  assert.match(scenes, /Example · fictional business/);
-  assert.match(scenes, /Sample figures for a fictional brand/);
+  assert.match(words, /label: "Example · fictional business"/);
+  assert.match(words, /Sample figures for a fictional brand/);
+  assert.match(words, /Cifras de muestra para una marca ficticia/);
 });
 
 check("Signal: no blue anywhere in the Field, the core or the homepage — white lines and one lime", () => {
@@ -146,7 +151,9 @@ check("Signal: no blue anywhere in the Field, the core or the homepage — white
 
 check("v3.1: the live touches are honest, labelled, and still under reduced motion", () => {
   const convo = read("src/components/cinematic/home/conversation.tsx");
-  assert.match(convo, /Example · fictional business/, "the MAIRO conversation is labelled as an example");
+  assert.match(convo, /\{t\.example\}/, "the MAIRO conversation is labelled as an example");
+  assert.match(read("src/lib/i18n/home.ts"), /example: "Example · fictional business"/);
+  assert.match(read("src/lib/i18n/home.ts"), /example: "Ejemplo · negocio ficticio"/);
   assert.match(convo, /inert/, "its buttons do nothing");
   assert.match(convo, /prefers-reduced-motion: reduce\)"\)\.matches\) return/, "it doesn't animate under reduced motion");
   assert.doesNotMatch(convo, /useState\(\(\) =>/, "no browser-only first render (hydration)");
@@ -161,7 +168,7 @@ check("v3.1: the live touches are honest, labelled, and still under reduced moti
     assert.ok(at > welcome && at < welcomeEnd, `${name} only animates when motion is welcome`);
   }
   const scenes = read("src/components/cinematic/home/scenes.tsx");
-  assert.match(scenes, /<span className="v3-label !text-\[9\.5px\]">Example<\/span>/, "the step readouts are labelled as examples");
+  assert.match(scenes, /<span className="v3-label !text-\[9\.5px\]">\{t\.example\}<\/span>/, "the step readouts are labelled as examples");
   // Typing stirs the Field and nothing else: the form is still a plain GET to /preview.
   const start = read("src/components/cinematic/home/website-start.tsx");
   assert.match(start, /window\.dispatchEvent\(new CustomEvent\(FIELD_EVENT/);

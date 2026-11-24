@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FIELD_EVENT } from "@/lib/cinematic/field-event";
 import { heroVariant, track } from "@/lib/analytics/track";
+import type { HomeCopy } from "@/lib/i18n/home";
 
 // The one action on the homepage: a business's website, straight into its
 // first ad. /preview reads ?website= and, with ?generate=1, reads the site and
@@ -18,13 +19,14 @@ const stir = (text: string) => {
   window.dispatchEvent(new CustomEvent(FIELD_EVENT, { detail: { energy: Math.min(1, 0.35 + text.length / 24), text } }));
 };
 
-export function WebsiteStart({ id, label = "See my first ad" }: { id: string; label?: string }) {
+export function WebsiteStart({ id, t }: { id: string; t: HomeCopy["start"] }) {
+  const label = t.label;
   return (
     <div>
       <form action="/preview" method="get" onSubmit={() => track({ name: "hero_cta", props: { cta: "first_ad", variant: heroVariant() } })} className="flex flex-col gap-2 rounded-[30px] border border-[color:var(--v3-line-strong)] bg-[color:var(--v3-ink)] p-1.5 sm:flex-row sm:items-center sm:rounded-full">
         <input type="hidden" name="generate" value="1" />
         <label htmlFor={id} className="sr-only">
-          Your business website
+          {t.inputLabel}
         </label>
         <input
           id={id}
@@ -33,7 +35,7 @@ export function WebsiteStart({ id, label = "See my first ad" }: { id: string; la
           inputMode="url"
           autoComplete="url"
           required
-          placeholder="yourbusiness.com"
+          placeholder={t.placeholder}
           onInput={(e) => stir(e.currentTarget.value)}
           onFocus={(e) => stir(e.currentTarget.value)}
           className="min-h-[52px] min-w-0 flex-1 bg-transparent px-5 text-[16px] text-white outline-none placeholder:text-white/35"
@@ -43,9 +45,9 @@ export function WebsiteStart({ id, label = "See my first ad" }: { id: string; la
         </button>
       </form>
       <p className="mt-3 px-2 text-[13px] text-[color:var(--v3-text-3)]">
-        Start with your website. Free, no card, nothing launched. No website?{" "}
+        {t.note}{" "}
         <Link href="/preview?manual=1" className="text-white/80 underline decoration-white/30 underline-offset-4 hover:text-white">
-          Describe your business instead
+          {t.describe}
         </Link>
         .
       </p>

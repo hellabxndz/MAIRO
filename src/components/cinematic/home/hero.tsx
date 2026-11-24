@@ -1,5 +1,6 @@
 import { WebsiteStart } from "./website-start";
 import { HeroAd } from "./hero-ad";
+import type { HomeCopy } from "@/lib/i18n/home";
 
 // The first screen answers three things in seconds: what MAIRO does (the
 // headline), what the owner has to do (type their website), and what they'll
@@ -12,7 +13,7 @@ import { HeroAd } from "./hero-ad";
 // owner approves, in the owner's own Meta ad account, and turns the results
 // into the next test it proposes.
 
-export function CinematicHero() {
+export function CinematicHero({ t, start, ad }: { t: HomeCopy["hero"]; start: HomeCopy["start"]; ad: HomeCopy["heroAd"] }) {
   return (
     <section
       id="product"
@@ -26,23 +27,23 @@ export function CinematicHero() {
     >
       <div className="mx-auto grid w-full max-w-[1320px] gap-10 px-5 pb-16 pt-[104px] sm:px-10 sm:pt-[132px] lg:pt-[112px] lg:grid-cols-[minmax(0,1fr)_340px] lg:items-center lg:gap-16 lg:px-16 lg:pb-24">
         <div className="min-w-0">
-          <p className="v3-label">AI advertising for Facebook &amp; Instagram</p>
+          <p className="v3-label">{t.label}</p>
           {/* Painted at once — no entry animation. The headline is the page's
               largest element, so anything that hides it first (a mask, a fade)
               delays Largest Contentful Paint for every visitor. */}
           <h1 id="hero-title" className="v3-display mt-5 text-[clamp(40px,10.5vw,58px)] text-white [text-wrap:balance] sm:text-[clamp(56px,6.4vw,92px)]">
-            Your AI advertising department.{" "}
-            <span className="text-[color:var(--v3-text-2)]">Without the agency fees.</span>
+            {t.title}{" "}
+            <span className="text-[color:var(--v3-text-2)]">{t.titleSoft}</span>
           </h1>
           <p className="mt-6 max-w-[560px] text-[clamp(16.5px,1.4vw,19px)] leading-relaxed text-[color:var(--v3-text-2)]">
-            Connect your Meta ad account, tell MAIRO your goal and budget, and approve the strategy. MAIRO makes the ads, runs the campaigns you approve, and learns from every result.
+            {t.body}
           </p>
           <div className="cine-intro mt-8 max-w-[600px]" style={{ "--d": 440 } as React.CSSProperties}>
-            <WebsiteStart id="hero-website" />
+            <WebsiteStart id="hero-website" t={start} />
           </div>
         </div>
         <div className="cine-intro min-w-0" style={{ "--d": 520 } as React.CSSProperties}>
-          <HeroAd />
+          <HeroAd t={ad} />
         </div>
       </div>
     </section>
