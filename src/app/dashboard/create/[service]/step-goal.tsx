@@ -34,12 +34,12 @@ export function StepGoal({
     // A destination the new goal can't use is cleared rather than kept.
     const allowed = destinationsFor(goal).map((d) => d.type);
     const keep = plan.destinationType && allowed.includes(plan.destinationType);
-    update({ goal, ...(keep ? {} : { destinationType: allowed.length === 1 ? allowed[0] : null, destinationValue: allowed[0] === "WEBSITE" ? plan.website : "" }) });
+    update({ goal, ...(keep ? {} : { destinationType: allowed.length === 1 ? allowed[0] : null, destinationValue: allowed[0] === "WEBSITE" ? plan.creativeLink || plan.website : "" }) });
   }
 
   function chooseDestination(type: AdDestination) {
     const value =
-      type === "WEBSITE" ? plan.destinationValue || plan.website : type === "PHONE_CALL" ? businessPhone ?? "" : type === "APP" ? plan.destinationValue : "";
+      type === "WEBSITE" ? plan.destinationValue || plan.creativeLink || plan.website : type === "PHONE_CALL" ? businessPhone ?? "" : type === "APP" ? plan.destinationValue : "";
     update({ destinationType: type, destinationValue: plan.destinationType === type ? plan.destinationValue : value });
   }
 

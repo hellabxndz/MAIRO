@@ -91,6 +91,11 @@ export type CampaignPlan = {
   attachedPreview: string | null;
   /** The Creative Studio asset attached as the ad's picture. */
   studioAssetId: string | null;
+  /**
+   * The destination URL saved with the attached creative's ad details, or
+   * empty. A website destination starts from it rather than the homepage.
+   */
+  creativeLink?: string;
   video: PlanVideo | null;
   /** The customer's own pictures, when adChoice is "images". */
   images: PlanImage[];

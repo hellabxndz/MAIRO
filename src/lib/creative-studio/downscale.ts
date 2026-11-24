@@ -39,3 +39,19 @@ export function downscaleToDataUrl(file: File): Promise<string> {
     reader.readAsDataURL(file);
   });
 }
+
+/**
+ * The file's own bytes as a data URL, untouched, when it's a PNG, JPEG or
+ * WEBP small enough for the upload limit; otherwise null (the caller shrinks
+ * it instead). For a customer's finished ad, which should be saved as made.
+ */
+export const ORIGINAL_MAX_BYTES = 2_500_000;
+export function originalDataUrl(file: File): Promise<string | null> {
+  if (file.size > ORIGINAL_MAX_BYTES || !/^image\/(png|jpeg|webp)$/.test(file.type)) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onerror = () => resolve(null);
+    reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : null);
+    reader.readAsDataURL(file);
+  });
+}

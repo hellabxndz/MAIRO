@@ -3,16 +3,22 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { downscaleToDataUrl } from "@/lib/creative-studio/downscale";
+import { downscaleToDataUrl, originalDataUrl } from "@/lib/creative-studio/downscale";
 
 export function Dropzone({
   value,
   onChange,
   label,
+  keepOriginal = false,
 }: {
   value: string | null;
   onChange: (dataUrl: string | null) => void;
   label: string;
+  /**
+   * A finished ad: send the file exactly as chosen when it fits the upload
+   * limit, rather than re-encoding it. Larger files are still shrunk.
+   */
+  keepOriginal?: boolean;
 }) {
   const [dragOver, setDragOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,7 +32,7 @@ export function Dropzone({
     }
     setError(null);
     try {
-      onChange(await downscaleToDataUrl(file));
+      onChange((keepOriginal && (await originalDataUrl(file))) || (await downscaleToDataUrl(file)));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't read that file.");
     }

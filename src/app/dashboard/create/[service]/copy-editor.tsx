@@ -16,6 +16,7 @@ import {
 import { dollars, plannedSpend, type CampaignPlan } from "@/lib/campaigns/plan";
 import { Choice, Note, SubQuestion } from "./wizard-parts";
 import { brandCheck, NO_RULES, type BrandRules } from "@/lib/brain/brand-check";
+import { SAVED_ANGLE } from "@/lib/creative-studio/ad-details";
 
 // The ad's words: three versions MAIRO writes from what the business told it,
 // one chosen and edited, and — if the budget allows — several run side by side
@@ -42,6 +43,8 @@ export function CopyEditor({
   const own = plan.adChoice === "images" || plan.adChoice === "video";
   // Several pictures already test against each other; the words stay one.
   const multiPicture = plan.adChoice === "images" && (plan.images ?? []).length > 1;
+  // The words came from the ad details saved with the creative, not from MAIRO.
+  const fromSaved = plan.copyOptions.length === 1 && plan.copyOptions[0].angle === SAVED_ANGLE;
 
   async function write() {
     setWriting(true);
@@ -51,7 +54,9 @@ export function CopyEditor({
       error: "MAIRO couldn't write the ad text just now. Try again, or write your own below.",
     }));
     setWriting(false);
-    if (result.ok) update({ copyOptions: result.options, chosenCopy: 0, testPicks: [], testing: false });
+    // The words saved with their creative stay, first, beside MAIRO's new versions.
+    const saved = plan.copyOptions.filter((c) => c.angle === SAVED_ANGLE);
+    if (result.ok) update({ copyOptions: [...saved, ...result.options], chosenCopy: 0, testPicks: [], testing: false });
     else setError(result.error);
   }
 
@@ -90,7 +95,9 @@ export function CopyEditor({
     <SubQuestion
       title="The words on your ad"
       sub={
-        own
+        fromSaved
+          ? "The text you saved with this creative is filled in. Review it and change anything before launch."
+          : own
           ? `${assistantName} suggested these from your ${plan.adChoice === "video" ? "video" : "pictures"} and what you told it about the business — they're your ads, so change anything.`
           : `${assistantName} wrote these from what you told it about the business — nothing invented. Pick one and change anything.`
       }

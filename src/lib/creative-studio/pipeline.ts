@@ -8,6 +8,7 @@ import { nativeSizeFor } from "@/lib/creative-studio/format-info";
 import { buildPrompt } from "@/lib/creative-studio/presets";
 import { brainImageDirectionFor } from "@/lib/brain/store";
 import { withBrandDirection } from "@/lib/brain/visual";
+import type { AdDetails } from "@/lib/creative-studio/ad-details";
 
 // The Business Brain's visual brief (brand style, colours, mood, what to
 // avoid) goes to the image model after the customer's own request. What's
@@ -292,6 +293,8 @@ export async function saveOwnUpload(input: {
   imageBytes: Buffer;
   imageContentType: string;
   format: CreativeFormat;
+  /** The optional ad details saved with it (lib/creative-studio/ad-details.ts). */
+  details?: AdDetails;
 }): Promise<PipelineOutcome> {
   const asset = await db.creativeStudioAsset.create({
     data: {
@@ -299,6 +302,7 @@ export async function saveOwnUpload(input: {
       createdByUserId: input.createdByUserId,
       source: "OWN_UPLOAD",
       format: input.format,
+      ...(input.details ?? {}),
     },
   });
 

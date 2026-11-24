@@ -5,6 +5,7 @@
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   generateCreativeAction,
   transformProductAction,
@@ -12,6 +13,7 @@ import {
   generateVariationsAction,
   uploadOwnCreativeAction,
   attachCreativeToCampaignAction,
+  startCampaignFromCreativeAction,
 } from "@/lib/actions/creative-studio-actions";
 import { PresetGrid } from "./preset-grid";
 import { FormatGrid } from "./format-grid";
@@ -20,6 +22,8 @@ import { GeneratingOverlay } from "./generating-overlay";
 import { useReportWhile } from "@/lib/cinematic/use-activity";
 import { Dropzone } from "./dropzone";
 import { inputClass, primaryButtonClass, secondaryButtonClass } from "@/components/ui";
+import { AdDetailsSection } from "@/components/creative-studio/ad-details-fields";
+import type { PublicAdDetails } from "@/lib/creative-studio/ad-details";
 import type { CreativeFormat, CreativeStylePreset } from "@/generated/prisma/enums";
 import type { CreditBalance } from "@/lib/creative-studio/credits";
 import type { CreditCosts } from "@/lib/creative-studio/pricing";
@@ -100,7 +104,8 @@ export function StudioWorkspace({
   costs: CreditCosts;
   mode: "simple" | "advanced";
   embedded?: boolean;
-  onAttached?: (assetId: string, imageUrl: string) => void;
+  /** `details` are the saved ad words and link (never the private notes), when there are any. */
+  onAttached?: (assetId: string, imageUrl: string, details?: PublicAdDetails) => void;
   /** Which tab opens first. */
   initialTab?: "generate" | "transform" | "upload";
 }) {
@@ -145,15 +150,25 @@ export function StudioWorkspace({
 
   const cost = tab === "generate" || tab === "transform" ? (quality === "premium" ? costs.premium : costs.standard) : 0;
 
+  const router = useRouter();
   async function attach() {
     if (!result) return;
     startAttach(async () => {
       setAttachError(null);
+      // On the Studio page itself, "Use in Campaign" opens a new campaign
+      // draft with this ad (and any saved details) filled in. Inside the
+      // campaign builder, it hands the ad back to the builder instead.
+      if (!onAttached) {
+        const started = await startCampaignFromCreativeAction(result.assetId);
+        if (!started.ok) setAttachError(started.error);
+        else router.push(started.href);
+        return;
+      }
       const res = await attachCreativeToCampaignAction(result.assetId);
       if (res?.error) setAttachError(res.error);
       else {
         setAttached(true);
-        onAttached?.(result.assetId, result.imageUrl);
+        onAttached?.(result.assetId, result.imageUrl, res?.details);
       }
     });
   }
@@ -322,10 +337,13 @@ export function StudioWorkspace({
             <form action={uploadAction} className="space-y-5">
               <div>
                 <label className="mb-2 block text-[12px] text-neutral-400">Upload your finished ad</label>
-                <Dropzone value={ownImage} onChange={setOwnImage} label="An advertisement you've already made" />
+                <Dropzone value={ownImage} onChange={setOwnImage} label="An advertisement you've already made" keepOriginal />
               </div>
               <input type="hidden" name="image" value={ownImage ?? ""} />
               <input type="hidden" name="format" value={format} />
+              {/* Below the preview, above Save: closed until they want it, and
+                  cleared after each save so the next upload starts empty. */}
+              {ownImage && <AdDetailsSection key={uploadState?.versionId ?? "new"} idPrefix="upload-details" />}
               <p className="text-[11.5px] leading-relaxed text-neutral-500">
                 No AI, no credits spent — this saves it to your library exactly as it is, ready to use in a
                 campaign.

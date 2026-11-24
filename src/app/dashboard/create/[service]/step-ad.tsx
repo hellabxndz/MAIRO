@@ -16,6 +16,8 @@ import { ImageUpload } from "./image-upload";
 import { VideoUpload } from "./video-upload";
 import { Choice, Note, Question } from "./wizard-parts";
 import type { BrandRules } from "@/lib/brain/brand-check";
+import { adCopyFrom, destinationFrom, type PublicAdDetails } from "@/lib/creative-studio/ad-details";
+import { LibraryPicker } from "./library-picker";
 
 export type StudioProps = {
   assistantName: string;
@@ -31,7 +33,7 @@ export type StudioProps = {
 };
 
 /** A fresh ad choice starts its words over too. */
-const RESET_WORDS: Partial<CampaignPlan> = { copyOptions: [], chosenCopy: 0, testing: false, testPicks: [] };
+const RESET_WORDS: Partial<CampaignPlan> = { copyOptions: [], chosenCopy: 0, testing: false, testPicks: [], creativeLink: "" };
 
 /** Step 5 — the ad itself: made with AI, uploaded, or something they already have. */
 export function StepAd({
@@ -55,7 +57,7 @@ export function StepAd({
   const [accountAds, setAccountAds] = useState<AccountAd[] | null>(null);
   const [adsError, setAdsError] = useState<string | null>(null);
   const [loading, startLoading] = useTransition();
-  const [menu, setMenu] = useState<"main" | "posts" | "upload">(openPosts && plan.adChoice === "none" ? "posts" : "main");
+  const [menu, setMenu] = useState<"main" | "posts" | "upload" | "library">(openPosts && plan.adChoice === "none" ? "posts" : "main");
 
   const back = () => {
     setMenu("main");
@@ -84,6 +86,24 @@ export function StepAd({
     });
   }
 
+  // A Studio creative chosen as the ad. The words and link saved with it
+  // become the ad's first version, to review and edit like any other. The
+  // private notes never come here; MAIRO reads them on the server.
+  function chooseCreative(assetId: string, imageUrl: string, details?: PublicAdDetails) {
+    const words = adCopyFrom(details, plan.destinationType);
+    const link = destinationFrom(details, plan);
+    update({
+      adChoice: "attached",
+      attachedPreview: imageUrl,
+      studioAssetId: assetId,
+      ...RESET_WORDS,
+      ...(words ? { copyOptions: [words] } : {}),
+      creativeLink: details?.adDestinationUrl ?? "",
+      ...(link ? { destinationValue: link } : {}),
+    });
+    setMenu("main");
+  }
+
   const studioFor = (initialTab: "generate" | "upload") => (
     <div className="space-y-4">
       <StudioWorkspace
@@ -93,9 +113,7 @@ export function StepAd({
         mode={studio.mode}
         embedded
         initialTab={initialTab}
-        onAttached={(assetId, imageUrl) =>
-          update({ adChoice: "attached", attachedPreview: imageUrl, studioAssetId: assetId, ...RESET_WORDS })
-        }
+        onAttached={chooseCreative}
       />
       <BackLink onClick={back} />
     </div>
@@ -208,9 +226,17 @@ export function StepAd({
           </div>
           <BackLink onClick={() => setMenu("main")} />
         </div>
+      ) : menu === "library" ? (
+        <div className="space-y-4">
+          <p className="text-[13px] text-white">Choose an ad from your Creative Library.</p>
+          <LibraryPicker onPicked={chooseCreative} />
+          <BackLink onClick={() => setMenu("upload")} />
+        </div>
       ) : menu === "upload" ? (
         <div className="space-y-4">
           <div className="grid gap-2.5 sm:grid-cols-2">
+            <Choice selected={false} onClick={() => setMenu("library")}
+              label="From my Creative Library" sub="An ad you saved in Creative Studio, with any ad details you added" />
             {studio.storageReady && (
               <Choice selected={false} onClick={() => update({ adChoice: "images", images: [], ...RESET_WORDS })}
                 label="Pictures" sub="JPG or PNG, up to 5 — each runs as its own ad. No credits used." />

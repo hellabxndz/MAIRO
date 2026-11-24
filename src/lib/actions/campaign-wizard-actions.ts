@@ -27,9 +27,24 @@ import { isOwnUpload } from "@/lib/campaigns/media-rules";
 import { goalOption, PROMOTES_OPTIONS } from "@/lib/campaigns/objectives";
 import { listAccountAds, type AccountAd } from "@/lib/meta/existing-ads";
 import { deniedFor } from "@/lib/members/authorize";
+import { notesContext } from "@/lib/creative-studio/ad-details";
 
 // Saving an unfinished campaign, and checking a finished one before it's built.
 // Every query is scoped to the signed-in organization in its WHERE clause.
+
+/**
+ * The private notes saved with the attached creative, as labelled context for
+ * MAIRO's AI. Read here on the server from this business's own creative, never
+ * from the plan the browser sends, and never placed in any ad field.
+ */
+async function creativeNotesFor(organizationId: string, plan: CampaignPlan): Promise<string> {
+  if (plan?.adChoice !== "attached" || typeof plan.studioAssetId !== "string" || !plan.studioAssetId) return "";
+  const asset = await db.creativeStudioAsset.findFirst({
+    where: { id: plan.studioAssetId.slice(0, 64), organizationId },
+    select: { notesForMairo: true },
+  });
+  return notesContext(asset?.notesForMairo);
+}
 
 async function currentScope(): Promise<{ organizationId: string; userId: string } | null> {
   const session = await auth();
@@ -153,7 +168,7 @@ export async function writeAdCopyAction(
       // Their own creative, so the suggested words fit it. Only this
       // business's own uploads are passed along.
       imageUrl: ownCreativeUrl(plan, scope.organizationId),
-      brain: await brainPromptFor(scope.organizationId).catch(() => undefined),
+      brain: [await creativeNotesFor(scope.organizationId, plan), await brainPromptFor(scope.organizationId).catch(() => "")].filter(Boolean).join("\n\n") || undefined,
     });
     return { ok: true, options };
   } catch (error) {
@@ -281,7 +296,7 @@ export async function fixWithAiAction(plan: CampaignPlan, kind: FixKind): Promis
   const scope = await currentScope();
   if (!scope || !SERVICES.has(plan?.service)) return { ok: false, kind, error: "That campaign can't be fixed here." };
   const brain = (await loadBrain(scope.organizationId)).profile;
-  return fixElement({ plan, kind, brand: brandFacts(brain) });
+  return fixElement({ plan, kind, brand: { ...brandFacts(brain), creativeNotes: await creativeNotesFor(scope.organizationId, plan) } });
 }
 
 function brandFacts(p: BrainProfile): BrandFacts {
@@ -310,7 +325,7 @@ export async function improveOptionsAction(plan: CampaignPlan, kind: FixKind): P
   const scope = await currentScope();
   if (!scope || !SERVICES.has(plan?.service)) return { ok: false, kind, error: "That campaign can't be improved here." };
   const brain = (await loadBrain(scope.organizationId)).profile;
-  return improveOptions({ plan, kind, brand: brandFacts(brain) });
+  return improveOptions({ plan, kind, brand: { ...brandFacts(brain), creativeNotes: await creativeNotesFor(scope.organizationId, plan) } });
 }
 
 /**

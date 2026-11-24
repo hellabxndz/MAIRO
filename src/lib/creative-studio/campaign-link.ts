@@ -7,6 +7,7 @@ import { reviewCreative } from "@/lib/ai/review";
 import { chooseImageAction } from "@/lib/actions/image-actions";
 import { fetchImageBytes } from "@/lib/storage/blob";
 import { presetInfo } from "@/lib/creative-studio/presets";
+import { notesContext } from "@/lib/creative-studio/ad-details";
 
 // Where a Studio image becomes something a campaign can actually run.
 //
@@ -92,7 +93,9 @@ export async function attachAssetToCampaign(
       targetAudience: organization.intake?.targetAudience ?? null,
       // What MAIRO knows about the business, so the words for a Studio image
       // are built on it like every other creative's.
-      brain: await brainPromptFor(organizationId).catch(() => null),
+      // The owner's private notes saved with this creative ride along as
+      // labelled context, so they inform the words and are never pasted in.
+      brain: [notesContext(asset.notesForMairo), await brainPromptFor(organizationId).catch(() => "")].filter(Boolean).join("\n\n") || null,
     });
   } catch (error) {
     console.error("Ad copy generation failed for a Studio creative:", error);

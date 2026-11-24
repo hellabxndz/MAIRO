@@ -23,6 +23,9 @@ import { attachAssetToCampaign } from "@/lib/creative-studio/campaign-link";
 import { storageConfigured } from "@/lib/storage/blob";
 import type { CreativeFormat, CreativeStylePreset } from "@/generated/prisma/enums";
 import { deniedFor } from "@/lib/members/authorize";
+import { parseAdDetails, publicDetails, type PublicAdDetails } from "@/lib/creative-studio/ad-details";
+import { draftFromCreative } from "@/lib/creative-studio/campaign-draft";
+import { libraryFor } from "@/lib/creative-studio/library";
 
 // The Creative Studio server actions.
 //
@@ -41,6 +44,8 @@ export type StudioActionState =
       imageUrl?: string;
       width?: number;
       height?: number;
+      /** The saved ad details, without the private notes, for the campaign builder. */
+      details?: PublicAdDetails;
     }
   | undefined;
 
@@ -383,6 +388,10 @@ export async function uploadOwnCreativeAction(
   }
   const decoded = decodeDataUrl(parsed.data.image);
   if (!decoded) return { error: "That file isn't an image we can read." };
+  // The optional ad details. Checked before anything is stored, so a bad
+  // link never leaves a half-saved creative behind. No AI reads them here.
+  const details = parseAdDetails(formData);
+  if (!details.ok) return { error: details.error };
 
   const outcome = await saveOwnUpload({
     organizationId,
@@ -390,11 +399,69 @@ export async function uploadOwnCreativeAction(
     imageBytes: decoded.bytes,
     imageContentType: decoded.contentType,
     format: parsed.data.format as CreativeFormat,
+    details: details.details,
   });
 
   if (!outcome.ok) return { error: outcome.error, assetId: outcome.assetId };
   revalidatePath("/dashboard/creative-studio");
-  return { assetId: outcome.assetId };
+  // The whole result, so the saved ad shows in the preview with "Use in Campaign".
+  return {
+    assetId: outcome.assetId,
+    versionId: outcome.versionId,
+    imageUrl: outcome.imageUrl,
+    width: outcome.width,
+    height: outcome.height,
+  };
+}
+
+export type AdDetailsState = { ok?: true; error?: string } | undefined;
+
+/**
+ * Edits the ad details saved with a creative, from the Creative Library.
+ * Scoped to this business in the WHERE clause; no AI, no credits. A campaign
+ * already built keeps the words it was built with.
+ */
+export async function saveAdDetailsAction(assetId: string, _prev: AdDetailsState, formData: FormData): Promise<AdDetailsState> {
+  // Role check: creative.edit (lib/members/roles.ts).
+  const denied = await deniedFor("creative.edit");
+  if (denied) return { error: denied };
+  const session = await auth();
+  if (!session?.user?.organizationId) return { error: "Not authenticated" };
+  const organizationId = (await activeOrganizationId()) ?? session.user.organizationId;
+  const id = z.string().min(1).max(64).safeParse(assetId);
+  if (!id.success) return { error: "Not found" };
+
+  const details = parseAdDetails(formData);
+  if (!details.ok) return { error: details.error };
+  const updated = await db.creativeStudioAsset.updateMany({
+    where: { id: id.data, organizationId, archivedAt: null },
+    data: details.details,
+  });
+  if (updated.count === 0) return { error: "Not found" };
+  revalidatePath("/dashboard/creative-studio");
+  return { ok: true };
+}
+
+/**
+ * "Use in campaign" from the Creative Library: attaches the creative the way
+ * the campaign builder does, then opens a new campaign draft with it as the
+ * ad and its saved words filled in. Nothing is built in the ad account and
+ * nothing spends until the owner launches at the end of the builder.
+ */
+export async function startCampaignFromCreativeAction(assetId: string): Promise<{ ok: true; href: string } | { ok: false; error: string }> {
+  // Role check: campaign.edit (lib/members/roles.ts).
+  const denied = await deniedFor("campaign.edit");
+  if (denied) return { ok: false, error: denied };
+  const session = await auth();
+  if (!session?.user?.organizationId || !session.user.id) return { ok: false, error: "Not authenticated" };
+  const organizationId = (await activeOrganizationId()) ?? session.user.organizationId;
+  const id = z.string().min(1).max(64).safeParse(assetId);
+  if (!id.success) return { ok: false, error: "That creative wasn't found." };
+
+  const r = await draftFromCreative(organizationId, session.user.id, id.data);
+  revalidatePath("/dashboard/creative-studio");
+  revalidatePath("/dashboard/create");
+  return r.ok ? { ok: true, href: `/dashboard/create/meta?draft=${r.draftId}` } : r;
 }
 
 /** Puts a finished Studio image on the road to actually running as an ad. */
@@ -410,7 +477,12 @@ export async function attachCreativeToCampaignAction(assetId: string): Promise<S
   revalidatePath("/dashboard/creative-studio");
   revalidatePath("/dashboard/create");
   if (!result.ok) return { error: result.error };
-  return undefined;
+  // The saved words for the campaign builder to start from. Never the private notes.
+  const saved = await db.creativeStudioAsset.findFirst({
+    where: { id: assetId, organizationId },
+    select: { adPrimaryText: true, adHeadline: true, adCallToAction: true, adDestinationUrl: true },
+  });
+  return { assetId, details: publicDetails(saved) };
 }
 
 /** Removes an asset from the library view. The files stay; nothing is deleted inline. */
@@ -428,4 +500,39 @@ export async function archiveAssetAction(assetId: string): Promise<StudioActionS
   await db.creativeStudioAsset.update({ where: { id: assetId }, data: { archivedAt: new Date() } });
   revalidatePath("/dashboard/creative-studio");
   return undefined;
+}
+
+export type PickableCreative = {
+  assetId: string;
+  imageUrl: string;
+  source: string;
+  headline: string | null;
+  hasDetails: boolean;
+};
+
+/**
+ * The finished creatives in this business's library, for "From my Creative
+ * Library" in the campaign builder. Pictures and saved words only: the
+ * private notes never leave the server from here.
+ */
+export async function pickableCreativesAction(): Promise<{ ok: true; items: PickableCreative[] } | { ok: false; error: string }> {
+  // Role check: campaign.edit (lib/members/roles.ts).
+  const denied = await deniedFor("campaign.edit");
+  if (denied) return { ok: false, error: denied };
+  const session = await auth();
+  if (!session?.user?.organizationId) return { ok: false, error: "Not authenticated" };
+  const organizationId = (await activeOrganizationId()) ?? session.user.organizationId;
+  const items = await libraryFor(organizationId, 30);
+  return {
+    ok: true,
+    items: items
+      .filter((i) => i.latestVersion?.status === "COMPLETE" && i.latestVersion.imageUrl)
+      .map((i) => ({
+        assetId: i.assetId,
+        imageUrl: i.latestVersion!.imageUrl!,
+        source: i.source,
+        headline: i.details.adHeadline,
+        hasDetails: Boolean(i.details.adPrimaryText || i.details.adHeadline || i.details.adCallToAction || i.details.adDestinationUrl),
+      })),
+  };
 }

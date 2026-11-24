@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import type { AdDetails } from "@/lib/creative-studio/ad-details";
 
 // Reading the Creative Studio library.
 //
@@ -27,6 +28,11 @@ export type LibraryItem = {
     creditsSpent: number;
   } | null;
   versionCount: number;
+  /**
+   * The ad details saved with it. Shown only to this business in its own
+   * library, where the private notes can be edited; never published.
+   */
+  details: AdDetails;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -62,6 +68,13 @@ export async function libraryFor(organizationId: string, limit = 60): Promise<Li
         }
       : null,
     versionCount: a._count.versions,
+    details: {
+      adPrimaryText: a.adPrimaryText,
+      adHeadline: a.adHeadline,
+      adCallToAction: a.adCallToAction,
+      adDestinationUrl: a.adDestinationUrl,
+      notesForMairo: a.notesForMairo,
+    },
     createdAt: a.createdAt,
     updatedAt: a.updatedAt,
   }));
@@ -145,6 +158,13 @@ export async function variationGroup(organizationId: string, groupId: string): P
         }
       : null,
     versionCount: a._count.versions,
+    details: {
+      adPrimaryText: a.adPrimaryText,
+      adHeadline: a.adHeadline,
+      adCallToAction: a.adCallToAction,
+      adDestinationUrl: a.adDestinationUrl,
+      notesForMairo: a.notesForMairo,
+    },
     createdAt: a.createdAt,
     updatedAt: a.updatedAt,
   }));

@@ -19,6 +19,8 @@ export type BrandFacts = {
   customerPraise?: string[];
   bestProducts?: string[];
   serviceArea?: string;
+  /** The owner's private notes saved with the attached creative, labelled by notesContext(). Context only. */
+  creativeNotes?: string;
 };
 
 // The AI parts of the Pre-Launch Ad Score: reading the ad's words (and its
@@ -150,6 +152,7 @@ function factsOf(plan: CampaignPlan, brand: BrandFacts): string {
     ...Object.entries(c.answers).filter(([, v]) => v && v !== "no").map(([k, v]) => `Owner said (${k.replace(/^[a-z]+-/, "")}): ${v}`),
     brand.offers.length ? `Standing offers: ${brand.offers.join("; ")}` : "No standing offer given.",
     brand.brandVoice ? `Brand voice: ${brand.brandVoice}` : "",
+    brand.creativeNotes ?? "",
   ]
     .filter(Boolean)
     .join("\n");

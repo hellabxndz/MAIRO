@@ -2504,6 +2504,20 @@ model CreativeStudioAsset {
   /// The suggested-ad direction (AdAngle) this picture was made for, if any.
   angleId String?
 
+  /// Optional ad details the customer saves with their own finished ad, so a
+  /// campaign started from it begins with their words. Every one is optional.
+  /// The caption shown with the ad.
+  adPrimaryText    String? @db.Text
+  /// The short headline under it.
+  adHeadline       String?
+  /// Meta's button type, e.g. SHOP_NOW (one of WEBSITE_CTAS).
+  adCallToAction   String?
+  /// Where people go when they click.
+  adDestinationUrl String?
+  /// Private instructions for MAIRO about the offer, audience or how to use
+  /// the ad. Context for MAIRO's AI only: never copied into a published ad.
+  notesForMairo    String? @db.Text
+
   versions CreativeStudioVersion[]
 
   createdAt DateTime @default(now())
