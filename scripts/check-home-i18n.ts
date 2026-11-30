@@ -50,7 +50,7 @@ console.log("— every sentence has a Spanish one —");
 {
   const missing = leaves.filter((l) => typeof l.en === "string" && (typeof l.es !== "string" || !l.es.trim()));
   ok(`all ${leaves.length} English strings have a Spanish one`, missing.length === 0, missing.map((m) => m.path).join(", "));
-  const keep = /^[\d$.,×%\s—–-]*$|^\$|LUMENSKIN\.COM|^Lumen Skin$|^Harbour Plumbing$/;
+  const keep = /^[\d$.,×%\s—–/-]*$|^\$|LUMENSKIN\.COM|^Lumen Skin$|^Harbour Plumbing$/;
   const same = leaves.filter((l) => typeof l.en === "string" && l.en === l.es && !keep.test(l.en as string));
   ok("nothing English is left untranslated", same.length === 0, same.map((m) => `${m.path}=${m.en}`).join(" | "));
   const english = /\b(the|your|and|with|you|without|approve|campaign|business|sample)\b/i;
@@ -92,15 +92,24 @@ console.log("\n— the hero and the film —");
   ok("6–8 seconds from goal to the hold", (() => { const m = film.match(/\[8, (\d+)\]/); return Boolean(m) && Number(m![1]) >= 6000 && Number(m![1]) <= 8000; })());
   ok("a replay control", /onClick=\{play\}/.test(film) && /\{t\.replay\}/.test(film));
   ok("the goal switch is two real radio buttons", (film.match(/type="radio"/g) ?? []).length === 1 && /GOALS\.map/.test(film) && /<fieldset/.test(film) && /<legend className="sr-only">/.test(film));
-  ok("both pictures are loaded, so the switch is immediate", /GOALS\.map\(\(k\) => \(\s*<Image/.test(film));
+  ok("both pictures are loaded (the second just after first paint), so the switch is immediate", /setTimeout\(\(\) => setBoth\(true\), 1200\)/.test(film) && /GOALS\.filter\(\(k\) => k === "sales" \|\| both \|\| goal === k\)\.map\(\(k\) => \(\s*<Image/.test(film));
   ok("the demo never talks to the server", !/fetch\(|Action\(|"use server"/.test(film));
-  ok("every motion is declared only when motion is welcome", (() => {
+  ok("every animation and film transition is declared only when motion is welcome", (() => {
     const css = read("src/app/globals.css");
     const block = css.slice(css.indexOf("/* ---- light homepage"));
-    const welcome = block.indexOf("@media (prefers-reduced-motion: no-preference)");
-    const end = block.indexOf("@keyframes", welcome);
-    return ["lh-lock", "lh-glint", "lh-swap", "lh-pulse"].every((n) => { const at = block.indexOf(`animation: ${n}`); return at > welcome && at < end; }) && /transition: opacity 520ms/.test(block.slice(welcome, end));
+    const inWelcome = (at: number) => {
+      const media = block.lastIndexOf("@media", at);
+      const frames = block.lastIndexOf("@keyframes", at);
+      return media > frames && block.startsWith("@media (prefers-reduced-motion: no-preference)", media);
+    };
+    const anims = [...block.matchAll(/animation: lh-/g)].map((m) => m.index!);
+    return anims.length >= 10 && anims.every(inWelcome) && inWelcome(block.indexOf("transition: opacity 520ms"));
   })());
+  const backdrop = read("src/components/home-light/backdrop.tsx");
+  ok("the futuristic backdrop is decorative only: hidden from screen readers, no canvas or script", (backdrop.match(/aria-hidden/g) ?? []).length >= 3 && !/<canvas|use client|useEffect/.test(backdrop));
+  ok("the backdrop sits behind the hero, the film and the features", /<PageBackdrop \/>/.test(page) && /<FilmBackdrop \/>/.test(film) && /<FeaturesBackdrop \/>/.test(read("src/components/home-light/sections.tsx")));
+  ok("the headline is centred above the film", /mx-auto flex max-w-\[860px\] flex-col items-center text-center/.test(page) && page.indexOf("<h1") < page.indexOf("<HeroFilm"));
+  ok("six features, each one that works today", ["studio", "score", "analyzer", "spend", "tracking", "ask"].every((k) => k in en.features) && /fictional/.test(en.features.note));
   ok("scroll reveals never hide anything without script", /\.lh-armed \[data-lh-reveal\]:not\(\.is-seen\)/.test(read("src/app/globals.css")) && /root\.classList\.add\("lh-armed"\)/.test(read("src/components/home-light/reveal.tsx")));
   ok("no particle backdrop or dark stage on the homepage", !/CinematicBackdrop|cinematic\/home|v3-ink/.test(page));
   ok("light colours only: warm white, silver, graphite, lime", /--lh-bg: #faf8f4/.test(read("src/app/globals.css")) && /--lh-lime: #c4f034/.test(read("src/app/globals.css")) && /color-scheme: light/.test(read("src/app/globals.css")));

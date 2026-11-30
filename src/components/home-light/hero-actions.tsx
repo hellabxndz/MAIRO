@@ -10,7 +10,7 @@ import { REPLAY_EVENT } from "./hero-film";
 
 export function HeroActions({ primary, secondary }: { primary: string; secondary: string }) {
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center justify-center gap-3">
       <Link href="/sign-up" data-cta="get-started" onClick={() => track({ name: "hero_cta", props: { cta: "sign_up", variant: heroVariant() } })} className="lh-btn lh-btn-primary">
         {primary}
         <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[color:var(--lh-lime)]" />

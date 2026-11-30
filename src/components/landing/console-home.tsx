@@ -9,17 +9,23 @@ import { HomeNav } from "@/components/home-light/nav";
 import { HeroActions } from "@/components/home-light/hero-actions";
 import { HeroFilm } from "@/components/home-light/hero-film";
 import { Reveal } from "@/components/home-light/reveal";
-import { AfterLaunch, GetStarted, HowItWorks, type HomePlan } from "@/components/home-light/sections";
+import { AfterLaunch, Features, GetStarted, HowItWorks, type HomePlan } from "@/components/home-light/sections";
+import { PageBackdrop } from "@/components/home-light/backdrop";
 
 // The homepage: light, calm, one thing at a time. A business owner should
 // know what MAIRO does in five seconds and want to watch it work.
 //
-//   1. Hero: the promise and two buttons, beside the film of MAIRO building
-//      an ad (components/home-light/hero-film.tsx), which the visitor can
-//      switch between a sales and a leads campaign, no sign-up.
-//   2. How it works: connect Meta, choose goal and budget, review and approve.
-//   3. What happens after you launch: one sample Results card.
-//   4. Get started: the two plans, into the existing sign-up.
+//   1. Hero, centred: the promise and two buttons, then the film of MAIRO
+//      building an ad, large, like a product launch
+//      (components/home-light/hero-film.tsx), which the visitor can switch
+//      between a sales and a leads campaign, no sign-up.
+//   2. What MAIRO does: six features that work today, each drawn small.
+//   3. How it works: connect Meta, choose goal and budget, review and approve.
+//   4. What happens after you launch: one sample Results card.
+//   5. Get started: the two plans, into the existing sign-up.
+//
+// Behind it, a futuristic backdrop in two strengths (home-light/backdrop.tsx):
+// subtle behind the text, bolder around the film and the features.
 //
 // The same page in English ("/") and Spanish ("/es"); every word is in
 // lib/i18n/home.ts. Rules above the design: no invented customers, reviews,
@@ -51,27 +57,27 @@ export function ConsoleHome({ locale = "en" }: { locale?: Locale }) {
       <Reveal />
       <HomeNav t={t.nav} home={locale === "en" ? "/" : `/${locale}`} />
       <main>
-        <section aria-labelledby="hero-title" className="relative">
-          {/* The stage light: warm, from above. The page's only backdrop. */}
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[720px] bg-[radial-gradient(60%_60%_at_70%_10%,rgba(255,255,255,1),rgba(255,255,255,0)_70%),radial-gradient(40%_40%_at_10%_0%,rgba(196,240,52,0.10),rgba(196,240,52,0)_70%)]" />
-          <div className="relative mx-auto grid w-full max-w-[1200px] gap-10 px-4 pb-16 pt-24 sm:px-8 sm:pt-32 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:items-center lg:gap-16 lg:pb-24 lg:pt-28">
-            <div className="min-w-0">
+        <section aria-labelledby="hero-title" className="relative isolate">
+          <PageBackdrop />
+          <div className="relative mx-auto w-full max-w-[1200px] px-4 pb-16 pt-24 sm:px-8 sm:pt-32 lg:pb-24 lg:pt-36">
+            <div className="mx-auto flex max-w-[860px] flex-col items-center text-center">
               <p className="lh-label lh-mark">{t.hero.eyebrow}</p>
-              {/* Still and readable from the first paint: the film beside it never moves the text. */}
-              <h1 id="hero-title" className="mt-5 text-[clamp(38px,9.6vw,50px)] font-semibold leading-[1.02] tracking-[-0.045em] [text-wrap:balance] sm:text-[clamp(50px,5.6vw,72px)]">
+              {/* Still and readable from the first paint: the film below never moves the text. */}
+              <h1 id="hero-title" className="mt-5 text-[clamp(38px,9.6vw,50px)] font-semibold leading-[1.02] tracking-[-0.045em] [text-wrap:balance] sm:text-[clamp(52px,6.4vw,80px)]">
                 {t.hero.title}
               </h1>
-              <p className="mt-5 max-w-[520px] text-[clamp(17px,1.4vw,19px)] leading-relaxed text-[color:var(--lh-ink-2)]">{t.hero.sub}</p>
+              <p className="mt-5 max-w-[560px] text-[clamp(17px,1.4vw,19px)] leading-relaxed text-[color:var(--lh-ink-2)]">{t.hero.sub}</p>
               <div className="mt-8">
                 <HeroActions primary={t.hero.primary} secondary={t.hero.secondary} />
               </div>
               <p className="mt-5 text-[13px] text-[color:var(--lh-ink-3)]">{t.hero.note}</p>
             </div>
-            <div className="min-w-0">
+            <div className="relative mt-12 sm:mt-16">
               <HeroFilm t={t.demo} />
             </div>
           </div>
         </section>
+        <Features t={t.features} />
         <HowItWorks t={t.how} demo={t.demo} />
         <AfterLaunch t={t.after} />
         <GetStarted t={t.start} plans={plans} />

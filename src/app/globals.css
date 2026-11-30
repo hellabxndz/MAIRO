@@ -924,6 +924,13 @@ html {
   box-shadow: var(--lh-shadow);
   backdrop-filter: blur(14px) saturate(1.2);
 }
+/* The film's stage: clear glass over the orbit rings. */
+.lh-stage {
+  background: linear-gradient(180deg, rgba(253, 253, 252, 0.72) 0%, rgba(240, 240, 237, 0.62) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 0 1px var(--lh-line), var(--lh-shadow-lift);
+  backdrop-filter: blur(3px);
+}
 .lh-silver {
   background: var(--lh-silver);
   border: 1px solid var(--lh-line);
@@ -1009,6 +1016,105 @@ html {
 .lh-sweep.is-in {
   transform: scaleX(1);
 }
+/* The futuristic backdrop (components/home-light/backdrop.tsx). */
+.lh-grid {
+  background-image: linear-gradient(rgba(28, 28, 30, 0.055) 1px, transparent 1px), linear-gradient(90deg, rgba(28, 28, 30, 0.055) 1px, transparent 1px);
+  background-size: 56px 56px;
+  background-position: center top;
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 32%, #000 25%, transparent 78%);
+}
+.lh-grid-strong {
+  background-image: linear-gradient(rgba(28, 28, 30, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(28, 28, 30, 0.07) 1px, transparent 1px);
+  mask-image: radial-gradient(ellipse 80% 75% at 50% 50%, #000 35%, transparent 85%);
+}
+.lh-aurora {
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(196, 240, 52, 0.26), rgba(196, 240, 52, 0) 66%);
+}
+.lh-aurora-white {
+  background: radial-gradient(circle, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0) 66%);
+}
+.lh-run,
+.lh-glint-loop {
+  transform: translateX(-120%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lh-drift {
+    animation: lh-drift 22s ease-in-out infinite alternate;
+  }
+  .lh-drift-slow {
+    animation: lh-drift 34s ease-in-out infinite alternate-reverse;
+  }
+  .lh-spin,
+  .lh-spin-rev,
+  .lh-spin-fast {
+    transform-origin: 0 0;
+  }
+  .lh-spin {
+    animation: lh-spin 48s linear infinite;
+  }
+  .lh-spin-rev {
+    animation: lh-spin 72s linear infinite reverse;
+  }
+  .lh-spin-fast {
+    animation: lh-spin 26s linear infinite;
+  }
+  .lh-beam {
+    animation: lh-beam 5.4s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  }
+  .lh-node {
+    animation: lh-node 3.2s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .lh-run {
+    animation: lh-run 7s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  }
+  .lh-glint-loop {
+    animation: lh-run 4.5s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  }
+}
+@keyframes lh-drift {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(60px, 40px) scale(1.1);
+  }
+}
+@keyframes lh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes lh-beam {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+@keyframes lh-node {
+  0%,
+  100% {
+    transform: scale(0.8);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.5);
+    opacity: 1;
+  }
+}
+@keyframes lh-run {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(420%);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .lh-piece {
     transition: opacity 520ms var(--lh-ease), transform 640ms var(--lh-ease), filter 520ms var(--lh-ease);
