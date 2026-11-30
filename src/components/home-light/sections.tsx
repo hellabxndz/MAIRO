@@ -57,7 +57,7 @@ export function HowItWorks({ t, demo }: { t: HomeCopy["how"]; demo: HomeCopy["de
         <ol data-lh-reveal className="mt-10 grid gap-4 md:grid-cols-3">
           {t.steps.map((s, i) => (
             <li key={s.title} className="lh-silver flex flex-col rounded-[24px] p-6">
-              <span className="font-mono text-[12px] text-[color:var(--lh-ink-3)]">0{i + 1}</span>
+              <span className="text-[12px] text-[color:var(--lh-ink-3)] [font-family:ui-monospace,monospace]">0{i + 1}</span>
               <h3 className="mt-3 text-[19px] font-semibold tracking-[-0.02em]">{s.title}</h3>
               <p className="mt-2 text-[15px] leading-relaxed text-[color:var(--lh-ink-2)]">{s.text}</p>
               <div className="mt-auto pt-7">{visuals[i]}</div>

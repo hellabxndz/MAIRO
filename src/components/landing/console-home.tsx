@@ -3,7 +3,6 @@ import { LandingBeacon } from "@/components/landing/landing-beacon";
 import { USABLE_TOOLS } from "@/lib/tools/registry";
 import { PLANS, trialDaysFor } from "@/lib/plans";
 import { DEFAULT_ENTITLEMENTS } from "@/lib/entitlements";
-import { brandFont } from "@/lib/fonts";
 import { HOME_COPY, PLAN_TEXT, type Locale } from "@/lib/i18n/home";
 import { HomeNav } from "@/components/home-light/nav";
 import { HeroActions } from "@/components/home-light/hero-actions";
@@ -53,7 +52,10 @@ export function ConsoleHome({ locale = "en" }: { locale?: Locale }) {
 
   return (
     // lang on the page's root, so screen readers and translators read /es as Spanish.
-    <div lang={t.lang} className={`lh ${brandFont.className} relative isolate min-h-screen overflow-x-clip`}>
+    // One typeface for the whole page: Geist, the headings' face, already
+    // preloaded by app/layout.tsx. No second body font and no mono font to
+    // download, so the headline is final on the first paint.
+    <div lang={t.lang} className="lh relative isolate min-h-screen overflow-x-clip font-sans">
       <Reveal />
       <HomeNav t={t.nav} home={locale === "en" ? "/" : `/${locale}`} />
       <main>

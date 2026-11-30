@@ -3,7 +3,6 @@ import Link from "next/link";
 import { LandingNav } from "@/components/landing/landing-nav";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { SiteBackdrop } from "@/components/site/backdrop";
-import { brandFont } from "@/lib/fonts";
 import { USABLE_TOOLS } from "@/lib/tools/registry";
 
 // Any address that isn't a page, and any notFound() without a closer
@@ -23,7 +22,9 @@ const WAYS = [
 export default function NotFound() {
   const toolsLive = USABLE_TOOLS().length > 0;
   return (
-    <div className={`${brandFont.className} relative isolate flex min-h-screen flex-col overflow-x-clip bg-[color:var(--v3-ink)] text-white`}>
+    // Geist, the site's heading face: the root not-found page ships with every
+    // route, so a font imported here would be preloaded on every page too.
+    <div className="relative isolate flex min-h-screen flex-col overflow-x-clip bg-[color:var(--v3-ink)] font-sans text-white">
       <SiteBackdrop />
       <LandingNav toolsLive={toolsLive} />
       <main className="flex flex-1 items-center px-4 pb-20 pt-[120px] sm:px-8">

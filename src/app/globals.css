@@ -937,7 +937,8 @@ html {
   box-shadow: var(--lh-shadow);
 }
 .lh-label {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  /* The system's monospace: no font download for a few small labels. */
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
