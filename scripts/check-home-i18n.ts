@@ -92,6 +92,8 @@ console.log("\n— the hero and the film —");
   ok("6–8 seconds from goal to the hold", (() => { const m = film.match(/\[8, (\d+)\]/); return Boolean(m) && Number(m![1]) >= 6000 && Number(m![1]) <= 8000; })());
   ok("a replay control", /onClick=\{play\}/.test(film) && /\{t\.replay\}/.test(film));
   ok("the goal switch is two real radio buttons", (film.match(/type="radio"/g) ?? []).length === 1 && /GOALS\.map/.test(film) && /<fieldset/.test(film) && /<legend className="sr-only">/.test(film));
+  ok("the sample ads use real photographs with recorded public-domain sources", /photo-serum\.jpg/.test(film) && /photo-plumbing\.jpg/.test(film) && /HOMEPAGE_PHOTOS[\s\S]*CC0[\s\S]*rawpixel\.com\/image\/11515788[\s\S]*rawpixel\.com\/image\/3305350/.test(read("src/components/home/showcase-photos.ts")));
+  ok("the photo files exist", ["public/showcase/photo-serum.jpg", "public/showcase/photo-plumbing.jpg"].every((f) => read(f).length > 5000));
   ok("both pictures are loaded (the second just after first paint), so the switch is immediate", /setTimeout\(\(\) => setBoth\(true\), 1200\)/.test(film) && /GOALS\.filter\(\(k\) => k === "sales" \|\| both \|\| goal === k\)\.map\(\(k\) => \(\s*<Image/.test(film));
   ok("the demo never talks to the server", !/fetch\(|Action\(|"use server"/.test(film));
   ok("every animation and film transition is declared only when motion is welcome", (() => {

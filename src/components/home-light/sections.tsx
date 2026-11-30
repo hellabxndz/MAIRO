@@ -11,7 +11,8 @@ import { FeaturesBackdrop } from "./backdrop";
 //   How do I start?              — the two plans from lib/plans, into /sign-up
 // Server components: no script, nothing to load.
 
-const SKINCARE = "/showcase/skincare.jpg";
+// The hero's sales photo (real, CC0), so the page tells one story.
+const SKINCARE = "/showcase/photo-serum.jpg";
 
 export function HowItWorks({ t, demo }: { t: HomeCopy["how"]; demo: HomeCopy["demo"] }) {
   const ad = demo.goals.sales;
@@ -36,7 +37,7 @@ export function HowItWorks({ t, demo }: { t: HomeCopy["how"]; demo: HomeCopy["de
     // 3 · Review and approve: the hero's ad, small.
     <div key="approve" className="lh-glass flex items-center gap-3 rounded-2xl p-2.5 pr-3">
       <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl">
-        <Image src={SKINCARE} alt="" fill sizes="56px" className="object-cover" style={{ objectPosition: "50% 58%" }} />
+        <Image src={SKINCARE} alt="" fill sizes="56px" className="object-cover" style={{ objectPosition: "50% 45%" }} />
       </span>
       <span className="min-w-0 flex-1 leading-tight">
         <span className="block truncate text-[13.5px] font-semibold">{ad.headline}</span>
@@ -95,7 +96,7 @@ export function AfterLaunch({ t }: { t: HomeCopy["after"] }) {
           </dl>
           <div className="mt-4 flex items-center gap-3 rounded-2xl bg-white p-3 pr-4">
             <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl">
-              <Image src={SKINCARE} alt="" fill sizes="48px" className="object-cover" style={{ objectPosition: "50% 58%" }} />
+              <Image src={SKINCARE} alt="" fill sizes="48px" className="object-cover" style={{ objectPosition: "50% 45%" }} />
             </span>
             <p className="min-w-0 text-[14px] leading-snug">
               <span className="block text-[12px] text-[color:var(--lh-ink-3)]">{t.best}</span>
@@ -202,7 +203,7 @@ export function Features({ t }: { t: HomeCopy["features"] }) {
           <Tile title={t.studio.title} text={t.studio.text}>
             <div className="flex items-center gap-3">
               <span className="relative h-[88px] w-[88px] shrink-0 overflow-hidden rounded-xl">
-                <Image src={SKINCARE} alt="" fill sizes="88px" className="object-cover" style={{ objectPosition: "50% 58%" }} />
+                <Image src={SKINCARE} alt="" fill sizes="88px" className="object-cover" style={{ objectPosition: "50% 45%" }} />
                 <span className="lh-glint-loop absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/70 to-transparent" />
               </span>
               <span className="min-w-0">

@@ -18,7 +18,7 @@ export type ShowcasePhoto = {
   alt: string;
   /** The photographer, as the source credits them. */
   credit: string;
-  source: "Render" | "Unsplash" | "Pexels" | "Owner";
+  source: "Render" | "Unsplash" | "Pexels" | "Rawpixel" | "Owner";
   /** The photo's page at the source. */
   href?: string;
   /** CSS object-position, to keep the subject in frame when cropped. */
@@ -34,6 +34,27 @@ const render = (key: string, alt: string, extra: Partial<ShowcasePhoto> = {}): S
   source: "Render",
   ...extra,
 });
+
+// Real photographs used by the homepage's sample ads (components/home-light).
+// Both are public domain (CC0), found through Openverse, which records the
+// licence; no credit is required, and it is kept here so it can be checked.
+// Cropped square for the feed ad; no logos or brand names appear in either.
+export const HOMEPAGE_PHOTOS = {
+  serum: {
+    src: "/showcase/photo-serum.jpg",
+    alt: "Three amber dropper bottles with blank labels, on white.",
+    credit: "rawpixel (public domain, CC0)",
+    source: "Rawpixel",
+    href: "https://www.rawpixel.com/image/11515788/bottles-beard-oil-blank-label",
+  },
+  plumbing: {
+    src: "/showcase/photo-plumbing.jpg",
+    alt: "Water pipes and a shut-off valve on a white tiled wall.",
+    credit: "rawpixel (public domain, CC0)",
+    source: "Rawpixel",
+    href: "https://www.rawpixel.com/image/3305350/free-photo-image-plumbing-faucet-brick",
+  },
+} satisfies Record<string, ShowcasePhoto>;
 
 export const SHOWCASE_PHOTOS: Partial<Record<string, ShowcasePhoto>> = {
   fashion: render("fashion", "Three folded overshirts stacked on a warm studio backdrop: green check on top, then oatmeal wool and rust check.", { ink: "dark" }),

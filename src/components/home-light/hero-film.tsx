@@ -25,9 +25,11 @@ import { FilmBackdrop } from "./backdrop";
 // once. Everything is a sample for a fictional brand and says so. The demo
 // never talks to the server: nothing is sent, saved or signed up.
 
+// Real photographs, public domain (CC0); where each came from is recorded in
+// components/home/showcase-photos.ts.
 const IMAGES: Record<DemoGoal, { src: string; focus: string }> = {
-  sales: { src: "/showcase/skincare.jpg", focus: "50% 58%" },
-  leads: { src: "/showcase/local.jpg", focus: "50% 36%" },
+  sales: { src: "/showcase/photo-serum.jpg", focus: "50% 50%" },
+  leads: { src: "/showcase/photo-plumbing.jpg", focus: "50% 50%" },
 };
 const GOALS: DemoGoal[] = ["sales", "leads"];
 
@@ -237,7 +239,7 @@ export function HeroFilm({ t }: { t: HomeCopy["demo"] }) {
                       style={{ objectPosition: IMAGES[k].focus, opacity: k === goal ? 1 : 0 }}
                     />
                   ))}
-                  <span className="absolute left-2.5 top-2.5 rounded-full bg-white/85 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-[color:var(--lh-ink-2)]">{t.sample}</span>
+                  <span className="absolute left-2.5 top-2.5 rounded-full bg-[#1c1c1e]/75 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-white">{t.sample}</span>
                 </div>
 
                 {/* The headline and the button. */}
