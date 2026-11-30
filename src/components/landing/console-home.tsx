@@ -1,101 +1,83 @@
-import Link from "next/link";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { LandingBeacon } from "@/components/landing/landing-beacon";
-import { RevealOnScroll } from "@/components/landing/console-sections";
 import { USABLE_TOOLS } from "@/lib/tools/registry";
 import { PLANS, trialDaysFor } from "@/lib/plans";
 import { DEFAULT_ENTITLEMENTS } from "@/lib/entitlements";
 import { brandFont } from "@/lib/fonts";
-import { CinematicBackdrop } from "@/components/cinematic/home/director";
-import { CinematicHero } from "@/components/cinematic/home/hero";
-import { HomeNav } from "@/components/cinematic/home/nav";
-import { Closing, ControlBand, ExampleRun, HowItWorks, PracticalFaq, PricingSimple, TheWork, VersusAgency } from "@/components/cinematic/home/scenes";
-import { AskMairoScene } from "@/components/cinematic/home/conversation";
-import { MobileCta, ScrollProgress } from "@/components/cinematic/home/live";
 import { HOME_COPY, PLAN_TEXT, type Locale } from "@/lib/i18n/home";
+import { HomeNav } from "@/components/home-light/nav";
+import { HeroActions } from "@/components/home-light/hero-actions";
+import { HeroFilm } from "@/components/home-light/hero-film";
+import { Reveal } from "@/components/home-light/reveal";
+import { AfterLaunch, GetStarted, HowItWorks, type HomePlan } from "@/components/home-light/sections";
 
-// The homepage, v3 "Signal" (docs/DESIGN-SPEC-v3.md §7). Six things, once each:
+// The homepage: light, calm, one thing at a time. A business owner should
+// know what MAIRO does in five seconds and want to watch it work.
 //
-//   1. The hero: "Your ads, handled" and the business's website, straight
-//      into the free plan.
-//   2. The Field — MAIRO's one form — behind the page.
-//   3. How it works: Analyze, Create, Track.
-//   4. One MAIRO, shown: a conversation where it answers from figures and
-//      prepares a change for approval; then one example — a sentence in, an
-//      ad and its 30 days out. Both a fictional business, labelled as such.
-//      Then what stays in the owner's hands (ControlBand).
-//   5. Two plans, from lib/plans only.
-//   6. The closing line and the website box again.
+//   1. Hero: the promise and two buttons, beside the film of MAIRO building
+//      an ad (components/home-light/hero-film.tsx), which the visitor can
+//      switch between a sales and a leads campaign, no sign-up.
+//   2. How it works: connect Meta, choose goal and budget, review and approve.
+//   3. What happens after you launch: one sample Results card.
+//   4. Get started: the two plans, into the existing sign-up.
 //
-// Trust, security, legal, help and solutions stay one tap away (the footer
-// and "Built for"). Rules above the design: no invented customers, reviews,
-// counts, results or integrations; every figure shown is sample data for a
-// fictional business and says so; the free plan is free, and a subscription
-// is only for building and running real campaigns, each of which waits for
-// the owner's approval. The page reads the same without WebGL, without
-// script and under reduced motion.
-
-// The same page in English ("/") and Spanish ("/es"): every word comes from
-// lib/i18n/home.ts, and the layout, links and figures are shared.
-const SOLUTIONS = ["/solutions/local-services", "/solutions/appointments", "/solutions/online-stores"];
+// The same page in English ("/") and Spanish ("/es"); every word is in
+// lib/i18n/home.ts. Rules above the design: no invented customers, reviews,
+// counts or results; every figure is sample data for a fictional business and
+// says so; prices and allowances come from lib/plans and the entitlement table
+// the server enforces; and the story is only what the product does.
 
 export function ConsoleHome({ locale = "en" }: { locale?: Locale }) {
   const t = HOME_COPY[locale];
   const pt = PLAN_TEXT[locale];
   const toolsLive = USABLE_TOOLS().length > 0;
-  // The two plans as they're enforced: prices from lib/plans, allowances
-  // from the entitlement table the server checks — so the comparison can't
-  // promise more than the product gives.
-  const plans = PLANS.filter((p) => !p.legacy)
+  const plans: HomePlan[] = PLANS.filter((p) => !p.legacy)
     .slice(0, 2)
     .map((p) => {
       const e = DEFAULT_ENTITLEMENTS[p.tier];
-      const trial = trialDaysFor(p.tier);
       return {
         tier: p.tier,
         name: p.name,
         price: `$${p.priceMonthly.toFixed(2)}`,
         line: pt.guidance?.[p.tier] ?? p.spendGuidance,
-        start: pt.start(trial),
-        rows: [
-          pt.rows.accounts(e.ad_account_limit),
-          pt.rows.credits(e.studio_credits_monthly),
-          pt.rows.changes(e.autopilot),
-          pt.rows.members(e.member_limit),
-          pt.rows.campaigns(p.limits.campaigns),
-        ] as [string, string][],
+        start: pt.start(trialDaysFor(p.tier)),
+        rows: [pt.rows.accounts(e.ad_account_limit), pt.rows.credits(e.studio_credits_monthly), pt.rows.changes(e.autopilot)],
       };
     });
+
   return (
-    // lang on the page's root, so screen readers and translators read the Spanish page as Spanish.
-    <div lang={t.lang} className={`${brandFont.className} relative isolate min-h-screen overflow-x-clip bg-[color:var(--v3-ink)] text-white`}>
-      <CinematicBackdrop />
-      <RevealOnScroll />
-      <ScrollProgress />
+    // lang on the page's root, so screen readers and translators read /es as Spanish.
+    <div lang={t.lang} className={`lh ${brandFont.className} relative isolate min-h-screen overflow-x-clip`}>
+      <Reveal />
       <HomeNav t={t.nav} home={locale === "en" ? "/" : `/${locale}`} />
-      <main className="relative z-10">
-        <CinematicHero t={t.hero} start={t.start} ad={t.heroAd} />
-        <TheWork t={t.work} />
-        <HowItWorks t={t.how} />
-        <AskMairoScene t={t.ask} />
-        <ExampleRun t={t.example} />
-        <ControlBand t={t.control} />
-        <VersusAgency t={t.versus} />
-        <PricingSimple plans={plans} t={t.pricing} />
-        <PracticalFaq t={t.faq} />
-        <Closing t={t.closing} start={t.start} />
-        <nav aria-label={t.builtFor.label} className="mx-auto flex w-full max-w-[1320px] flex-wrap items-center gap-x-6 gap-y-2 px-5 pb-16 sm:px-10 lg:px-16">
-          <span className="v3-label">{t.builtFor.label}</span>
-          {SOLUTIONS.map((href) => (
-            <Link key={href} href={href} className="inline-flex min-h-11 items-center text-[14.5px] text-white/75 hover:text-white">
-              {t.builtFor.items[href.replace("/solutions/", "")]}
-            </Link>
-          ))}
-        </nav>
-        {t.englishNote && <p className="mx-auto w-full max-w-[1320px] px-5 pb-12 text-[13px] text-[color:var(--v3-text-3)] sm:px-10 lg:px-16">{t.englishNote}</p>}
+      <main>
+        <section aria-labelledby="hero-title" className="relative">
+          {/* The stage light: warm, from above. The page's only backdrop. */}
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[720px] bg-[radial-gradient(60%_60%_at_70%_10%,rgba(255,255,255,1),rgba(255,255,255,0)_70%),radial-gradient(40%_40%_at_10%_0%,rgba(196,240,52,0.10),rgba(196,240,52,0)_70%)]" />
+          <div className="relative mx-auto grid w-full max-w-[1200px] gap-10 px-4 pb-16 pt-24 sm:px-8 sm:pt-32 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:items-center lg:gap-16 lg:pb-24 lg:pt-28">
+            <div className="min-w-0">
+              <p className="lh-label lh-mark">{t.hero.eyebrow}</p>
+              {/* Still and readable from the first paint: the film beside it never moves the text. */}
+              <h1 id="hero-title" className="mt-5 text-[clamp(38px,9.6vw,50px)] font-semibold leading-[1.02] tracking-[-0.045em] [text-wrap:balance] sm:text-[clamp(50px,5.6vw,72px)]">
+                {t.hero.title}
+              </h1>
+              <p className="mt-5 max-w-[520px] text-[clamp(17px,1.4vw,19px)] leading-relaxed text-[color:var(--lh-ink-2)]">{t.hero.sub}</p>
+              <div className="mt-8">
+                <HeroActions primary={t.hero.primary} secondary={t.hero.secondary} />
+              </div>
+              <p className="mt-5 text-[13px] text-[color:var(--lh-ink-3)]">{t.hero.note}</p>
+            </div>
+            <div className="min-w-0">
+              <HeroFilm t={t.demo} />
+            </div>
+          </div>
+        </section>
+        <HowItWorks t={t.how} demo={t.demo} />
+        <AfterLaunch t={t.after} />
+        <GetStarted t={t.start} plans={plans} />
+        {t.englishNote && <p className="mx-auto w-full max-w-[1200px] px-4 pb-10 text-[13px] text-[color:var(--lh-ink-3)] sm:px-8">{t.englishNote}</p>}
       </main>
-      <MobileCta label={t.mobileCta} />
-      <SiteFooter toolsLive={toolsLive} locale={locale} />
+      <SiteFooter toolsLive={toolsLive} locale={locale} light />
       <LandingBeacon variant="story" />
     </div>
   );

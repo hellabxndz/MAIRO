@@ -27,7 +27,7 @@ export function LanguageSwitch({ to }: { to: HomeCopy["nav"]["switchTo"] }) {
       aria-label={to.aria}
       onClick={remember}
       data-lang-switch={to.locale}
-      className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2.5 text-[14px] text-white/80 transition hover:text-white sm:px-3"
+      className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-[14px] text-[color:var(--lh-ink-2)] transition hover:text-[color:var(--lh-ink)] sm:px-3"
     >
       <svg aria-hidden viewBox="0 0 16 16" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.3">
         <circle cx="8" cy="8" r="6.5" />

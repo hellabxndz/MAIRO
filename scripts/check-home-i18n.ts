@@ -1,13 +1,21 @@
-// Checks the homepage's Spanish version (/es) against the English one (/):
+// Checks the homepage (/) and its Spanish version (/es):
 //
-//   - Every sentence on the English page has a Spanish one (same shape, no
-//     empty strings), and the Spanish words aren't English left in place.
-//   - The Spanish page makes the same honest labels: samples say "Muestra",
-//     fictional businesses say "ficticio/ficticia", figures aren't promises.
-//   - Numbers in the sample figures are the same in both languages.
-//   - Both pages show a language button naming the other language in that
-//     language, with hreflang, and tell search engines about each other.
-//   - Choosing Spanish is remembered, but crawlers always get English at "/".
+//   - Every English sentence has a Spanish one (same shape, nothing empty,
+//     no English left in place), addressing the owner as tú.
+//   - Honest labels in both: the demo is "Interactive demo · Sample campaign",
+//     the results are a labelled sample of a fictional brand, not a promise,
+//     and the same numbers appear in both languages.
+//   - The story is what the product does: launch only after approval, in the
+//     owner's own Meta account; results read from Meta; a next test proposed
+//     for approval.
+//   - The hero: "Get started" opens the existing sign-up; "See it in action"
+//     replays the demo; the headline and buttons are plain markup, not part
+//     of the animation.
+//   - The film: the finished frame is the first paint, it plays once and only
+//     when motion is welcome, and it never talks to the server. The goal switch
+//     is two real radio buttons (keyboard and touch).
+//   - No particle backdrop on the homepage any more.
+//   - The language button, hreflang and the remembered choice still work.
 //
 //   npm run check:home-i18n   (pure; no database, no network)
 
@@ -35,55 +43,85 @@ function pairs(en: unknown, es: unknown, path = "", out: Leaf[] = []): Leaf[] {
 }
 
 const { en, es } = HOME_COPY;
-const leaves = pairs(en, es).filter((l) => !["lang", "englishNote", "nav.switchTo.locale", "nav.switchTo.href", "nav.switchTo.short", "nav.switchTo.label", "nav.switchTo.aria", "work.alts"].some((p) => l.path === p || l.path.startsWith(`${p}.`)) && !l.path.endsWith(".key"));
+const skip = ["lang", "englishNote", "nav.switchTo"];
+const leaves = pairs(en, es).filter((l) => !skip.some((p) => l.path === p || l.path.startsWith(`${p}.`)));
 
 console.log("— every sentence has a Spanish one —");
 {
   const missing = leaves.filter((l) => typeof l.en === "string" && (typeof l.es !== "string" || !l.es.trim()));
   ok(`all ${leaves.length} English strings have a Spanish one`, missing.length === 0, missing.map((m) => m.path).join(", "));
-  // The same text in both is fine for brands, domains, numbers and formats only.
-  const same = leaves.filter((l) => typeof l.en === "string" && l.en === l.es && !/^[\d$.,×%\s—–-]*$|^\$|lumenskin\.com|^Feed|^Stories/.test(l.en as string) && !/^\d/.test(l.en as string));
+  const keep = /^[\d$.,×%\s—–-]*$|^\$|LUMENSKIN\.COM|^Lumen Skin$|^Harbour Plumbing$/;
+  const same = leaves.filter((l) => typeof l.en === "string" && l.en === l.es && !keep.test(l.en as string));
   ok("nothing English is left untranslated", same.length === 0, same.map((m) => `${m.path}=${m.en}`).join(" | "));
-  const english = /\b(the|your|and|with|you|without|approve|campaign|business)\b/i;
-  const leaks = leaves.filter((l) => typeof l.es === "string" && english.test(l.es) && !/lumenskin|Lumen Skin|MAIRO|Ads Manager/.test(l.es as string));
+  const english = /\b(the|your|and|with|you|without|approve|campaign|business|sample)\b/i;
+  const leaks = leaves.filter((l) => typeof l.es === "string" && english.test(l.es) && !/Lumen Skin|Harbour Plumbing|MAIRO/.test(l.es as string));
   ok("no common English words in the Spanish copy", leaks.length === 0, leaks.map((m) => `${m.path}: ${m.es}`).join(" | "));
   ok("Spanish addresses the owner as tú, not usted", leaves.every((l) => typeof l.es !== "string" || !/\busted(es)?\b|\bsu negocio\b/i.test(l.es)));
 }
 
-console.log("\n— the same honest labels —");
+console.log("\n— the brief's words, and honest labels —");
 {
-  ok("samples are labelled Muestra", es.heroAd.sample === "Muestra" && es.work.sample === "Muestra");
-  ok("examples are labelled as fictional", /ficticio/.test(es.ask.example) && /ficticio/.test(es.example.label) && /ficticias/.test(es.work.label));
-  ok("sample figures are not a result or a promise", /no (son )?un resultado ni una promesa/.test(es.example.footnote) && /no un resultado ni una promesa/.test(es.heroAd.footnote));
-  ok("the readout cards say Ejemplo", es.how.example === "Ejemplo");
-  const nums = (s: string) => (s.match(/\$?\d[\d,.]*/g) ?? []).join(" ");
-  ok("the sample figures are the same numbers in both", en.example.figures.every((f, i) => f.value === es.example.figures[i].value) && en.heroAd.states.every((s, i) => nums(s.title + s.detail) === nums(es.heroAd.states[i].title + es.heroAd.states[i].detail)));
-  ok("the readouts carry the same figures", en.how.readout.every((r, i) => nums(JSON.stringify(r.rows)) === nums(JSON.stringify(es.how.readout[i].rows))));
-  ok("the agency comparison keeps its disclaimer", /no una agencia en particular/.test(es.versus.footnote));
+  ok("hero copy as briefed", en.hero.title === "Run Facebook and Instagram ads without agency fees." && en.hero.sub === "Tell MAIRO what you want to sell and what you want to spend. It builds your campaign and launches it after you approve." && en.hero.primary === "Get started" && en.hero.secondary === "See it in action");
+  ok("the demo is labelled “Interactive demo · Sample campaign”", en.demo.label === "Interactive demo · Sample campaign" && /Demo interactiva · Campaña de muestra/.test(es.demo.label));
+  ok("the demo ends at “Ready for your approval”", en.demo.ready === "Ready for your approval" && es.demo.ready === "Listo para tu aprobación");
+  ok("the two goals are “Get more sales” and “Get more leads”", en.demo.goals.sales.label === "Get more sales" && en.demo.goals.leads.label === "Get more leads");
+  ok("the sales goal starts from “Promote my new collection”", en.demo.goals.sales.ask === "Promote my new collection");
+  ok("switching goals changes the creative's words, headline and objective", (["text", "headline", "cta", "objective", "alt"] as const).every((k) => en.demo.goals.sales[k] !== en.demo.goals.leads[k]));
+  ok("results are labelled as a sample of a fictional brand", /Sample results · fictional brand/.test(en.after.sample) && /muestra · marca ficticia/.test(es.after.sample));
+  ok("…and not a promise", /not a promise/.test(en.after.note) && /no son una promesa/.test(es.after.note));
+  const fig = en.after.figures.map((f) => f.value);
+  ok("the sample figures add up ($140 / 11 = $12.73)", fig[0] === "$140" && fig[1] === "11" && fig[2] === "$12.73" && Math.abs(140 / 11 - 12.73) < 0.005);
+  ok("the same numbers in both languages", en.after.figures.every((f, i) => f.value === es.after.figures[i].value) && en.demo.budget.replace(/\D/g, "") === es.demo.budget.replace(/\D/g, ""));
+  ok("the story: launch after approval, own Meta account, results from Meta, next test for approval", /after you approve/.test(en.hero.sub) && /own Meta ad account/.test(en.hero.note) && /from Meta every day/.test(en.after.body) && /Nothing changes until you approve/.test(en.after.body) && /Nothing launches until you approve/.test(en.how.steps[2].text));
+  ok("three steps: connect Meta, goal and budget, review and approve", en.how.steps.map((s) => s.title).join(" | ") === "Connect Meta | Choose your goal and budget | Review and approve");
+  ok("no testimonials or customer counts on the page", !/testimonial|customers trust|businesses use|★/i.test(JSON.stringify(en)));
+  ok("plan rows use the enforced numbers in both", PLAN_TEXT.es.rows.accounts(3)[1] === "Hasta 3" && PLAN_TEXT.en.rows.accounts(3)[1] === "Up to 3");
   ok("the Spanish page says the next pages are in English", /en inglés/.test(es.englishNote ?? ""));
-  ok("plan rows use the enforced numbers in both", PLAN_TEXT.es.rows.accounts(3)[1] === "Hasta 3" && PLAN_TEXT.en.rows.accounts(3)[1] === "Up to 3" && PLAN_TEXT.es.rows.campaigns(Infinity)[1] === "Ilimitadas");
-  ok("a plan without a Spanish line falls back to its own", PLAN_TEXT.es.guidance?.UNKNOWN === undefined && /pt\.guidance\?\.\[p\.tier\] \?\? p\.spendGuidance/.test(read("src/components/landing/console-home.tsx")));
+}
+
+console.log("\n— the hero and the film —");
+{
+  const page = read("src/components/landing/console-home.tsx");
+  const actions = read("src/components/home-light/hero-actions.tsx");
+  const film = read("src/components/home-light/hero-film.tsx");
+  ok("“Get started” opens the existing sign-up", /href="\/sign-up"/.test(actions) && /cta: "sign_up"/.test(actions));
+  ok("“See it in action” goes to the demo and replays it", /href="#demo"/.test(actions) && /dispatchEvent\(new Event\(REPLAY_EVENT\)\)/.test(actions) && /id="demo"/.test(film));
+  ok("the headline is plain markup beside the film, not inside it", /<h1 id="hero-title"/.test(page) && !/<h1/.test(film));
+  ok("the first paint is the finished frame", /useState\(DONE\)/.test(film));
+  ok("it plays once, when in view, and only when motion is welcome", /io\.disconnect\(\);\s*play\(\)/.test(film) && /if \(reducedMotion\(\)\) return;/.test(film));
+  ok("6–8 seconds from goal to the hold", (() => { const m = film.match(/\[8, (\d+)\]/); return Boolean(m) && Number(m![1]) >= 6000 && Number(m![1]) <= 8000; })());
+  ok("a replay control", /onClick=\{play\}/.test(film) && /\{t\.replay\}/.test(film));
+  ok("the goal switch is two real radio buttons", (film.match(/type="radio"/g) ?? []).length === 1 && /GOALS\.map/.test(film) && /<fieldset/.test(film) && /<legend className="sr-only">/.test(film));
+  ok("both pictures are loaded, so the switch is immediate", /GOALS\.map\(\(k\) => \(\s*<Image/.test(film));
+  ok("the demo never talks to the server", !/fetch\(|Action\(|"use server"/.test(film));
+  ok("every motion is declared only when motion is welcome", (() => {
+    const css = read("src/app/globals.css");
+    const block = css.slice(css.indexOf("/* ---- light homepage"));
+    const welcome = block.indexOf("@media (prefers-reduced-motion: no-preference)");
+    const end = block.indexOf("@keyframes", welcome);
+    return ["lh-lock", "lh-glint", "lh-swap", "lh-pulse"].every((n) => { const at = block.indexOf(`animation: ${n}`); return at > welcome && at < end; }) && /transition: opacity 520ms/.test(block.slice(welcome, end));
+  })());
+  ok("scroll reveals never hide anything without script", /\.lh-armed \[data-lh-reveal\]:not\(\.is-seen\)/.test(read("src/app/globals.css")) && /root\.classList\.add\("lh-armed"\)/.test(read("src/components/home-light/reveal.tsx")));
+  ok("no particle backdrop or dark stage on the homepage", !/CinematicBackdrop|cinematic\/home|v3-ink/.test(page));
+  ok("light colours only: warm white, silver, graphite, lime", /--lh-bg: #faf8f4/.test(read("src/app/globals.css")) && /--lh-lime: #c4f034/.test(read("src/app/globals.css")) && /color-scheme: light/.test(read("src/app/globals.css")));
 }
 
 console.log("\n— the language button and search engines —");
 {
   ok("English page offers “Español”, Spanish page offers “English”", en.nav.switchTo.label === "Español" && en.nav.switchTo.href === "/es" && es.nav.switchTo.label === "English" && es.nav.switchTo.href === "/");
-  const sw = read("src/components/cinematic/home/language-switch.tsx");
-  ok("the button carries hreflang and lang, and a label in the target language", /hrefLang=\{to\.locale\}/.test(sw) && /lang=\{to\.locale\}/.test(sw) && /aria-label=\{to\.aria\}/.test(sw) && /ver esta página en español/i.test(en.nav.switchTo.aria));
-  ok("it's in the header on every screen size (not hidden on phones)", /<LanguageSwitch to=\{t\.switchTo\} \/>/.test(read("src/components/cinematic/home/nav.tsx")) && !/hidden[^"]*"[^>]*>\s*<LanguageSwitch/.test(read("src/components/cinematic/home/nav.tsx")));
+  const sw = read("src/components/home-light/language-switch.tsx");
+  ok("the button carries hreflang and lang, and a label in the target language", /hrefLang=\{to\.locale\}/.test(sw) && /lang=\{to\.locale\}/.test(sw) && /aria-label=\{to\.aria\}/.test(sw));
+  ok("it's in the header on every screen size", /<LanguageSwitch to=\{t\.switchTo\} \/>/.test(read("src/components/home-light/nav.tsx")));
   ok("the page root is marked with its language", /<div lang=\{t\.lang\}/.test(read("src/components/landing/console-home.tsx")));
   const esPage = read("src/app/es/page.tsx");
   ok("/es renders the same page in Spanish", /<ConsoleHome locale="es" \/>/.test(esPage));
   ok("each page names the other for search engines (hreflang)", /languages: \{ en: "\/", es: "\/es", "x-default": "\/" \}/.test(esPage) && /languages: \{ en: "\/", es: "\/es", "x-default": "\/" \}/.test(read("src/app/page.tsx")));
-  ok("/es is in the sitemap", /path: "\/es"/.test(read("src/lib/site.ts")));
   const proxy = read("src/proxy.ts");
-  ok("a visitor who chose Spanish is sent to /es from “/”", /cookies\.get\(LANG_COOKIE\)\?\.value === "es"/.test(proxy) && /to\.pathname = "\/es"/.test(proxy));
-  ok("…but never a crawler, and ?lang=en always shows English", /if \(!bot &&/.test(proxy) && /searchParams\.get\("lang"\) !== "en"/.test(proxy));
-  ok("choosing English clears the choice", es.nav.switchTo.locale === "en" && /\$\{LANG_COOKIE\}=\$\{to\.locale\}/.test(sw));
+  ok("a visitor who chose Spanish is sent to /es — never a crawler, and ?lang=en wins", /cookies\.get\(LANG_COOKIE\)\?\.value === "es"/.test(proxy) && /if \(!bot &&/.test(proxy) && /searchParams\.get\("lang"\) !== "en"/.test(proxy));
 }
 
 if (bad) {
   console.log(`\n${bad} check(s) failed.`);
   process.exit(1);
 }
-console.log("\nAll homepage language checks passed.");
+console.log("\nAll homepage checks passed.");

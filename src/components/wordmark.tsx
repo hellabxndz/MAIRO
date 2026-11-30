@@ -4,11 +4,11 @@ import Link from "next/link";
 // white M in its ring), then the name in a light weight with wide letter-
 // spacing. One component, so the header, the footer, the sign-up page and the
 // legal pages can't drift apart. The mark scales with the text.
-export function Wordmark({ href = "/", className = "text-[19px]" }: { href?: string | null; className?: string }) {
+export function Wordmark({ href = "/", className = "text-[19px]", light = false }: { href?: string | null; className?: string; light?: boolean }) {
   const mark = (
-    <span className={`inline-flex items-center gap-[0.55em] font-light tracking-[0.34em] text-white ${className}`}>
+    <span className={`inline-flex items-center gap-[0.55em] font-light tracking-[0.34em] ${light ? "text-[#1c1c1e]" : "text-white"} ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element -- a small mark sized in em; nothing for next/image to optimise */}
-      <img src="/brand/mairo-mark.png" alt="" aria-hidden width={192} height={192} className="mairo-mark h-[1.6em] w-[1.6em] shrink-0" />
+      <img src="/brand/mairo-mark.png" alt="" aria-hidden width={192} height={192} className={`mairo-mark h-[1.6em] w-[1.6em] shrink-0 ${light ? "invert" : ""}`} />
       MAIRO
     </span>
   );

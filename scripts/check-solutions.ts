@@ -101,10 +101,9 @@ check("help links resolve and the example is labelled as fictional sample data",
 check("each page is linked from the homepage, the footer and the sitemap", () => {
   const home = read("src/components/landing/console-home.tsx");
   const footer = read("src/components/landing/site-footer.tsx");
-  for (const u of USE_CASES) {
-    assert.ok(home.includes(`/solutions/${u.slug}`), `home ${u.slug}`);
-    assert.ok(footer.includes(`/solutions/${u.slug}`), `footer ${u.slug}`);
-  }
+  // The homepage links them through its footer.
+  assert.match(home, /<SiteFooter /);
+  for (const u of USE_CASES) assert.ok(footer.includes(`/solutions/${u.slug}`), `footer ${u.slug}`);
   assert.match(read("src/app/sitemap.ts"), /USE_CASES\.map/);
   assert.ok(statSync(join(root, "src/app/solutions/[slug]/page.tsx")).isFile());
 });

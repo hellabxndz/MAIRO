@@ -1,0 +1,246 @@
+"use client";
+
+import Image from "next/image";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { heroVariant, track } from "@/lib/analytics/track";
+import type { DemoGoal, HomeCopy } from "@/lib/i18n/home";
+
+// The homepage's signature moment: MAIRO turning a goal into a real-looking
+// Facebook ad, in about seven seconds, then holding on the finished ad.
+//
+//   1. A warm stage; a small card comes into focus: the owner's goal.
+//   2. The camera moves in as the card rises and the campaign preview opens.
+//   3. The photo, the headline and the button lock into place in turn.
+//   4. The camera pulls back to the finished ad in its feed frame; a thin lime
+//      line sweeps along its edge and the status reads "Ready for your approval".
+//   5. It holds there, with a small replay control.
+//
+// The first paint is the finished frame (server-rendered), so the ad and its
+// status are readable before any script and for everyone who prefers reduced
+// motion; the film plays once, silently, when the stage is in view. The goal
+// switch underneath changes the creative, headline and objective at once.
+// Everything is a sample for a fictional brand and says so. The demo never
+// talks to the server: nothing is sent, saved or signed up.
+
+const IMAGES: Record<DemoGoal, { src: string; focus: string }> = {
+  sales: { src: "/showcase/skincare.jpg", focus: "50% 58%" },
+  leads: { src: "/showcase/local.jpg", focus: "50% 36%" },
+};
+const GOALS: DemoGoal[] = ["sales", "leads"];
+
+// [phase, ms from the start]. 0 empty stage · 1 goal card · 2 preview opens ·
+// 3 photo · 4 headline · 5 button · 6 pull back · 7 ready · 8 hold.
+const TIMELINE: [number, number][] = [
+  [1, 250],
+  [2, 1350],
+  [3, 2050],
+  [4, 2750],
+  [5, 3350],
+  [6, 4150],
+  [7, 5150],
+  [8, 6700],
+];
+const DONE = 8;
+
+/** "See it in action" asks the film to play again (hero-actions.tsx). */
+export const REPLAY_EVENT = "mairo:demo-replay";
+
+const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+export function HeroFilm({ t }: { t: HomeCopy["demo"] }) {
+  const [goal, setGoal] = useState<DemoGoal>("sales");
+  const [phase, setPhase] = useState(DONE);
+  const [hidden, setHidden] = useState(false);
+  const [instant, setInstant] = useState(false);
+  const [canReplay, setCanReplay] = useState(false);
+  const [swapped, setSwapped] = useState(false);
+  const stage = useRef<HTMLElement>(null);
+  const timers = useRef<number[]>([]);
+
+  const clear = () => {
+    timers.current.forEach((id) => window.clearTimeout(id));
+    timers.current = [];
+  };
+
+  const play = useCallback(() => {
+    clear();
+    if (reducedMotion()) {
+      setPhase(DONE);
+      return;
+    }
+    // Fade the finished frame out, reset to the empty stage without
+    // animating backwards, then run the sequence.
+    setHidden(true);
+    timers.current.push(
+      window.setTimeout(() => {
+        setInstant(true);
+        setPhase(0);
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            setInstant(false);
+            setHidden(false);
+            const start = performance.now();
+            for (const [p, ms] of TIMELINE) timers.current.push(window.setTimeout(() => setPhase(p), Math.max(0, ms - (performance.now() - start))));
+          }),
+        );
+      }, 280),
+    );
+  }, []);
+
+  useEffect(() => {
+    if (reducedMotion()) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- replay only makes sense once the browser says motion is welcome
+    setCanReplay(true);
+    const el = stage.current;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        play();
+      },
+      { threshold: 0.45 },
+    );
+    if (el) io.observe(el);
+    const again = () => play();
+    window.addEventListener(REPLAY_EVENT, again);
+    return () => {
+      io.disconnect();
+      window.removeEventListener(REPLAY_EVENT, again);
+      clear();
+    };
+  }, [play]);
+
+  function choose(next: DemoGoal) {
+    if (next === goal) return;
+    setSwapped(true);
+    setGoal(next);
+    track({ name: "hero_example", props: { type: next === "sales" ? "shop" : "service", variant: heroVariant() } });
+  }
+
+  const g = t.goals[goal];
+  const at = (p: number) => phase >= p;
+  const piece = (p: number) => `lh-piece ${at(p) ? "is-in" : ""} ${phase === p ? "lh-lock" : ""}`;
+  // The camera: close on the goal, in while the ad assembles, back to show it whole.
+  const camera = phase <= 1 ? "scale(1.03)" : phase <= 5 ? "scale(1.05)" : "none";
+  const swap = swapped ? "lh-swap" : "";
+
+  return (
+    <div id="demo" className="scroll-mt-24">
+      <figure ref={stage} aria-label={t.figure} className="lh-silver relative overflow-hidden rounded-[30px] p-3.5 sm:p-5">
+        {/* Light on the stage: brighter once the ad is together. */}
+        <div
+          aria-hidden
+          className="lh-light pointer-events-none absolute inset-0"
+          style={{
+            opacity: at(3) ? 1 : 0.5,
+            background:
+              "radial-gradient(70% 55% at 50% 28%, rgba(255,255,255,0.95), rgba(255,255,255,0) 70%), radial-gradient(55% 35% at 50% 104%, rgba(196,240,52,0.16), rgba(196,240,52,0) 70%)",
+          }}
+        />
+        <figcaption className="relative z-10 flex min-h-9 items-center justify-between gap-3 px-1">
+          <span className="lh-label lh-mark">{t.label}</span>
+          <button
+            type="button"
+            onClick={play}
+            aria-hidden={!canReplay || phase !== DONE}
+            tabIndex={canReplay && phase === DONE ? 0 : -1}
+            className={`lh-fade inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium text-[color:var(--lh-ink-2)] hover:text-[color:var(--lh-ink)] ${canReplay && phase === DONE ? "opacity-100" : "pointer-events-none opacity-0"}`}
+          >
+            <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.6">
+              <path d="M2.5 8a5.5 5.5 0 1 0 1.7-4M2.5 2.5v3h3" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            {t.replay}
+          </button>
+        </figcaption>
+
+        <div className={`lh-fade relative ${hidden ? "opacity-0" : "opacity-100"} ${instant ? "lh-instant" : ""}`}>
+          <div className="lh-camera relative mt-2.5 pb-3" style={{ transform: camera }}>
+            {/* 1 · The goal: centred and in focus first, then it rises above the ad. */}
+            <div
+              className={`${piece(1)} relative z-10 mx-auto flex w-fit max-w-full items-center gap-2.5 rounded-full border border-[color:var(--lh-line)] bg-white px-4 py-2 shadow-[0_12px_30px_-18px_rgba(40,34,20,0.45)]`}
+              style={phase === 1 ? { transform: "translateY(150px) scale(1.18)" } : undefined}
+            >
+              <span className="lh-label !text-[10px]">{t.goal}</span>
+              <span key={goal} className={`truncate text-[13.5px] font-medium text-[color:var(--lh-ink)] ${swap}`}>{g.ask}</span>
+            </div>
+
+            {/* 2 · The ad, as it would look in the feed. */}
+            <div className={`${piece(2)} relative mx-auto mt-3 w-full max-w-[340px] overflow-hidden rounded-[16px] border border-[color:var(--lh-line)] bg-white text-[#1c1e21]`} style={{ boxShadow: at(6) ? "var(--lh-shadow-lift)" : "var(--lh-shadow)" }}>
+              <div className="flex items-center gap-2.5 px-3.5 pb-2 pt-3">
+                <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--lh-ink)] text-[13px] font-semibold text-white">{g.brand[0]}</span>
+                <span className="min-w-0 flex-1 leading-tight">
+                  <span key={goal} className={`block truncate text-[14px] font-semibold ${swap}`}>{g.brand}</span>
+                  <span className="block text-[12px] text-[#65676b]">{t.sponsored} · <span aria-hidden>◎</span></span>
+                </span>
+                <span aria-hidden className="text-[18px] leading-none text-[#65676b]">···</span>
+              </div>
+              <p key={`text-${goal}`} className={`px-3.5 pb-2.5 text-[13.5px] leading-snug ${swap}`}>{g.text}</p>
+
+              {/* 3 · The photo. Both are loaded, so switching goals is instant. */}
+              <div className={`${piece(3)} relative aspect-square w-full overflow-hidden bg-[color:var(--lh-bg-2)]`}>
+                {GOALS.map((k) => (
+                  <Image
+                    key={k}
+                    src={IMAGES[k].src}
+                    alt={k === goal ? t.goals[k].alt : ""}
+                    aria-hidden={k !== goal}
+                    fill
+                    priority={k === "sales"}
+                    sizes="(max-width: 640px) 88vw, 340px"
+                    className="lh-fade object-cover"
+                    style={{ objectPosition: IMAGES[k].focus, opacity: k === goal ? 1 : 0 }}
+                  />
+                ))}
+                <span className="absolute left-2.5 top-2.5 rounded-full bg-white/85 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-[color:var(--lh-ink-2)]">{t.sample}</span>
+              </div>
+
+              {/* 4 · The headline, 5 · the button. */}
+              <div className="relative flex items-center gap-3 bg-[#f0f2f5] px-3.5 py-3">
+                <div className={`${piece(4)} min-w-0 flex-1 rounded-md`}>
+                  <p key={`site-${goal}`} className={`truncate text-[11px] uppercase tracking-wide text-[#65676b] ${swap}`}>{g.site}</p>
+                  <p key={`h-${goal}`} className={`truncate text-[15px] font-semibold leading-snug ${swap}`}>{g.headline}</p>
+                </div>
+                <span key={`cta-${goal}`} className={`${piece(5)} shrink-0 rounded-md bg-[#e4e6eb] px-3.5 py-2 text-[13.5px] font-semibold ${swap}`}>{g.cta}</span>
+                {/* The lime line that sweeps along the finished ad's edge. */}
+                <span aria-hidden className={`lh-sweep ${at(7) ? "is-in" : ""} absolute inset-x-0 bottom-0 h-[3px] bg-[color:var(--lh-lime)]`} />
+                {phase === 7 && (
+                  <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-1/3 overflow-hidden">
+                    <span className="lh-glint absolute inset-y-0 w-full bg-gradient-to-r from-transparent via-white/80 to-transparent" />
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* Status: building, then ready — and what the campaign is set to do. */}
+            <div className={`${piece(2)} mt-3.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1`}>
+              <p className="flex items-center gap-2 text-[14px] font-semibold text-[color:var(--lh-ink)]">
+                <span aria-hidden className={`h-2 w-2 rounded-full ${at(7) ? "bg-[color:var(--lh-lime)] shadow-[0_0_0_4px_rgba(196,240,52,0.25)]" : "lh-pulse bg-[color:var(--lh-ink-3)]"}`} />
+                {at(7) ? t.ready : t.building}
+              </p>
+              <p className={`${piece(6)} text-[12.5px] text-[color:var(--lh-ink-2)]`}>
+                {t.objective}: <span key={`o-${goal}`} className={`font-medium text-[color:var(--lh-ink)] ${swap}`}>{g.objective}</span> · {t.budget}
+              </p>
+            </div>
+          </div>
+        </div>
+      </figure>
+
+      {/* The goal switch: two real radio buttons — arrows, Tab, Space and touch all work. */}
+      <fieldset className="mt-3.5 flex justify-center">
+        <legend className="sr-only">{t.chooseGoal}</legend>
+        <div className="lh-glass inline-flex rounded-full p-1">
+          {GOALS.map((k) => (
+            <label
+              key={k}
+              data-goal={k}
+              className={`relative inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 text-[14px] font-medium transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[color:var(--lh-ink)] sm:px-5 ${goal === k ? "bg-[color:var(--lh-ink)] text-white" : "text-[color:var(--lh-ink-2)] hover:text-[color:var(--lh-ink)]"}`}
+            >
+              <input type="radio" name="demo-goal" value={k} checked={goal === k} onChange={() => choose(k)} className="sr-only" />
+              {t.goals[k].label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    </div>
+  );
+}

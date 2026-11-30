@@ -29,20 +29,18 @@ const ok = (n: string, c: boolean, x = "") => {
 };
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
-console.log("— the homepage's one action —");
+console.log("— the homepage and the free first ad —");
 {
-  const start = read("src/components/cinematic/home/website-start.tsx");
-  ok("the button says what the visitor gets", /const label = t\.label;/.test(start) && /label: "See my first ad"/.test(read("src/lib/i18n/home.ts")) && /label: "Ver mi primer anuncio"/.test(read("src/lib/i18n/home.ts")));
-  ok("it sends the website and generate=1 to /preview", /action="\/preview"/.test(start) && /name="generate" value="1"/.test(start) && /name="website"/.test(start));
-  ok("the click is counted (no URL, no text)", /track\(\{ name: "hero_cta", props: \{ cta: "first_ad"/.test(start));
+  // The homepage's one action is now "Get started" into sign-up (scripts/check-home-i18n.ts);
+  // the free first ad stays one tap away for anyone who wants to try it first.
+  ok("the homepage's main button opens sign-up", /href="\/sign-up"/.test(read("src/components/home-light/hero-actions.tsx")));
+  ok("the free first ad is still linked from every public page (footer and header)", /\["See your free plan", "\/preview"\]/.test(read("src/components/landing/site-footer.tsx")) && /cta = \{ href: "\/preview", label: "See my first ad" \}/.test(read("src/components/landing/landing-nav.tsx")));
   const page = read("src/app/preview/page.tsx");
   ok("/preview with generate=1 runs the generator, not the older flow", /const legacy = generate !== "1" &&/.test(page) && /autostart: generate === "1"/.test(page));
   const gen = read("src/components/plan-generator/plan-generator.tsx");
   ok("a website-only start reads the site and makes the ad without the form", /if \(initial\.autostart && initial\.website && normalize\(initial\.website\)\)/.test(gen) && /void generate\(\{ website: read\.url, sells:/.test(gen));
   ok("only what the site couldn't answer is asked", /setOnlyAsk\(/.test(gen) && /data-only-ask/.test(gen));
   ok("what MAIRO assumed is said on the result", /setAssumed\(notes\)/.test(gen) && /assumed=\{assumed\}/.test(gen));
-  const nav = read("src/components/cinematic/home/nav.tsx") + read("src/components/cinematic/home/live.tsx") + read("src/components/cinematic/home/scenes.tsx");
-  ok("every homepage 'See my first ad' leads to the website box, not another form", !/href="\/preview"[^>]*>\s*(Start free|Build my free plan|Start with a free plan)/.test(nav) && (nav.match(/#hero-website/g) ?? []).length >= 3);
 }
 
 console.log("\n— the result leads with the ad —");

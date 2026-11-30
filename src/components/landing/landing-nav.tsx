@@ -18,9 +18,9 @@ const MAIN = [
 
 const resourcesFor = (toolsLive: boolean) => [
   ...(toolsLive ? [{ href: "/tools", label: "Free advertising tools", hint: "Calculators, checkers and planners — no account" }] : []),
-  { href: "/#one-mairo", label: "One MAIRO", hint: "Ask for what you want; MAIRO prepares it for approval" },
+  { href: "/#demo", label: "Interactive demo", hint: "Watch MAIRO build a sample ad — no sign-up" },
   { href: "/solutions/local-services", label: "Who it's for", hint: "Local services, appointments, online stores" },
-  { href: "/#control", label: "You stay in control", hint: "Your account, your approval, your limits" },
+  { href: "/#after", label: "After you launch", hint: "What MAIRO shows you, and what it proposes next" },
   { href: "/pricing#faq", label: "FAQ", hint: "Plain answers before you sign up" },
   { href: "/help", label: "Help center", hint: "How MAIRO works, approvals, billing" },
 ];
