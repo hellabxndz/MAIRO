@@ -154,6 +154,9 @@ async function main() {
   await check("the headline is the opening line when it fits, otherwise what you offer — the same one the campaign gets", () => {
     assert.equal(headlineFor("Leak under the sink?", "Plumbing"), "Leak under the sink?");
     assert.equal(headlineFor("A".repeat(41), "Emergency plumbing repairs."), "Emergency plumbing repairs");
+    // A long offering is cut at a whole word, never mid-word.
+    assert.equal(headlineFor("A".repeat(41), "Handmade ceramic mugs and plates, sold online across the US"), "Handmade ceramic mugs and plates");
+    assert.equal(headlineFor("A".repeat(41), "Supercalifragilisticexpialidociousnesses galore"), "Supercalifragilisticexpialidociousnesses");
   });
   await check("the first test suits how the business sells", () => {
     assert.equal(preferredOrder({ presence: "online", goal: "sales" })[0], "offer");

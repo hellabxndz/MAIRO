@@ -132,7 +132,17 @@ export function visualFor(kind: string): string {
 
 /** Meta's headline for the ad: the opening line when it's short enough, otherwise what you offer. Shown on the card and sent with the campaign. */
 export function headlineFor(hook: string, offering: string): string {
-  return hook.length <= 40 ? hook : offering.replace(/[.!]+$/, "").slice(0, 40);
+  if (hook.length <= 40) return hook;
+  const text = offering.replace(/[.!]+$/, "").trim();
+  if (text.length <= 40) return text;
+  // Meta shows about 40 characters: cut at the last whole word (and before a
+  // trailing comma or "and"), never mid-word like "sold o".
+  let cut = text.slice(0, 41).replace(/\s+\S*$/, "");
+  // A whole clause reads better than a half one: stop at the last comma when that keeps enough.
+  const clause = cut.search(/[,;:–—][^,;:–—]*$/);
+  if (clause >= 16) cut = cut.slice(0, clause);
+  cut = cut.replace(/[\s,;:–—-]+$/, "").replace(/\s+(and|or|&|with|for|to|of|the|a|an)$/i, "");
+  return cut || text.slice(0, 40);
 }
 
 /** Why each kind of direction is worth a test, in one line. */

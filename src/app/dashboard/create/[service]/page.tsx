@@ -28,6 +28,9 @@ import { planAbout, planFromCampaign, repeatStep } from "@/lib/campaigns/repeat"
 // that works.
 
 export const dynamic = "force-dynamic";
+// The ad step makes the first picture for the business's suggested ads
+// (plan-creatives-actions.ts), which runs inside a server action on this page.
+export const maxDuration = 300;
 
 const SERVICES: Record<string, { name: string; platforms: AdPlatform[] }> = {
   meta: { name: "Meta", platforms: ["META"] },

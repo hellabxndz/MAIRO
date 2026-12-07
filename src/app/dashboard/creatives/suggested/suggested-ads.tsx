@@ -2,6 +2,7 @@
 "use client";
 
 import Link from "next/link";
+import { VideoPreview } from "@/components/video-preview";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { upload } from "@vercel/blob/client";
@@ -164,11 +165,15 @@ function DirectionCard({ d, readiness, onOpen }: { d: Dir; readiness: ReturnType
             <img src={img.url} alt={`The picture for “${d.title}”`} className="h-full w-full object-cover" />
             <span className="absolute bottom-3 left-3 rounded-full bg-black/60 px-2 py-0.5 text-[11px] text-[#fff]">{own ? "Your photo" : "Made by MAIRO"}</span>
           </>
-        ) : vid?.posterUrl ? (
-          <>
-            <img src={vid.posterUrl} alt={`A still from your video for “${d.title}”`} className="h-full w-full object-cover" />
-            <span className="absolute bottom-3 left-3 rounded-full bg-black/60 px-2 py-0.5 text-[11px] text-[#fff]">▶ Your video</span>
-          </>
+        ) : vid ? (
+          // The video as it will run (with its captions once they're written in), playable here.
+          <VideoPreview
+            key={vid.render?.status === "READY" && vid.render.url ? vid.render.url : vid.url}
+            url={vid.render?.status === "READY" && vid.render.url ? vid.render.url : vid.url}
+            posterUrl={(vid.render?.status === "READY" ? vid.render.posterUrl : null) ?? vid.posterUrl}
+            label={`Your video for “${d.title}”`}
+            fill
+          />
         ) : (
           // A concept: its words and a direction for the picture — clearly not a photograph.
           <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center" style={{ background: "radial-gradient(90% 70% at 50% 35%, rgba(255,255,255,0.14), transparent 70%), rgba(var(--mairo-fg-rgb),0.025)" }}>

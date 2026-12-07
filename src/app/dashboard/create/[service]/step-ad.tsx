@@ -14,10 +14,13 @@ import { ExistingAdPicker } from "./existing-ad-picker";
 import { PostPicker } from "./post-picker";
 import { ImageUpload } from "./image-upload";
 import { VideoUpload } from "./video-upload";
+import { VideoPreview } from "@/components/video-preview";
 import { Choice, Note, Question } from "./wizard-parts";
 import type { BrandRules } from "@/lib/brain/brand-check";
 import { adCopyFrom, destinationFrom, type PublicAdDetails } from "@/lib/creative-studio/ad-details";
 import { LibraryPicker } from "./library-picker";
+import { PlanCreatives } from "./plan-creatives";
+import { fitCta } from "@/lib/campaigns/ad-copy";
 
 export type StudioProps = {
   assistantName: string;
@@ -132,8 +135,8 @@ export function StepAd({
         </div>
       ) : plan.adChoice === "video" && plan.video ? (
         <div className="space-y-3">
-          {/* eslint-disable-next-line @next/next/no-img-element -- remote blob URL */}
-          <img src={plan.video.posterUrl} alt="Your video" className="max-w-xs rounded-xl border" style={{ borderColor: "var(--v3-line)" }} />
+          {/* The video they uploaded, playable here so they can check it before it runs. */}
+          <VideoPreview key={plan.video.url} url={plan.video.url} posterUrl={plan.video.posterUrl} label={`Your video: ${plan.video.name}`} />
           <p className="text-[12.5px] text-muted">
             {plan.video.name} · {plan.video.width}×{plan.video.height} · {plan.video.durationSec}s
           </p>
@@ -248,19 +251,34 @@ export function StepAd({
           <BackLink onClick={() => setMenu("main")} />
         </div>
       ) : (
-        <div className="grid gap-2.5 sm:grid-cols-2">
-          {studio.configured && (
-            <Choice selected={false} onClick={() => update({ adChoice: "generate", ...RESET_WORDS })}
-              label="Create an Ad With AI" sub="Let MAIRO create a professional advertisement for your business" />
-          )}
-          {studio.storageReady && (
-            <Choice selected={false} onClick={() => setMenu("upload")}
-              label="Upload My Own Advertisement" sub="Pictures or a video you already have — MAIRO suggests the words" />
-          )}
-          <Choice selected={false} onClick={() => setMenu("posts")}
-            label="Use an Existing Post or Ad" sub="Promote a post, or run an ad you've made before" />
-          <Choice selected={plan.adChoice === "later"} onClick={() => update({ adChoice: "later", ...RESET_WORDS })}
-            label={`Let ${studio.assistantName} handle it later`} sub="Build the campaign now and approve an ad afterwards" />
+        <div>
+          <PlanCreatives
+            onUse={(used) => {
+              update({
+                adChoice: "attached",
+                attachedPreview: used.imageUrl,
+                studioAssetId: used.assetId,
+                ...RESET_WORDS,
+                copyOptions: [{ primaryText: used.primaryText, headline: used.headline, cta: fitCta(used.cta, plan.destinationType), angle: used.angle }],
+                // No per-ad link: it goes where the campaign does (and none left over from an earlier pick).
+                creativeLink: "",
+              });
+            }}
+          />
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            {studio.configured && (
+              <Choice selected={false} onClick={() => update({ adChoice: "generate", ...RESET_WORDS })}
+                label="Create an Ad With AI" sub="Let MAIRO create a professional advertisement for your business" />
+            )}
+            {studio.storageReady && (
+              <Choice selected={false} onClick={() => setMenu("upload")}
+                label="Upload My Own Advertisement" sub="Pictures or a video you already have — MAIRO suggests the words" />
+            )}
+            <Choice selected={false} onClick={() => setMenu("posts")}
+              label="Use an Existing Post or Ad" sub="Promote a post, or run an ad you've made before" />
+            <Choice selected={plan.adChoice === "later"} onClick={() => update({ adChoice: "later", ...RESET_WORDS })}
+              label={`Let ${studio.assistantName} handle it later`} sub="Build the campaign now and approve an ad afterwards" />
+          </div>
         </div>
       )}
 
