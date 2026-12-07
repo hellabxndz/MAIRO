@@ -20,6 +20,7 @@ import { campaignLaunchGate } from "@/lib/tracking/pixel-setup";
 import { connectionSummaries } from "@/lib/ad-platforms/connections";
 import { brainFacts, loadBrain } from "@/lib/business/brain";
 import { planAbout, planFromCampaign, repeatStep } from "@/lib/campaigns/repeat";
+import { explainMetaConnect, isMetaConnectCode } from "@/lib/onboarding/problems";
 
 // The Create wizard's route.
 //
@@ -42,13 +43,13 @@ export default async function CreateServicePage({
   searchParams,
 }: {
   params: Promise<{ service: string }>;
-  searchParams: Promise<{ draft?: string | string[]; posts?: string; connected?: string; from?: string; about?: string; step?: string }>;
+  searchParams: Promise<{ draft?: string | string[]; posts?: string; connected?: string; from?: string; about?: string; step?: string; igAccess?: string; metaError?: string }>;
 }) {
   const { service: slug } = await params;
   if (RETIRED.has(slug)) redirect("/dashboard/create/meta");
   const service = SERVICES[slug];
   if (!service) notFound();
-  const { draft: draftParam, posts: postsParam, connected: connectedParam, from: fromParam, about: aboutParam, step: stepParam } = await searchParams;
+  const { draft: draftParam, posts: postsParam, connected: connectedParam, from: fromParam, about: aboutParam, step: stepParam, igAccess, metaError } = await searchParams;
   const draftId = typeof draftParam === "string" ? draftParam.slice(0, 64) : null;
 
   const session = await auth();
@@ -152,6 +153,15 @@ export default async function CreateServicePage({
   // A review is never saved — it's re-run against the account as it is now.
   const savedStep: WizardStep = draft && isWizardStep(draft.step) ? draft.step : (previous && repeatStep(stepParam)) || "business";
   const initialStep: WizardStep = savedStep === "launch" ? "review" : savedStep;
+  // Back from "Allow access to my Instagram posts" without it: Meta's reason,
+  // in plain words, shown beside the Instagram posts.
+  const instagramAccessError =
+    igAccess === "1" && typeof metaError === "string" && isMetaConnectCode(metaError)
+      ? (() => {
+          const p = explainMetaConnect(metaError, { returnTo: "/dashboard/create/meta" });
+          return `${p.title}. ${p.message}`;
+        })()
+      : null;
 
   return (
     <div>
@@ -188,6 +198,7 @@ export default async function CreateServicePage({
         connected={service.platforms.filter((p) => connections.get(p)?.connected)}
         justConnected={connectedParam === "1"}
         openPosts={postsParam === "1"}
+        instagramAccessError={instagramAccessError}
         mode={mode}
         studio={{
           assistantName: assistantNameOf(organization.assistantName),

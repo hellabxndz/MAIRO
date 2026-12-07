@@ -81,6 +81,8 @@ type Props = {
   justConnected: boolean;
   /** Open the existing-post choices on arrival (after connecting for them). */
   openPosts: boolean;
+  /** Meta's answer when "Allow access to my Instagram posts" didn't go through. */
+  instagramAccessError?: string | null;
 };
 
 /** The wizard's seven screens as the four things the owner is doing. */
@@ -207,16 +209,20 @@ export function CampaignWizard(props: Props) {
    * Saves the draft, then sends them to connect Meta and back to this exact
    * screen — so connecting never costs them what they've planned.
    */
-  async function connectMeta(extra = "") {
+  async function connectMeta(extra = "", opts: { instagramPosts?: boolean } = {}) {
     const id = (await saveDraft(current, plan)) ?? draftIdRef.current;
     const params = new URLSearchParams();
     if (id) params.set("draft", id);
     if (extra) params.set(extra, "1");
+    // Marks the return from "Allow access to my Instagram posts", so a refusal
+    // is explained beside the Instagram posts rather than lost.
+    if (opts.instagramPosts) params.set("igAccess", "1");
     const back = `/dashboard/create/${plan.service}?${params.toString()}`;
+    const also = opts.instagramPosts ? "&also=instagram_posts" : "";
     // A full page load on purpose: this is an API route that hands off to
     // Facebook's sign-in, not a page the client router can show.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.href = `/api/meta/connect?returnTo=${encodeURIComponent(back)}`;
+    window.location.href = `/api/meta/connect?returnTo=${encodeURIComponent(back)}${also}`;
   }
 
   function fix(step: ReviewStep) {
@@ -390,6 +396,8 @@ export function CampaignWizard(props: Props) {
               studio={studio}
               metaConnected={metaConnected}
               onConnectMeta={() => void connectMeta("posts")}
+              onAllowInstagramPosts={() => void connectMeta("posts", { instagramPosts: true })}
+              instagramAccessError={props.instagramAccessError ?? null}
               openPosts={props.openPosts}
             />
           )}

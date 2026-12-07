@@ -5,6 +5,18 @@ Ordered by what blocks what. Updated as things land.
 
 ## Status — 7 December 2026
 
+- **Instagram post ads need `instagram_basic` from Meta.** Listing an
+  Instagram account's posts (`GET /{ig-user-id}/media`) requires it, and
+  MAIRO's login never asked for it — so the "An Instagram post" picker always
+  came back empty. Fixed in the code (`src/lib/meta/instagram-posts.ts`):
+  the picker now offers "Allow access to my Instagram posts", which asks for
+  `instagram_basic` on top of the usual permissions (never in the everyday
+  login). **Owner action:** in the Meta app, add the Instagram API (Facebook
+  Login) use case and submit `instagram_basic` for App Review (Advanced
+  Access). Until it's approved, only people with a role on the Meta app can
+  grant it; everyone else is told Meta hasn't given access and can pick a
+  Facebook post instead. Regression: `npm run check:instagram-posts`.
+
 - **Vercel Pro** — on Pro. The launch cron runs hourly again (`vercel.json`),
   so a booked start is at most an hour late. Moving back to Hobby would fail
   every deployment until it is daily again (see the route's comment).

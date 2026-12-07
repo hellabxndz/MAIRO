@@ -54,6 +54,21 @@ const SCOPES = [
  */
 export const INSTAGRAM_SCOPES = ["instagram_basic", "instagram_content_publish"];
 
+/**
+ * Reading the business's own Instagram posts, to run one as an ad.
+ *
+ * Meta's only way to list an Instagram account's posts (GET /{ig-user-id}/media)
+ * requires instagram_basic, whatever else the token carries — ads_management,
+ * pages_read_engagement and business_management are not enough. It is NOT in
+ * SCOPES: until Meta's App Review approves it for MAIRO, asking for it in the
+ * everyday login would fail that login for every customer without a role on
+ * the Meta app. So it is asked for only when a customer chooses "An Instagram
+ * post" and presses "Allow access to my Instagram posts" (?also=instagram_posts
+ * on /api/meta/connect), on top of the usual set — a refusal there costs
+ * nothing: the existing connection is kept.
+ */
+export const INSTAGRAM_POSTS_SCOPE = "instagram_basic";
+
 /** Where a Scale business goes to let MAIRO post to its Instagram. */
 export const INSTAGRAM_CONNECT = `/api/meta/connect?also=instagram&returnTo=${encodeURIComponent("/dashboard/social")}`;
 
@@ -179,7 +194,7 @@ export function metaRedirectUri(origin?: string | null): string {
   );
 }
 
-export function buildMetaAuthUrl(state: string, opts: { rerequest?: boolean; origin?: string } = {}): string {
+export function buildMetaAuthUrl(state: string, opts: { rerequest?: boolean; origin?: string; extraScopes?: string[] } = {}): string {
   const appId = requireEnv("META_APP_ID");
   const redirectUri = metaRedirectUri(opts.origin);
 
@@ -187,7 +202,11 @@ export function buildMetaAuthUrl(state: string, opts: { rerequest?: boolean; ori
   url.searchParams.set("client_id", appId);
   url.searchParams.set("redirect_uri", redirectUri);
   url.searchParams.set("state", state);
-  url.searchParams.set("scope", metaScopes().join(","));
+  // Extra scopes are only ever MAIRO's own constants (INSTAGRAM_POSTS_SCOPE),
+  // added to the usual set so connecting again never narrows the token.
+  const scopes = metaScopes();
+  const extra = (opts.extraScopes ?? []).filter((s) => s === INSTAGRAM_POSTS_SCOPE && !scopes.includes(s));
+  url.searchParams.set("scope", [...scopes, ...extra].join(","));
   // When a business switched a permission off last time and is connecting
   // again to turn it back on: asks again rather than Facebook silently
   // skipping it.

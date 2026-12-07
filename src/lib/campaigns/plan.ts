@@ -88,6 +88,13 @@ export type CampaignPlan = {
   timeZone: string;
   adChoice: AdChoice;
   selectedPost: PagePost | null;
+  /**
+   * The Instagram account an Instagram post ad runs as (an IG user id), when
+   * adChoice is "INSTAGRAM_POST". The picker lists only this account's posts,
+   * and choosing another account clears selectedPost. Re-checked against the
+   * business's own accounts on Meta before the ad is built.
+   */
+  instagramUserId?: string | null;
   attachedPreview: string | null;
   /** The Creative Studio asset attached as the ad's picture. */
   studioAssetId: string | null;
@@ -229,6 +236,7 @@ export function newPlan(input: {
     timeZone: input.timeZone,
     adChoice: "none",
     selectedPost: null,
+    instagramUserId: null,
     attachedPreview: null,
     studioAssetId: null,
     video: null,

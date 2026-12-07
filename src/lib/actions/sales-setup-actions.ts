@@ -5,8 +5,9 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { activeOrganizationId } from "@/lib/active-org";
 import { normalizeUrl } from "@/lib/campaigns/destination";
-import { listInstagramPosts, listPagePosts } from "@/lib/meta/sales-sources";
-import type { PagePost } from "@/lib/campaigns/sales-source";
+import { listPagePosts } from "@/lib/meta/sales-sources";
+import { listInstagramPostsPage } from "@/lib/meta/instagram-posts";
+import type { InstagramPostsView, PagePost } from "@/lib/campaigns/sales-source";
 import { readShop, saveProducts } from "@/lib/catalog/read-shop";
 import { deniedFor } from "@/lib/members/authorize";
 
@@ -34,15 +35,17 @@ export async function loadPagePostsAction(): Promise<
   return result.ok ? { ok: true, posts: result.data } : { ok: false, error: result.error };
 }
 
-/** The linked Instagram account's posts, for the Create flow's picker. */
-export async function loadInstagramPostsAction(): Promise<
-  { ok: true; posts: PagePost[] } | { ok: false; error: string }
-> {
+/**
+ * One page of posts from one of the business's own Instagram accounts, for the
+ * Create flow's picker. `identityId` and `after` come from the browser and are
+ * only ever used to choose among what Meta returns for this business.
+ */
+export async function loadInstagramPostsAction(input: { identityId?: string | null; after?: string | null } = {}): Promise<InstagramPostsView> {
   const organizationId = await currentOrganization();
-  if (!organizationId) return { ok: false, error: "Not signed in." };
-
-  const result = await listInstagramPosts(organizationId);
-  return result.ok ? { ok: true, posts: result.data } : { ok: false, error: result.error };
+  if (!organizationId) return { ok: false, problem: "not_connected", message: "Not signed in.", identities: [], identityId: null };
+  const identityId = typeof input?.identityId === "string" && /^\d{1,40}$/.test(input.identityId) ? input.identityId : null;
+  const after = typeof input?.after === "string" ? input.after.slice(0, 600) : null;
+  return listInstagramPostsPage(organizationId, { identityId, after });
 }
 
 /**

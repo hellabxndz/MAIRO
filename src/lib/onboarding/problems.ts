@@ -60,6 +60,13 @@ export type MetaConnectCode =
   | "unavailable"
   | "unknown";
 
+const META_CONNECT_CODES: readonly MetaConnectCode[] = ["denied", "permissions", "no_ad_account", "no_page", "link_expired", "wrong_account", "lost_account", "trial_used", "setup", "unavailable", "unknown"];
+
+/** Whether a value from the address bar is one of the codes above. */
+export function isMetaConnectCode(value: string): value is MetaConnectCode {
+  return (META_CONNECT_CODES as readonly string[]).includes(value);
+}
+
 /**
  * Sorts what came back from Meta's login (or what went wrong after it) into
  * one of the cases above. `error`/`errorReason`/`description` are the query

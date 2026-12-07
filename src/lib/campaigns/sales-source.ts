@@ -80,3 +80,40 @@ export function metaPostToRun(
 export const FACEBOOK_POST_ID = /^\d+_\d+$/;
 /** An Instagram media id. */
 export const INSTAGRAM_MEDIA_ID = /^\d+$/;
+
+// --- Instagram posts as ads --------------------------------------------------
+
+/** An Instagram account the business's ads can run as. */
+export type InstagramIdentity = {
+  /** The IG user id Meta's ad creative takes as instagram_user_id. */
+  id: string;
+  username: string | null;
+  pictureUrl: string | null;
+  /** Found through the business's Facebook Page, or connected to its ad account. */
+  via: "page" | "ad_account";
+};
+
+/** One Instagram post, as the picker shows it. */
+export type InstagramPostView = PagePost & {
+  mediaType: "IMAGE" | "VIDEO" | "CAROUSEL_ALBUM" | "OTHER";
+  isReel: boolean;
+  /** Meta's own answer to "can this be promoted?" — true when Meta didn't say otherwise. */
+  eligible: boolean;
+  /** Why not, in plain words, when Meta says it can't be promoted. */
+  ineligibleReason: string | null;
+};
+
+/**
+ * Why there's no list of posts to show, so each gets its own way forward:
+ * connect, reconnect, allow access to posts, link an Instagram account, or try again.
+ */
+export type InstagramProblem = "not_connected" | "reconnect" | "no_page" | "no_instagram" | "needs_permission" | "meta_error";
+
+export type InstagramPostsView =
+  | { ok: true; identities: InstagramIdentity[]; identityId: string; posts: InstagramPostView[]; nextCursor: string | null }
+  | { ok: false; problem: InstagramProblem; message: string; identities: InstagramIdentity[]; identityId: string | null };
+
+/** "@name", or a neutral label when Meta didn't give the name. */
+export function identityLabel(identity: Pick<InstagramIdentity, "username"> | null | undefined): string {
+  return identity?.username ? `@${identity.username}` : "your Instagram account";
+}

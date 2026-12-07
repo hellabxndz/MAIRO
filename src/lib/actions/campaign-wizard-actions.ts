@@ -14,10 +14,10 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { activeOrganizationId } from "@/lib/active-org";
 import { hasOwnWords, isWizardStep, runningCopy, type CampaignPlan } from "@/lib/campaigns/plan";
+import { checkInstagramPostForAd } from "@/lib/meta/instagram-posts";
 import { loadMetaConnection } from "@/lib/meta/connection";
 import { isPreviewFormat, previewCreativeSpec, previewExistingAd } from "@/lib/meta/previews";
 import { creativeOfAccountAd } from "@/lib/meta/existing-ads";
-import { findInstagramAccount } from "@/lib/instagram/publish";
 import { metaAdCreativeParams } from "@/lib/meta/creatives";
 import { resolveDestination } from "@/lib/campaigns/destination";
 import { reviewCampaign, type CampaignReview } from "@/lib/campaigns/review";
@@ -212,12 +212,14 @@ export async function previewAdAction(
     } else if (plan.adChoice === "FACEBOOK_POST" && plan.selectedPost) {
       src = await previewCreativeSpec(connection.metaAdAccountId, connection.accessToken, { object_story_id: plan.selectedPost.id }, format);
     } else if (plan.adChoice === "INSTAGRAM_POST" && plan.selectedPost) {
-      const account = await findInstagramAccount(scope.organizationId);
-      if (!account.ok || !account.data) return { ok: false, error: "Link an Instagram account to your Page to preview Instagram posts." };
+      // The same check as when the ad is built: the post, on one of this
+      // business's own Instagram accounts, still promotable.
+      const check = await checkInstagramPostForAd(scope.organizationId, plan.selectedPost.id, plan.instagramUserId);
+      if (!check.ok) return { ok: false, error: check.error };
       src = await previewCreativeSpec(
         connection.metaAdAccountId,
         connection.accessToken,
-        { object_id: connection.pageId, instagram_user_id: account.data.igUserId, source_instagram_media_id: plan.selectedPost.id },
+        { object_id: connection.pageId, instagram_user_id: check.instagramUserId, source_instagram_media_id: plan.selectedPost.id },
         format
       );
     } else if (hasOwnWords(plan)) {

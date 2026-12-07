@@ -26,6 +26,7 @@ import { isSchedulable, metaStartTime } from "@/lib/campaigns/schedule";
 import { CHANNEL_META, type Destination } from "@/lib/campaigns/destination";
 import { metaCapabilities, optimizationCapability } from "@/lib/meta-intelligence/capabilities";
 import { findInstagramAccount } from "@/lib/instagram/publish";
+import { checkInstagramPostForAd } from "@/lib/meta/instagram-posts";
 import {
   createAdCreative,
   createMetaAd,
@@ -318,19 +319,15 @@ export const metaAdapter: AdPlatformAdapter = {
     // written headline first would refuse the one kind of ad that needs neither.
     const boosting = Boolean(input.boostPostId || input.boostInstagramMediaId);
 
-    // An Instagram post runs as the Instagram account linked to the Page, so
-    // that account is looked up rather than assumed.
+    // An Instagram post runs as the Instagram account it's on — checked with
+    // Meta now, not assumed: the post must still exist, be on one of this
+    // business's own Instagram accounts (its Page's or its ad account's), and
+    // not be marked by Meta as unpromotable.
     let instagram: { mediaId: string; userId: string } | null = null;
     if (input.boostInstagramMediaId) {
-      const account = await findInstagramAccount(input.organizationId);
-      if (!account.ok) return fail("rejected", account.error.message);
-      if (!account.data) {
-        return fail(
-          "rejected",
-          "This ad runs an Instagram post, but no Instagram account is linked to your Facebook Page. Link one in Meta Business settings, or pick a different kind of ad."
-        );
-      }
-      instagram = { mediaId: input.boostInstagramMediaId, userId: account.data.igUserId };
+      const check = await checkInstagramPostForAd(input.organizationId, input.boostInstagramMediaId);
+      if (!check.ok) return fail(check.retryable ? "unavailable" : "rejected", check.error);
+      instagram = { mediaId: input.boostInstagramMediaId, userId: check.instagramUserId };
     }
 
     if (!boosting && !input.creative.imageData) {

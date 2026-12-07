@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { checkInstagramPostForAd } from "@/lib/meta/instagram-posts";
 import { connectionSummaries } from "@/lib/ad-platforms/connections";
 import { fetchMetaBillingStatus } from "@/lib/meta/billing";
 import { canOptimizeTowards } from "@/lib/tracking/pixels";
@@ -88,6 +89,23 @@ export async function reviewCampaign(organizationId: string, plan: CampaignPlan)
     }),
   ]);
   if (safety) findings.push(safety);
+  // A chosen Instagram post is checked with Meta before launch: it can have
+  // been deleted, moved off the business's accounts, or marked unpromotable
+  // since it was picked. A Facebook post and the other ad kinds are checked
+  // as before.
+  if (plan.adChoice === "INSTAGRAM_POST" && plan.selectedPost && facts.metaConnected) {
+    const check = await checkInstagramPostForAd(organizationId, plan.selectedPost.id, plan.instagramUserId).catch(() => null);
+    if (check && !check.ok) {
+      findings.push({
+        id: "instagram-post-unavailable",
+        severity: "blocking",
+        area: "Advertisement",
+        title: check.retryable ? "MAIRO couldn't check your Instagram post" : "Your Instagram post can't run as this ad",
+        detail: check.error,
+        fix: "ad",
+      });
+    }
+  }
   const score = scoreCampaign({ plan, facts, findings, ai, brain: { brandVoice: brain.brandVoice, offers: brain.offers } });
 
   const category = businessCategory(`${brain.industry} ${brain.overview} ${plan.offering} ${plan.businessName}`);

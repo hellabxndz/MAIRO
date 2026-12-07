@@ -110,6 +110,7 @@
     "check:trust-db": "tsx scripts/check-trust-db.ts",
     "check:signup": "tsx scripts/check-signup.ts",
     "check:page-token": "tsx scripts/check-page-token.ts",
+    "check:instagram-posts": "tsx scripts/check-instagram-posts.ts",
     "check:safe-fetch": "tsx scripts/check-safe-fetch.ts",
     "check:plan-guide": "tsx scripts/check-plan-guide.ts",
     "check:calculators": "tsx scripts/check-calculators.ts",

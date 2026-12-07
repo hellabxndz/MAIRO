@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { randomBytes } from "node:crypto";
 import { auth } from "@/lib/auth";
-import { buildMetaAuthUrl } from "@/lib/meta/oauth";
+import { buildMetaAuthUrl, INSTAGRAM_POSTS_SCOPE } from "@/lib/meta/oauth";
 import { activeOrganizationId } from "@/lib/active-org";
 import { RETURN_COOKIE, safeReturnTo } from "@/lib/meta/return-to";
 
@@ -44,10 +44,17 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    // ?rerequest=1: connecting again after switching a permission off. The
-    // ads permissions only: MAIRO no longer asks to post to Instagram or a
+    // ?rerequest=1: connecting again after switching a permission off.
+    // ?also=instagram_posts: also allow MAIRO to read the business's Instagram
+    // posts, to run one as an ad (see INSTAGRAM_POSTS_SCOPE) — asked again even
+    // if it was declined before. MAIRO no longer asks to post to Instagram or a
     // Facebook Page (the old ?also=instagram / ?also=page_posts is ignored).
-    const authUrl = buildMetaAuthUrl(state, { rerequest: req.nextUrl.searchParams.get("rerequest") === "1", origin: req.nextUrl.origin });
+    const instagramPosts = req.nextUrl.searchParams.get("also") === "instagram_posts";
+    const authUrl = buildMetaAuthUrl(state, {
+      rerequest: instagramPosts || req.nextUrl.searchParams.get("rerequest") === "1",
+      origin: req.nextUrl.origin,
+      extraScopes: instagramPosts ? [INSTAGRAM_POSTS_SCOPE] : [],
+    });
     return NextResponse.redirect(authUrl);
   } catch (error) {
     // Usually a missing setting on this deployment. The business goes back

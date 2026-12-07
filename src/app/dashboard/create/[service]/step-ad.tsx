@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { StudioWorkspace } from "@/components/creative-studio/studio-workspace";
-import { loadInstagramPostsAction, loadPagePostsAction } from "@/lib/actions/sales-setup-actions";
+import { loadPagePostsAction } from "@/lib/actions/sales-setup-actions";
 import { loadAccountAdsAction } from "@/lib/actions/campaign-wizard-actions";
 import { hasOwnWords, type CampaignPlan } from "@/lib/campaigns/plan";
 import type { PagePost } from "@/lib/campaigns/sales-source";
@@ -12,6 +12,7 @@ import type { CreditCosts } from "@/lib/creative-studio/pricing";
 import { CopyEditor } from "./copy-editor";
 import { ExistingAdPicker } from "./existing-ad-picker";
 import { PostPicker } from "./post-picker";
+import { InstagramPostPicker } from "./instagram-post-picker";
 import { ImageUpload } from "./image-upload";
 import { VideoUpload } from "./video-upload";
 import { VideoPreview } from "@/components/video-preview";
@@ -45,6 +46,8 @@ export function StepAd({
   studio,
   metaConnected,
   onConnectMeta,
+  onAllowInstagramPosts,
+  instagramAccessError = null,
   openPosts,
 }: {
   plan: CampaignPlan;
@@ -53,9 +56,13 @@ export function StepAd({
   metaConnected: boolean;
   /** Saves the draft and connects Meta, coming back to the post choices. */
   onConnectMeta: () => void;
+  /** Saves the draft and asks Meta to let MAIRO read the Instagram posts, coming back here. */
+  onAllowInstagramPosts: () => void;
+  /** Meta's answer when allowing access to Instagram posts didn't go through. */
+  instagramAccessError?: string | null;
   openPosts: boolean;
 }) {
-  const [posts, setPosts] = useState<Partial<Record<"FACEBOOK_POST" | "INSTAGRAM_POST", PagePost[]>>>({});
+  const [posts, setPosts] = useState<Partial<Record<"FACEBOOK_POST", PagePost[]>>>({});
   const [postError, setPostError] = useState<string | null>(null);
   const [accountAds, setAccountAds] = useState<AccountAd[] | null>(null);
   const [adsError, setAdsError] = useState<string | null>(null);
@@ -67,16 +74,41 @@ export function StepAd({
     update({ adChoice: "none", ...RESET_WORDS });
   };
 
-  function choosePosts(source: "FACEBOOK_POST" | "INSTAGRAM_POST") {
-    update({ adChoice: source, selectedPost: plan.adChoice === source ? plan.selectedPost : null, ...RESET_WORDS });
+  function loadFacebookPosts() {
     setPostError(null);
-    if (posts[source]) return;
     startLoading(async () => {
-      const result = source === "FACEBOOK_POST" ? await loadPagePostsAction() : await loadInstagramPostsAction();
-      if (result.ok) setPosts((prev) => ({ ...prev, [source]: result.posts }));
+      const result = await loadPagePostsAction();
+      if (result.ok) setPosts((prev) => ({ ...prev, FACEBOOK_POST: result.posts }));
       else setPostError(result.error);
     });
   }
+
+  // The Instagram picker loads its own posts (one account, a page at a time).
+  function choosePosts(source: "FACEBOOK_POST" | "INSTAGRAM_POST") {
+    update({ adChoice: source, selectedPost: plan.adChoice === source ? plan.selectedPost : null, ...RESET_WORDS });
+    setPostError(null);
+    if (source === "FACEBOOK_POST" && !posts.FACEBOOK_POST) loadFacebookPosts();
+  }
+
+  // A saved draft reopened on a Facebook post: its posts were never loaded in
+  // this visit, so the list (and the chosen post) would otherwise be blank.
+  const reopenedFacebook = plan.adChoice === "FACEBOOK_POST";
+  useEffect(() => {
+    if (!reopenedFacebook) return;
+    let live = true;
+    loadPagePostsAction()
+      .then((result) => {
+        if (!live) return;
+        if (result.ok) setPosts((prev) => ({ ...prev, FACEBOOK_POST: result.posts }));
+        else setPostError(result.error);
+      })
+      .catch(() => live && setPostError("MAIRO couldn't ask Meta for your posts. Try again."));
+    return () => {
+      live = false;
+    };
+    // Only on arrival with a saved Facebook-post choice.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function chooseExistingAd() {
     update({ adChoice: "EXISTING_AD", ...RESET_WORDS });
@@ -168,14 +200,24 @@ export function StepAd({
           <p className="text-[13px] text-white">
             {plan.adChoice === "FACEBOOK_POST" ? "Choose which Facebook post you'd like to advertise." : "Choose which Instagram post you'd like to advertise."}
           </p>
-          <PostPicker
-            posts={posts[plan.adChoice] ?? null}
-            error={postError}
-            loading={loading}
-            selectedId={plan.selectedPost?.id ?? null}
-            onSelect={(selectedPost) => update({ selectedPost })}
-            emptyText={plan.adChoice === "FACEBOOK_POST" ? "There are no posts with a picture on your Page yet." : "There are no posts on your Instagram yet."}
-          />
+          {plan.adChoice === "INSTAGRAM_POST" ? (
+            <InstagramPostPicker
+              plan={plan}
+              update={update}
+              onAllowAccess={onAllowInstagramPosts}
+              onReconnect={onConnectMeta}
+              accessError={instagramAccessError}
+            />
+          ) : (
+            <PostPicker
+              posts={posts.FACEBOOK_POST ?? null}
+              error={postError}
+              loading={loading}
+              selectedId={plan.selectedPost?.id ?? null}
+              onSelect={(selectedPost) => update({ selectedPost })}
+              emptyText="There are no posts with a picture on your Page yet."
+            />
+          )}
           <Note>
             The post runs exactly as it is, keeping its likes and comments. Its picture and words can&rsquo;t be edited
             in the ad — to change them, make a new ad instead.
