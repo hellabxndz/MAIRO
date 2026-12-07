@@ -266,16 +266,17 @@ console.log("\n— the cron that fires a booked start —");
     ok(`${cron.path} has a route`, existsSync(`src/app${cron.path}/route.ts`));
   }
 
+  // Vercel Pro since December 2026: the launch cron runs hourly (a fixed
+  // minute, every hour), so a booked start is at most an hour late. Everything
+  // else stays daily. Back on Hobby, the launch cron has to go daily again.
+  const fixed = (field: string) => /^\d+$/.test(field ?? "");
   for (const cron of crons) {
     const [minute, hour] = cron.schedule.trim().split(/\s+/);
-    // Once a day means a fixed minute AND a fixed hour. Anything else — *, a
-    // step like */30, a list, a range — fires more often than that.
-    const fixed = (field: string) => /^\d+$/.test(field ?? "");
-    ok(
-      `${cron.path} runs at most once a day (Hobby refuses anything more)`,
-      fixed(minute) && fixed(hour),
-      cron.schedule
-    );
+    if (cron.path === "/api/cron/launch") {
+      ok(`${cron.path} runs at least hourly, at a fixed minute (on-time booked starts)`, fixed(minute) && (hour === "*" || fixed(hour)) && hour === "*", cron.schedule);
+    } else {
+      ok(`${cron.path} runs once a day`, fixed(minute) && fixed(hour), cron.schedule);
+    }
   }
 }
 

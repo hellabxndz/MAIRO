@@ -2,7 +2,7 @@
   "crons": [
     {
       "path": "/api/cron/launch",
-      "schedule": "0 9 * * *"
+      "schedule": "0 * * * *"
     },
     {
       "path": "/api/cron/review",

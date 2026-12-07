@@ -3,6 +3,22 @@
 Honest running list of what stands between MAIRO and paying customers.
 Ordered by what blocks what. Updated as things land.
 
+## Status — 7 December 2026
+
+- **Vercel Pro** — on Pro. The launch cron runs hourly again (`vercel.json`),
+  so a booked start is at most an hour late. Moving back to Hobby would fail
+  every deployment until it is daily again (see the route's comment).
+- **Live Pro purchase** — done by the owner: a real Pro trial bought and
+  cancelled inside the 7 days. Live checkout checked the same day from a fresh
+  account: "Get Started with Pro" opens live Stripe Checkout, 7 days free,
+  $0.00 due today. So `STRIPE_PRICE_PRO` is set; the "Payment is the open
+  step" note below is history.
+- **Sentry** (`SENTRY_DSN`) and **Resend** (password reset) — set by the owner.
+- **10 simultaneous sign-ups + Pro checkouts** (fake Stripe, local) — all
+  completed; one organization, customer and subscription each.
+- Still open: `NEXT_PUBLIC_SUPPORT_EMAIL` (item 11), legal review (item 12),
+  removing the posting use case in the Meta dashboard (item 7).
+
 ## The free plan's question and "I like it — get started" (21 October 2026)
 
 Under a free plan MAIRO asks "Do you like your plan? What would you change?".

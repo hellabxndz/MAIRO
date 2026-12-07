@@ -29,7 +29,7 @@ or a public page makes a claim this inventory can't back.
 | Campaigns | Pause from MAIRO | Working | `/dashboard/campaigns` | — | `check:trust-db`, `check:payment-gate`, `check:pause-everything-db` |
 | Campaigns | Lead forms | Working | `/dashboard/leads`, `/f/[slug]` | — | `check:leads`, `check:page-token` |
 | Campaigns | Advertise an existing Facebook post | Partially working | `/dashboard/create` | A live run of a post as an ad | `check:page-token` |
-| Campaigns | Scheduled starts | Partially working | `/dashboard/create` | A more frequent cron (Vercel Pro) for on-time starts | `check:schedule` |
+| Campaigns | Scheduled starts | Partially working | `/dashboard/create` | — | `check:schedule` |
 | Campaigns | TikTok ads | Unavailable | — | — | — |
 | Campaigns | Google Ads | Unavailable | — | — | `check:pricing` |
 | Creative | Ad text | Partially working | `/dashboard/create` | ANTHROPIC_API_KEY | `check:campaign-wizard`, `check:ads` |
@@ -893,11 +893,9 @@ Lists the Page's own posts with pictures so one can be run as the ad.
 
 A campaign booked to start later starts on schedule.
 
-**Condition:** On the Hobby plan the scheduler runs once a day, so a start can be up to a day late unless the owner opens MAIRO.
+**Condition:** The scheduler runs hourly (Vercel Pro), so a start is at most an hour late; opening MAIRO starts it at once.
 
 **Routes:** `/dashboard/create`
-
-**Still needs:** A more frequent cron (Vercel Pro) for on-time starts
 
 **Verification:** Cron run starts only approved, due campaigns.
 

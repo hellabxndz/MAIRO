@@ -16,17 +16,17 @@ import { maybeGoLive } from "@/lib/campaigns/auto-launch";
 // Vercel calls it on the schedule in vercel.json. Anything else has to present
 // CRON_SECRET.
 //
-// That schedule is DAILY, and it has to be. Vercel's Hobby plan does not merely
-// run a more frequent cron less often — it refuses the deployment, with "Hobby
-// accounts are limited to daily cron jobs". An hourly entry here was silently
-// failing every build for days while the last good deployment kept serving, so
-// the site looked frozen with no error anywhere obvious.
+// That schedule is HOURLY, which needs Vercel Pro (December 2026). Vercel's
+// Hobby plan does not merely run a more frequent cron less often — it refuses
+// the deployment, with "Hobby accounts are limited to daily cron jobs" — so on
+// a move back to Hobby this must return to a daily schedule first, or every
+// build fails while the last good deployment keeps serving.
 //
-// The practical consequence, on Hobby: a campaign booked for a specific time
-// starts when the customer next opens the dashboard or campaigns page, because
-// those call maybeGoLive() on render. This cron is the backstop for the
-// customer who books a launch and then doesn't visit. On Pro the schedule can
-// go back to hourly and the backstop becomes timely.
+// A booked start is therefore at most an hour late even for a customer who
+// never opens MAIRO; opening the dashboard or campaigns page still starts it
+// at once, because those call maybeGoLive() on render. Each campaign is claimed
+// before it is switched on (lib/campaigns/auto-launch.ts), so the cron and a
+// page render racing for the same campaign start it once.
 
 export const dynamic = "force-dynamic";
 // Several organizations, each doing a Graph call or two. The default budget is
@@ -52,7 +52,7 @@ export async function GET(req: Request) {
     return new NextResponse("Not authorized", { status: 401 });
   }
   // Told to error monitoring, including a run that dies part way.
-  const checkIn = startCronCheckIn("cron-launch", "0 9 * * *", 2);
+  const checkIn = startCronCheckIn("cron-launch", "0 * * * *", 2);
   try {
     return await launchWaiting(checkIn);
   } catch (error) {
