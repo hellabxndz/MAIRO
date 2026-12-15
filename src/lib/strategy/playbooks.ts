@@ -32,9 +32,13 @@ export type Playbook = {
 
 export type Facts = { businessName: string; offering: string; location: string | null; offer: string | null };
 
-const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
-const where = (f: Facts) => (f.location ? ` in ${f.location}` : "");
 const first = (offering: string) => offering.split(/[:;,.]/)[0].trim() || offering;
+const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+/** " in Miami, FL" — unless the offering already names the place ("Junk removal in Miami"). */
+const where = (f: Facts) => {
+  const city = (f.location ?? "").split(",")[0].trim().toLowerCase();
+  return f.location && !(city && first(f.offering).toLowerCase().includes(city)) ? ` in ${f.location}` : "";
+};
 
 const HOME: Playbook = {
   nicheId: "home_services",
@@ -54,7 +58,7 @@ const HOME: Playbook = {
     [
       `Need ${lower(first(f.offering))}${where(f)}?`,
       `Tell us what needs doing — ${f.businessName} comes to you.`,
-      f.offer ? `${f.offer}.` : `Get a quote from ${f.businessName} in a couple of minutes.`,
+      f.offer ? `${f.offer}.` : `Ask ${f.businessName} for a quote.`,
     ],
 };
 
@@ -73,7 +77,7 @@ const BEAUTY: Playbook = {
     { title: "Treatment explained", description: `One treatment you offer (${first(f.offering)}), what it is and how long it takes — no before-and-after.`, format: "image" },
     { title: "Inside the clinic", description: "A carousel of the treatment rooms, the team and the welcome — what a client sees.", format: "carousel" },
   ],
-  hooks: (f) => [`${first(f.offering)}${where(f)}, by qualified practitioners.`, `What to expect at your first visit to ${f.businessName}.`, f.offer ? `${f.offer}.` : `Book a consultation at ${f.businessName}.`],
+  hooks: (f) => [`${first(f.offering)}${where(f)} at ${f.businessName}.`, `What to expect at your first visit to ${f.businessName}.`, f.offer ? `${f.offer}.` : `Book a consultation at ${f.businessName}.`],
 };
 
 const HEALTH: Playbook = { ...BEAUTY, nicheId: "health_clinic", ageMin: 25, ageMax: 65, audienceWhy: "Patients choose a clinic near them; the ads start broad by age within your area and Meta narrows from who books." };
@@ -93,7 +97,7 @@ const PROPERTY: Playbook = {
     { title: "Just listed", description: "A carousel of a current listing: front, kitchen, garden, price.", format: "carousel" },
     { title: "Meet your agent", description: `A short video of your agent introducing ${f.businessName} and the area you cover.`, format: "video" },
   ],
-  hooks: (f) => [f.offer ? `${f.offer}${where(f)}.` : `Thinking of selling${where(f)}?`, `${f.businessName}: ${lower(first(f.offering))}.`, `Find out what homes like yours sell for${where(f)}.`],
+  hooks: (f) => [f.offer ? `${f.offer}${where(f)}.` : `Thinking of selling${where(f)}?`, `${f.businessName}: ${lower(first(f.offering))}.`, f.offer ? `Thinking of buying or selling${where(f)}? Start with a conversation.` : `Buying or selling${where(f)}? Talk to ${f.businessName}.`],
 };
 
 const SHOP: Playbook = {
@@ -110,7 +114,7 @@ const SHOP: Playbook = {
     { title: "The range", description: "A carousel with one product per card and its price.", format: "carousel" },
     { title: "Why it's different", description: `One close-up image with a single line on what makes ${f.businessName}'s products different — only what's true.`, format: "image" },
   ],
-  hooks: (f) => [`${first(f.offering)} — ${f.businessName}.`, f.offer ? `${f.offer}.` : `See the new ${lower(first(f.offering))}.`, `Made to last: ${lower(first(f.offering))}.`],
+  hooks: (f) => [`${first(f.offering)} — ${f.businessName}.`, f.offer ? `${f.offer}.` : `See the new ${lower(first(f.offering))}.`, `Shop ${lower(first(f.offering))} online at ${f.businessName}.`],
 };
 
 const BY_NICHE: Record<string, Playbook> = { home_services: HOME, beauty: BEAUTY, health_clinic: HEALTH, real_estate: PROPERTY, ecommerce: SHOP };

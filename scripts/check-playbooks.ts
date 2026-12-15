@@ -72,6 +72,16 @@ check("plans differ by industry: ages, creative direction and hooks", () => {
   assert.notEqual(shop.creativeStrategy, junk.creativeStrategy);
 });
 
+check("playbook hooks claim nothing the owner didn't say, and name the place once", () => {
+  const f = { businessName: "Test Co", offering: "Junk removal in Miami: furniture removal", location: "Miami, Florida", offer: null };
+  for (const industry of ["Junk removal", "Med spa", "Real estate agency", "Clothing", "Dentist"]) {
+    for (const h of playbookFor(industry, industry === "Clothing" ? "SALES" : "LEADS")!.hooks(f)) {
+      assert.ok(!/made to last|qualified|certified|guarantee|best|#1|minutes|free|cheapest/i.test(h), `${industry}: ${h}`);
+      assert.ok(!/Miami.*Miami/.test(h), `${industry}: place twice: ${h}`);
+    }
+  }
+});
+
 check("an unknown industry still gets a valid general plan", () => {
   const p = plainStrategy(input("Underwater basket weaving", "Baskets"));
   assert.equal(strategySchema.safeParse(p).success, true);
@@ -86,6 +96,7 @@ check("a real estate plan becomes a Housing draft with an open audience", () => 
   assert.equal(draft.ageMax, 65);
   const other = campaignPlanFromStrategy(plainStrategy(input("Junk removal", "Junk removal")), { ...org, industry: "Junk removal" }, { differentiator: null });
   assert.equal(other.specialAdCategory, null);
+
 });
 
 const facts: ReviewFacts = { metaConnected: true, pageChosen: true, funding: "funded", currency: "USD", metaPixelActive: true, hasApprovedCreative: true, landing: null };

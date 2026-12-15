@@ -238,6 +238,21 @@ export async function buildWeeklyReport(organizationId: string, week: DateRange)
       campaignId: i.mairoCampaignId,
       severity: i.severity,
     }));
+  // The urgent problems MAIRO has already alerted the owner to and that are
+  // still open — leads stopped, costing more than a lead is worth, junk
+  // leads — belong here even when no Insight covers them.
+  if (attention.length < 3) {
+    const urgent = await db.mairoDecision.findMany({
+      where: { organizationId, status: "PENDING", urgent: true },
+      orderBy: { createdAt: "desc" },
+      select: { id: true, title: true, noticed: true, noticedAdvanced: true, whyItMatters: true, recommendation: true, mairoCampaignId: true },
+      take: 3,
+    });
+    for (const d of urgent) {
+      if (attention.length >= 3 || attention.some((a) => a.decisionId === d.id || a.title === d.title)) continue;
+      attention.push({ insightId: `decision:${d.id}`, title: d.title, happened: d.noticed, happenedAdvanced: d.noticedAdvanced, metric: null, before: null, now: null, interpretation: d.whyItMatters, recommendation: d.recommendation, decisionId: d.id, action: { label: "See the fix", href: "/dashboard/decisions" }, campaignId: d.mairoCampaignId, severity: "URGENT" });
+    }
+  }
   const plan = nextWeekPlan(open.map((i) => ({ title: i.title, happened: i.happened, recommendation: i.recommendation, severity: i.severity, confidence: i.confidence, category: i.category, decisionId: i.decisionId, action: i.action })));
 
   // Budget.

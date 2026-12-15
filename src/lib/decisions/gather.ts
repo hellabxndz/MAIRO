@@ -20,7 +20,7 @@ import { customerRulesFrom } from "@/lib/brain/customer-rules";
 const DAY = 86_400_000;
 
 /** The three windows the rules compare: last 3 days, the 4 before, last 7. */
-export function windows(now: Date): { recent: DateRange; prior: DateRange; week: DateRange } {
+export function windows(now: Date): { recent: DateRange; prior: DateRange; week: DateRange; baseline: DateRange } {
   // Whole days up to yesterday. Today's figures are partial and would make
   // every "last 3 days" look like a drop.
   const end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) - DAY);
@@ -29,6 +29,7 @@ export function windows(now: Date): { recent: DateRange; prior: DateRange; week:
     recent: { since: back(2), until: end },
     prior: { since: back(6), until: back(3) },
     week: { since: back(6), until: end },
+    baseline: { since: back(27), until: back(7) },
   };
 }
 
@@ -108,12 +109,12 @@ export async function gatherDecisionInput(organizationId: string, now = new Date
   for (const { child } of children) {
     byPlatform.set(child.platform, [...(byPlatform.get(child.platform) ?? []), child.externalCampaignId!]);
   }
-  const campaignFigures = new Map<string, { recent?: PlatformMetrics; prior?: PlatformMetrics; week?: PlatformMetrics }>();
+  const campaignFigures = new Map<string, { recent?: PlatformMetrics; prior?: PlatformMetrics; week?: PlatformMetrics; baseline?: PlatformMetrics }>();
   await Promise.all(
     [...byPlatform.entries()].flatMap(([platform, ids]) => {
       const adapter = getAdapter(platform as never);
       if (!adapter) return [];
-      return (["recent", "prior", "week"] as const).map(async (key) => {
+      return (["recent", "prior", "week", "baseline"] as const).map(async (key) => {
         const res = await adapter.getCampaignPerformance({ organizationId, externalCampaignIds: ids, range: w[key] });
         if (!res.ok) return;
         for (const row of res.data) {
@@ -182,6 +183,7 @@ export async function gatherDecisionInput(organizationId: string, now = new Date
       recent: figures.recent ?? null,
       prior: figures.prior ?? null,
       week: figures.week ?? null,
+      baseline: figures.baseline ?? null,
       ads,
       metaFeatures: c.metaFeatures,
       audience: {
@@ -210,7 +212,7 @@ export async function gatherDecisionInput(organizationId: string, now = new Date
   );
   await Promise.all(
     hosted.flatMap((s) =>
-      (["recent", "prior", "week"] as const).map(async (key) => {
+      (["recent", "prior", "week", "baseline"] as const).map(async (key) => {
         const m = s[key];
         if (!m) return;
         m.formLeads = await db.lead.count({

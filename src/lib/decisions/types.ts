@@ -57,6 +57,8 @@ export type CampaignSnapshot = {
   recent: PlatformMetrics | null;
   prior: PlatformMetrics | null;
   week: PlatformMetrics | null;
+  /** The three weeks before the last one: what "normal" looks like for this campaign. */
+  baseline?: PlatformMetrics | null;
   ads: AdSnapshot[];
   /** Meta Feature Registry keys the campaign was built with (Meta Intelligence). */
   metaFeatures?: string[];

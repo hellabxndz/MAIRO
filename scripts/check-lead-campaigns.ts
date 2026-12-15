@@ -175,7 +175,7 @@ async function main() {
       const idea = await db.mairoDecision.create({ data: { ...base, kind: "test-variation", category: "CREATIVE", urgent: false, dedupeKey: `test-variation:${TAG}`, title: "Try a new headline" } });
       const done = await db.mairoDecision.create({ data: { ...base, kind: "over-break-even", dedupeKey: `over-break-even:${TAG}`, title: "Too expensive", status: "APPLIED" } });
       assert.equal(await alertOwner(ORG, [stopped.id, idea.id, done.id]), 1, "only the pending urgent one");
-      const n = await db.notification.findFirst({ where: { organizationId: ORG, dedupeKey: `alert:results-stopped:${TAG}` } });
+      const n = await db.notification.findFirst({ where: { organizationId: ORG, dedupeKey: { startsWith: `alert:results-stopped:${campaign.id}:` } } });
       assert.equal(n?.kind, "NEEDS_ATTENTION");
       assert.equal(n?.actionHref, "/dashboard/decisions");
       assert.equal(await alertOwner(ORG, [stopped.id]), 0, "not twice for the same situation");

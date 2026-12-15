@@ -649,7 +649,8 @@ function scaleWinners(input: DecisionInput): DecisionDraft[] {
  * still loses money. Proposes a smaller daily budget, within the guardrails,
  * while the ads are fixed; never more spend.
  */
-const overBreakEven: Rule = (c, { now, guardrails: g }) => {
+const overBreakEven: Rule = (c, input) => {
+  const { now, guardrails: g } = input;
   const max = g.maxCpaCents;
   if (!max || !pastLearning(c, now) || c.status !== "ACTIVE") return [];
   if (c.objective !== "LEADS" && c.objective !== "SALES") return [];
@@ -659,6 +660,19 @@ const overBreakEven: Rule = (c, { now, guardrails: g }) => {
   const cpr = r > 0 ? Math.round(spend / r) : null;
   const losing = r >= 2 ? (cpr ?? 0) > max * 1.1 : r === 0 && spend >= max * 3;
   if (!losing) return [];
+  // Nothing recorded where results were due is a broken form or tracking
+  // first (resultsStopped), not a reason to spend less.
+  if (r === 0 && resultsStopped(c, input).length > 0) return [];
+  // Switching off the expensive ad is the fix when the ad that stays already
+  // costs less than a result is worth: cut nothing else on the same day.
+  const pause = pauseLoser(c, input)[0];
+  if (pause) {
+    const kept = c.ads
+      .filter((ad) => ad.externalAdId !== pause.changes.find((x) => x.type === "pause-ad")?.externalAdId)
+      .map((ad) => ({ r: results(c.objective, ad.week) ?? 0, spend: ad.week?.spendCents ?? 0 }))
+      .filter((x) => x.r > 0);
+    if (kept.some((x) => x.spend / x.r <= max)) return [];
+  }
   const word = resultWord(c.objective);
   const cut = Math.min(g.maxDailyDecreasePercent || 30, 30) / 100;
   const to = Math.max(MIN_CAMPAIGN_DAILY_CENTS, roundDollars(c.dailyBudgetCents * (1 - cut)));
@@ -750,11 +764,22 @@ const leadsNotQualified: Rule = (c, input) => {
 const resultsStopped: Rule = (c, { now }) => {
   if (c.status !== "ACTIVE" || !pastLearning(c, now)) return [];
   if (c.objective !== "LEADS" && c.objective !== "SALES") return [];
+  const word = resultWord(c.objective);
+  // Sudden: results in the 4 days before, none in the last 3, clicks carrying on.
   const before = results(c.objective, c.prior) ?? 0;
   const lately = results(c.objective, c.recent);
-  const clicks = c.recent?.clicks ?? 0;
-  if (before < 2 || lately !== 0 || clicks < 20) return [];
-  const word = resultWord(c.objective);
+  const sudden = before >= 2 && lately === 0 && (c.recent?.clicks ?? 0) >= 20;
+  // Gradual: a quiet week where this campaign's own last three weeks say at
+  // least 2–3 results were due from that many clicks. A campaign that brings
+  // a lead every few days can't show a 3-day gap, but it can show a week.
+  const weekClicks = c.week?.clicks ?? 0;
+  const baseResults = results(c.objective, c.baseline ?? null) ?? 0;
+  const baseClicks = c.baseline?.clicks ?? 0;
+  const expected = baseClicks > 0 ? (weekClicks * baseResults) / baseClicks : 0;
+  const quietWeek = !sudden && results(c.objective, c.week) === 0 && weekClicks >= 30 && baseResults >= 5 && expected >= 2.5;
+  if (!sudden && !quietWeek) return [];
+  const clicks = sudden ? (c.recent?.clicks ?? 0) : weekClicks;
+  const cap = `${word[0].toUpperCase()}${word.slice(1)}s`;
   return [
     {
       kind: "results-stopped",
@@ -763,18 +788,28 @@ const resultsStopped: Rule = (c, { now }) => {
       mairoCampaignId: c.mairoCampaignId,
       platform: c.platform,
       title: `${word[0].toUpperCase()}${word.slice(1)}s from "${c.name}" have stopped arriving`,
-      noticed: `${clicks} people clicked in the last 3 days and no ${word} was recorded. The 4 days before brought ${before}.`,
-      noticedAdvanced: `0 ${word}s on ${clicks} clicks (3d) vs ${before} ${word}s (prior 4d).`,
+      noticed: sudden
+        ? `${clicks} people clicked in the last 3 days and no ${word} was recorded. The 4 days before brought ${before}.`
+        : `${clicks} people clicked this week and no ${word} was recorded. At this campaign's usual rate (${baseResults} from ${baseClicks} clicks over the three weeks before) about ${Math.round(expected)} were due.`,
+      noticedAdvanced: sudden
+        ? `0 ${word}s on ${clicks} clicks (3d) vs ${before} ${word}s (prior 4d).`
+        : `0 ${word}s on ${clicks} clicks (7d); baseline ${baseResults}/${baseClicks} clicks (21d) → ${expected.toFixed(1)} expected.`,
       whyItMatters: `When clicks carry on and ${word}s stop at once, something is usually broken — the form, the page, or the connection that reports ${word}s — and the budget is being spent without being able to see what it buys.`,
       recommendation: `Fill in your ${c.objective === "LEADS" ? "form" : "checkout"} yourself from the ad link now. If it works, check Tracking for the connection to Meta. MAIRO won't raise spend on this campaign until ${word}s show again.`,
       impact: "Finding a broken form or connection the same day saves the rest of the week's budget.",
       risk: "LOW",
-      confidence: clicks >= 40 ? "HIGH" : "MEDIUM",
-      evidence: [
-        { label: "Clicks, last 3 days", value: String(clicks) },
-        { label: `${word[0].toUpperCase()}${word.slice(1)}s, last 3 days`, value: "0" },
-        { label: `${word[0].toUpperCase()}${word.slice(1)}s, 4 days before`, value: String(before) },
-      ],
+      confidence: sudden ? (clicks >= 40 ? "HIGH" : "MEDIUM") : expected >= 4 ? "HIGH" : "MEDIUM",
+      evidence: sudden
+        ? [
+            { label: "Clicks, last 3 days", value: String(clicks) },
+            { label: `${cap}, last 3 days`, value: "0" },
+            { label: `${cap}, 4 days before`, value: String(before) },
+          ]
+        : [
+            { label: "Clicks, last 7 days", value: String(clicks) },
+            { label: `${cap}, last 7 days`, value: "0" },
+            { label: `${cap} expected at the usual rate`, value: String(Math.round(expected)) },
+          ],
       changes: [{ type: "guide", label: c.objective === "LEADS" ? "Check your form and leads" : "Check your tracking", href: c.objective === "LEADS" ? "/dashboard/leads" : "/dashboard/tracking" }],
       dedupeKey: `results-stopped:${c.platformCampaignId}:${weekKey(now)}`,
       priority: 98,

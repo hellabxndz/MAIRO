@@ -441,14 +441,16 @@ export function plainSummary(d: Pick<WeeklyReportData, "glance" | "win" | "atten
   const rev = change(c.revenueCents, p?.revenueCents);
   const cost = change(c.costPerResultCents, p?.costPerResultCents);
   const s: string[] = [];
-  const better = (rev ?? 0) > 0.05 || (cost ?? 0) < -0.05;
-  const worse = (rev ?? 0) < -0.05 || (cost ?? 0) > 0.05;
+  // Results that dried up are a worse week, whatever a cost-per figure can't say.
+  const driedUp = c.results === 0 && (p?.results ?? 0) > 0;
+  const better = !driedUp && ((rev ?? 0) > 0.05 || (cost ?? 0) < -0.05);
+  const worse = driedUp || (rev ?? 0) < -0.05 || (cost ?? 0) > 0.05;
   s.push(!p ? "This is your first week with a full report." : better && !worse ? "This was a stronger week for your campaigns." : worse && !better ? "This was a tougher week for your campaigns." : "This was a mixed week for your campaigns.");
   const bits: string[] = [];
   if (rev !== null) bits.push(`revenue ${rev >= 0 ? "rose" : "fell"} ${pct(rev)}`);
   if (cost !== null) bits.push(`cost per ${word} ${cost <= 0 ? "fell" : "rose"} ${pct(cost)}`);
   if (bits.length) s.push(`${bits.join(" while ")[0].toUpperCase()}${bits.join(" while ").slice(1)}${advanced && c.revenueCents !== null ? ` (${usd(c.revenueCents, true)} in tracked sales on ${usd(c.spendCents, true)} spent, ${c.roas?.toFixed(1) ?? "—"}x ROAS)` : ""}.`);
-  else s.push(`You spent ${usd(c.spendCents, true)}${c.results !== null ? ` and got ${c.results} ${word}${c.results === 1 ? "" : "s"}` : ""}.`);
+  else s.push(`You spent ${usd(c.spendCents, true)}${c.results !== null ? ` and got ${c.results} ${word}${c.results === 1 ? "" : "s"}` : ""}${driedUp ? `, after ${p!.results} the week before` : ""}.`);
   if (d.win) s.push(`${d.win.label} in "${d.win.campaignName}" was your strongest ad${advanced ? ` at ${usd(d.win.costPerResultCents)} per ${word}` : ""}.`);
   if (d.attention[0]) s.push(`MAIRO also spotted something worth a look: ${d.attention[0].title.charAt(0).toLowerCase()}${d.attention[0].title.slice(1)}.`);
   if (d.changes.length) s.push(`MAIRO made ${d.changes.length} change${d.changes.length === 1 ? "" : "s"} during the week.`);

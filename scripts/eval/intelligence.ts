@@ -94,15 +94,16 @@ async function main() {
   // --- 3. The campaign it becomes (campaignPlanFromStrategy) + the customer's own audience answers ---
   const fromStrategy = campaignPlanFromStrategy(strategy.plan, { name: s.businessName, website: s.website, phone: s.phone, defaultMessageChannel: "MESSENGER", industry: s.industry }, { differentiator: null });
   const customerAnswers = {
-    geoLabel: s.location.city ? `${s.location.city}, ${s.location.region}` : "United States",
-    geoKey: s.location.city ? "2421836" : "US", // SIMULATED location key: not looked up on Meta
+    // A national business picks no town: MAIRO then targets the whole country.
+    geoLabel: s.location.city ? `${s.location.city}, ${s.location.region}` : null,
+    geoKey: s.location.city ? "2421836" : null, // SIMULATED city key: not looked up on Meta
     geoRadius: s.location.radiusMiles ?? fromStrategy.geoRadius,
     audienceMode: s.location.city ? "manual" : fromStrategy.audienceMode,
     timeZone: "America/New_York",
     adChoice: "later" as const,
   };
   const plan = { ...fromStrategy, ...customerAnswers } as typeof fromStrategy;
-  const reviewFacts = { metaConnected: true, pageChosen: true, funding: "funded" as const, currency: "USD", metaPixelActive: s.destination === "WEBSITE" && s.goal === "SALES", hasApprovedCreative: false, landing: null, industry: s.industry };
+  const reviewFacts = { metaConnected: true, pageChosen: true, funding: "funded" as const, currency: "USD", metaPixelActive: false, hasApprovedCreative: false, landing: null, industry: s.industry };
   const findings = reviewFindings(plan, reviewFacts);
   const form = planFormEntries(plan, { draftId: null });
   save("03-campaign-plan", {

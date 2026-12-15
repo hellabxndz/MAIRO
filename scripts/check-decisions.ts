@@ -265,6 +265,27 @@ console.log("\n— lead quality and leads that stop —");
   ok("and come first", decide(input([stopped])).decisions[0]?.kind === "results-stopped");
   const quiet = campaign({ objective: "LEADS", prior: m({ clicks: 160, conversions: 6 }), recent: m({ clicks: 8, conversions: 0 }) });
   ok("not when hardly anyone clicked", !decide(input([quiet])).decisions.some((x) => x.kind === "results-stopped"));
+
+  // A lead every few days: no 3-day gap proves anything, a whole quiet week does.
+  const slow = (baseline: PlatformMetrics) => campaign({ objective: "LEADS", week: m({ spendCents: 35000, clicks: 140, conversions: 0 }), recent: m({ clicks: 60, conversions: 0 }), prior: m({ clicks: 80, conversions: 0 }), baseline });
+  const gone = decide(input([slow(m({ spendCents: 105000, clicks: 700, conversions: 14 }))])).decisions.find((x) => x.kind === "results-stopped");
+  ok("a week without leads where ~3 were due is flagged", Boolean(gone?.urgent) && /about 3 were due/.test(gone!.noticed));
+  ok("not when the usual rate wouldn't have brought one", !decide(input([slow(m({ spendCents: 105000, clicks: 700, conversions: 5 }))])).decisions.some((x) => x.kind === "results-stopped"));
+  const g = { ...DEFAULT_GUARDRAILS, maxCpaCents: 7200 };
+  ok("and it isn't answered with a budget cut", !decide(input([slow(m({ spendCents: 105000, clicks: 700, conversions: 14 }))], { guardrails: g })).decisions.some((x) => x.kind === "over-break-even"));
+
+  // Pausing the expensive ad is enough when the other one costs less than a lead is worth.
+  const mixed = campaign({
+    objective: "LEADS",
+    dailyBudgetCents: 5000,
+    week: m({ spendCents: 35000, clicks: 300, conversions: 4 }),
+    ads: [ad(0, { week: m({ spendCents: 15000, clicks: 200, conversions: 3 }) }), ad(1, { week: m({ spendCents: 20000, clicks: 100, conversions: 1 }) })],
+  });
+  const run = decide(input([mixed], { guardrails: { ...DEFAULT_GUARDRAILS, maxCpaCents: 7000 } })).decisions;
+  ok("the losing ad is paused", run.some((x) => x.kind === "pause-ad"));
+  ok("without also cutting the budget when the winner is under break-even", !run.some((x) => x.kind === "over-break-even"));
+  const run2 = decide(input([mixed], { guardrails: { ...DEFAULT_GUARDRAILS, maxCpaCents: 4000 } })).decisions;
+  ok("but the budget is cut when even the winner costs too much", run2.some((x) => x.kind === "over-break-even"));
 }
 
 console.log("\n— the page never overflows —");

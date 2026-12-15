@@ -8,7 +8,7 @@ import { notify } from "@/lib/notifications/notify";
 // wouldn't phone a client about a headline test. These are the ones they
 // would: leads stopped arriving, every lead costing more than it's worth,
 // most leads being junk, the ad wearing out. Said once per situation (the
-// decision's own key), by email and — when the owner asked for texts — SMS,
+// problem, campaign and fortnight), by email and — when the owner asked for texts — SMS,
 // and only while the decision is still waiting: a change MAIRO already made
 // on Autopilot is announced by apply.ts instead.
 
@@ -24,7 +24,9 @@ export function alertKindFor(decisionKind: string): NotificationKind | null {
 }
 
 /** Tells the owner about the alert-worthy decisions among `ids` that are still pending. Returns how many were new. */
-export async function alertOwner(organizationId: string, ids: string[]): Promise<number> {
+const fortnight = (at: Date) => Math.floor(at.getTime() / (14 * 86_400_000));
+
+export async function alertOwner(organizationId: string, ids: string[], now: Date = new Date()): Promise<number> {
   if (ids.length === 0) return 0;
   const rows = await db.mairoDecision.findMany({
     where: { id: { in: ids }, organizationId, status: "PENDING", kind: { in: Object.keys(ALERTS) } },
@@ -36,7 +38,9 @@ export async function alertOwner(organizationId: string, ids: string[]): Promise
     const r = await notify({
       organizationId,
       kind: a.kind,
-      dedupeKey: `alert:${d.dedupeKey}`,
+      // Once a fortnight per problem and campaign: a problem still open two
+      // weeks on is worth saying again; every weekly re-check is not.
+      dedupeKey: `alert:${d.kind}:${d.mairoCampaignId ?? "account"}:${fortnight(now)}`,
       title: d.title,
       body: `${d.noticed} ${d.whyItMatters} ${d.recommendation}`,
       actionLabel: "See the fix",
