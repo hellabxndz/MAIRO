@@ -299,24 +299,28 @@ async function main() {
       assert.equal(sales?.mairoSupport, "NOT_SUPPORTED", "Meta tools MAIRO hasn't evaluated are recorded, never assumed");
     });
     await check("a changed page files updates; the first look is only a baseline", async () => {
+      // Successive fetches at successive times, as they are for real: with one
+      // shared timestamp "the latest snapshot" is a tie Postgres may break either way.
+      let tick = 0;
+      const at = () => new Date(NOW.getTime() + ++tick * 60_000);
       const src = await db.platformSource.create({ data: { platform: "META", key: `${TAG}.src`, name: "Test changelog", url: "https://developers.facebook.com/docs/zz-test-changelog/", kind: "CHANGELOG", authority: "OFFICIAL" } });
       sourceId = src.id;
-      const first = await ingestText(src, `<p>Graph API v24.0 was introduced on October 8, 2025.</p><p>Nothing else happened in this release at all.</p>`, NOW);
+      const first = await ingestText(src, `<p>Graph API v24.0 was introduced on October 8, 2025.</p><p>Nothing else happened in this release at all.</p>`, at());
       assert.equal(first.baseline, true);
       assert.equal(first.updates, 0);
-      const second = await ingestText(src, `<p>Graph API v24.0 was introduced on October 8, 2025.</p><p>Nothing else happened in this release at all.</p><p>The ${testFeature} option is deprecated and will be removed on March 3, 2027.</p>`, NOW);
+      const second = await ingestText(src, `<p>Graph API v24.0 was introduced on October 8, 2025.</p><p>Nothing else happened in this release at all.</p><p>The ${testFeature} option is deprecated and will be removed on March 3, 2027.</p>`, at());
       assert.equal(second.updates, 1);
-      const again = await ingestText(src, `<p>Graph API v24.0 was introduced on October 8, 2025.</p><p>Nothing else happened in this release at all.</p><p>The ${testFeature} option is deprecated and will be removed on March 3, 2027.</p>`, NOW);
+      const again = await ingestText(src, `<p>Graph API v24.0 was introduced on October 8, 2025.</p><p>Nothing else happened in this release at all.</p><p>The ${testFeature} option is deprecated and will be removed on March 3, 2027.</p>`, at());
       assert.equal(again.changed, false, "the same page twice is no change");
       // Meta switching the page to Markdown is a new baseline, not a page of "changes".
       // (Its own source: later checks read this test's newest update from the first.)
       const mdSrc = await db.platformSource.create({ data: { platform: "META", key: `${TAG}.src-md`, name: "Test changelog (Markdown)", url: "https://developers.facebook.com/docs/zz-test-changelog-md/", kind: "CHANGELOG", authority: "OFFICIAL" } });
-      await ingestText(mdSrc, `<p>Graph API v24.0 was introduced on October 8, 2025.</p><p>Nothing else happened in this release at all.</p>`, NOW);
+      await ingestText(mdSrc, `<p>Graph API v24.0 was introduced on October 8, 2025.</p><p>Nothing else happened in this release at all.</p>`, at());
       const updatesBefore = await db.platformUpdate.count({ where: { sourceId: mdSrc.id } });
-      const switched = await ingestText(mdSrc, `## Graph API\n\nGraph API v24.0 was introduced on October 8, 2025.\n\nNothing else happened in this release at all.`, NOW, "markdown");
+      const switched = await ingestText(mdSrc, `## Graph API\n\nGraph API v24.0 was introduced on October 8, 2025.\n\nNothing else happened in this release at all.`, at(), "markdown");
       assert.equal(switched.baseline, true);
       assert.equal(await db.platformUpdate.count({ where: { sourceId: mdSrc.id } }), updatesBefore);
-      const mdAgain = await ingestText(mdSrc, `## Graph API\n\nGraph API v24.0 was introduced on October 8, 2025.\n\nNothing else happened in this release at all.\n\nThe ${testFeature} option is now available to every advertiser.`, NOW, "markdown");
+      const mdAgain = await ingestText(mdSrc, `## Graph API\n\nGraph API v24.0 was introduced on October 8, 2025.\n\nNothing else happened in this release at all.\n\nThe ${testFeature} option is now available to every advertiser.`, at(), "markdown");
       assert.equal(mdAgain.baseline, false);
       assert.equal(mdAgain.updates, 1, "after the new baseline, Markdown changes file updates as before");
     });

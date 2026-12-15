@@ -18,6 +18,7 @@ import { newPlan } from "../src/lib/campaigns/plan";
 import { campaignPlanFromStrategy } from "../src/lib/strategy/campaign";
 import { plainStrategy } from "../src/lib/ai/strategy";
 import { resultsFor } from "../src/lib/protection/rules";
+import { gatherDecisionInput } from "../src/lib/decisions/gather";
 import { EMPTY_METRICS } from "../src/lib/ad-platforms/types";
 
 const TAG = `instant-${Date.now()}`;
@@ -51,6 +52,13 @@ const fakeMeta: typeof fetch = async (input, init) => {
       { id: "L-1", created_time: new Date().toISOString(), campaign_id: "CAMP-IF", field_data: [{ name: "full_name", values: ["Sam Rivera"] }, { name: "phone_number", values: ["+13055550199"] }] },
       { id: "L-2", created_time: new Date().toISOString(), campaign_id: "SOMEONE-ELSES", field_data: [{ name: "full_name", values: ["Alex Kim"] }] },
     ] });
+  }
+  if (path.endsWith("/insights")) {
+    // A week of delivery: one ad brought leads, the other none — and, as Meta
+    // does, the row with no leads carries no lead action at all.
+    const base = { spend: "175.00", impressions: "9000", reach: "6000", clicks: "120", ctr: "1.33" };
+    if (url.searchParams.get("level") === "ad") return json({ data: [{ ...base, ad_id: "AD-IF", actions: [{ action_type: "lead", value: "4" }] }, { ...base, ad_id: "AD-IF-2" }] });
+    return json({ data: [{ ...base, campaign_id: "CAMP-IF" }] });
   }
   if (method === "POST" && path.endsWith("/campaigns")) return json({ id: "CAMP-IF" });
   if (method === "POST" && path.endsWith("/adsets")) return json({ id: "ADSET-IF" });
@@ -187,6 +195,16 @@ async function main() {
       assert.equal(leads[0].source, "META_INSTANT");
       assert.equal(leads[0].mairoCampaignId, campaignId, "tied to the campaign it came from");
       assert.equal(leads[1].mairoCampaignId, null, "a campaign that isn't this business's isn't attached");
+    });
+
+    await check("a window Meta reports without a lead action is zero leads on an instant form, not unknown", async () => {
+      await db.mairoCampaign.update({ where: { id: campaignId }, data: { status: "ACTIVE", createdAt: new Date(now.getTime() - 20 * DAY), ads: { create: [{ position: 0, kind: "IMAGE", headline: "A" }, { position: 1, kind: "IMAGE", headline: "B" }] } } });
+      await db.platformCampaign.updateMany({ where: { mairoCampaignId: campaignId }, data: { status: "ACTIVE", externalAdId: "AD-IF", extraExternalAdIds: ["AD-IF-2"] } });
+      const input = await viaMeta(() => gatherDecisionInput(ORG, now));
+      const c = input.campaigns.find((x) => x.mairoCampaignId === campaignId)!;
+      assert.equal(c.week?.leads, 0, "the campaign's quiet week counts as no leads");
+      assert.equal(c.ads.find((a) => a.externalAdId === "AD-IF-2")?.week?.leads, 0, "the ad with no leads is judged as having none");
+      assert.equal(c.ads.find((a) => a.externalAdId === "AD-IF")?.week?.leads, 4);
     });
 
     await check("the optimizer counts Meta's own instant-form leads", () => {

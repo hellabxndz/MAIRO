@@ -222,6 +222,21 @@ export async function gatherDecisionInput(organizationId: string, now = new Date
     ),
   );
 
+  // Meta's own instant form: Meta counts every submission itself, and leaves
+  // the lead action out of its report when there were none. For these
+  // campaigns, a window that delivered with no lead action is zero leads —
+  // not "unknown" — or a week with no leads, and an ad spending without any,
+  // could never be noticed.
+  for (const s of snapshots) {
+    if (s.objective !== "LEADS" || s.destinationType !== "LEAD_FORM") continue;
+    if (campaigns.find((c) => c.id === s.mairoCampaignId)?.leadFormDelivery !== "META_NATIVE") continue;
+    const zero = (m: PlatformMetrics | null | undefined) => {
+      if (m && m.leads == null && m.conversions == null && ((m.impressions ?? 0) > 0 || (m.spendCents ?? 0) > 0)) m.leads = 0;
+    };
+    for (const key of ["recent", "prior", "week", "baseline"] as const) zero(s[key]);
+    for (const ad of s.ads) for (const key of ["recent", "prior", "week"] as const) zero(ad[key]);
+  }
+
   // A page check only where it could explain something: clicks and no results.
   const landing: DecisionInput["landing"] = {};
   await Promise.all(
