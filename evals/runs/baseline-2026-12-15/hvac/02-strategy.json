@@ -1,0 +1,349 @@
+{
+  "label": "AI unavailable → MAIRO's production fallback (plainStrategy) — this is what a customer sees when the AI is down",
+  "input": {
+    "businessName": "Coastal Air HVAC",
+    "industry": "HVAC",
+    "goal": "LEADS",
+    "monthlyBudgetCents": 250000,
+    "destination": "PHONE_CALL",
+    "website": "https://coastalair.example",
+    "targetAudience": "Homeowners in Tampa Bay",
+    "brandVoice": null,
+    "competitors": null,
+    "notes": null,
+    "offering": "AC repair, AC replacement and maintenance plans for homes",
+    "offer": null,
+    "location": "Tampa, Florida",
+    "brainBrief": null,
+    "siteIssues": [],
+    "purchaseTracking": false
+  },
+  "inputsNotCollectedByOnboarding": {
+    "averageTransactionUsd": 450,
+    "marginPercent": 45,
+    "services": [
+      "AC repair",
+      "AC replacement",
+      "Maintenance plans"
+    ],
+    "contactMethods": [
+      "Phone calls"
+    ]
+  },
+  "output": {
+    "plan": {
+      "v": 1,
+      "summary": "A first Facebook and Instagram campaign for Coastal Air HVAC, aimed at more leads and enquiries. It starts with one clear message about AC repair, AC replacement and maintenance plans for homes, learns who responds, and grows from there.",
+      "goal": "LEADS",
+      "goalWhy": "The goal you chose at setup.",
+      "platforms": [
+        "FACEBOOK",
+        "INSTAGRAM"
+      ],
+      "platformsWhy": "Facebook and Instagram together, so Meta can show each ad where it costs least.",
+      "dailyBudget": 83,
+      "budgetWhy": "$83/day gives room to test two new-customer audiences against each other and still run reminder ads.",
+      "audience": {
+        "summary": "Homeowners in Tampa Bay",
+        "location": "Tampa, Florida",
+        "ageMin": 25,
+        "ageMax": 65,
+        "interests": []
+      },
+      "campaignType": "CALLS",
+      "campaignTypeWhy": "Fits the goal and how your customers get in touch: people tap to ring you.",
+      "product": "AC repair, AC replacement and maintenance plans for homes",
+      "productWhy": "What you told MAIRO you want to advertise.",
+      "offer": "",
+      "offerWhy": "No offer yet — the ads lead with the product itself.",
+      "creativeStrategy": "Show the product or service clearly in the first second, say who it's for, and end with one simple next step. MAIRO tests a few versions and keeps the one people respond to.",
+      "concepts": [
+        {
+          "title": "The product up close",
+          "description": "A clear photo or short video of AC repair, AC replacement and maintenance plans for homes, with one line on why it's worth it.",
+          "format": "image"
+        },
+        {
+          "title": "Before and after",
+          "description": "Show the problem your customer has, then how things look once you've helped.",
+          "format": "video"
+        },
+        {
+          "title": "Real customers",
+          "description": "A customer's own words or photo — only real ones, with their permission.",
+          "format": "image"
+        }
+      ],
+      "hooks": [
+        "Looking for ac repair, ac replacement and maintenance plans for homes in Tampa, Florida?",
+        "Here's why people choose Coastal Air HVAC.",
+        "See what Coastal Air HVAC can do for you."
+      ],
+      "retargeting": "About 20% of the budget shows reminder ads to people who visited your website or engaged with you on Facebook or Instagram in the last 30 days, leading with AC repair, AC replacement and maintenance plans for homes.",
+      "website": [
+        "General advice (MAIRO hasn't read your site yet): make sure the page the ad opens says the same thing as the ad.",
+        "Put one clear button near the top — Buy, Book or Call.",
+        "Check the page loads quickly on a phone; most people will see your ads there."
+      ],
+      "split": [
+        {
+          "label": "New customers",
+          "percent": 80,
+          "why": "$66.40/day to reach people who don't know you yet. Facebook and Instagram share it automatically — Meta shows each ad where it costs least."
+        },
+        {
+          "label": "Retargeting",
+          "percent": 20,
+          "why": "$16.60/day for reminder ads to people who visited or engaged."
+        }
+      ],
+      "structure": [
+        {
+          "level": "Campaign",
+          "name": "More leads and enquiries — AC repair, AC replacement and maintenance plans for homes",
+          "detail": "$83/day on Facebook + Instagram"
+        },
+        {
+          "level": "Ad set",
+          "name": "New customers — interests",
+          "detail": "Tampa, Florida, ages 25–65+; interests: from your plan"
+        },
+        {
+          "level": "Ad set",
+          "name": "New customers — broad",
+          "detail": "Tampa, Florida, ages 25–65+; Meta finds the people most likely to respond"
+        },
+        {
+          "level": "Ad set",
+          "name": "Retargeting",
+          "detail": "People who visited or engaged in the last 30 days"
+        },
+        {
+          "level": "Ads",
+          "name": "3 ads in each ad set",
+          "detail": "One per creative concept, so Meta can favour the one that works"
+        }
+      ]
+    },
+    "ai": false
+  },
+  "aiCalls": [
+    {
+      "at": "2026-12-15T07:39:03.490Z",
+      "path": "/v1/messages",
+      "model": "claude-sonnet-5",
+      "request": {
+        "model": "claude-sonnet-5",
+        "max_tokens": 128000,
+        "system": [
+          {
+            "type": "text",
+            "text": "You are MAIRO's advertising strategist. You write a first Meta (Facebook + Instagram) advertising plan for a small business owner who has never run ads.\n\nRules:\n- MAIRO only runs Facebook and Instagram. Never mention TikTok, Google or other networks.\n- Be realistic for the budget. Never promise results or quote expected numbers of sales, leads or ROAS.\n- Only use facts the business gave or the website showed. Never invent prices, discounts, awards, reviews or claims.\n- An offer must come from the business's own words or website; if there is none, return an empty offer and say in offerWhy that the ads lead with the product.\n- Website recommendations must be specific to what is known. If the website wasn't read, give practical landing-page basics and say they are general.\n- The campaign type must fit the goal.\n- Plain English. No jargon like CPM, CTR or ROAS in anything the owner reads."
+          }
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Business: Coastal Air HVAC\nIndustry: HVAC\nGoal chosen at setup: LEADS\nHow customers respond: PHONE_CALL\nBudget: about $83/day ($2,500/month)\nWebsite: https://coastalair.example\nWhat they want to advertise: AC repair, AC replacement and maintenance plans for homes\nCurrent offer: none given\nWhere their customers are: Tampa, Florida\nWho they want to reach: Homeowners in Tampa Bay\nBrand voice: not given\nCompetitors: none given\nNotes: none\nPurchase tracking (Meta Pixel) set up: no\nThe website has not been read.\n\nWrite this business's first MAIRO Advertising Plan. Keep the goal they chose (LEADS)."
+              }
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "name": "json",
+            "description": "Respond with a JSON object.",
+            "input_schema": {
+              "$schema": "http://json-schema.org/draft-07/schema#",
+              "type": "object",
+              "properties": {
+                "summary": {
+                  "type": "string",
+                  "description": "3-4 sentences: what this plan does and why, for an owner with no ads experience. No promises of results."
+                },
+                "goalWhy": {
+                  "type": "string",
+                  "description": "One sentence on why this goal fits the business."
+                },
+                "platforms": {
+                  "minItems": 1,
+                  "maxItems": 2,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "FACEBOOK",
+                      "INSTAGRAM"
+                    ]
+                  }
+                },
+                "platformsWhy": {
+                  "type": "string"
+                },
+                "audience": {
+                  "type": "object",
+                  "properties": {
+                    "summary": {
+                      "type": "string",
+                      "description": "One or two sentences describing who the ads reach."
+                    },
+                    "location": {
+                      "type": "string",
+                      "description": "City/region/country. Use the business's own answer when given; empty if unknown."
+                    },
+                    "ageMin": {
+                      "type": "integer",
+                      "minimum": 18,
+                      "maximum": 65
+                    },
+                    "ageMax": {
+                      "type": "integer",
+                      "minimum": 18,
+                      "maximum": 65
+                    },
+                    "interests": {
+                      "maxItems": 8,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Meta-style interests, e.g. 'Yoga', 'Home improvement'"
+                    }
+                  },
+                  "required": [
+                    "summary",
+                    "location",
+                    "ageMin",
+                    "ageMax",
+                    "interests"
+                  ],
+                  "additionalProperties": false
+                },
+                "campaignType": {
+                  "type": "string",
+                  "enum": [
+                    "SALES_WEBSITE",
+                    "LEAD_FORM",
+                    "LEADS_WEBSITE",
+                    "CALLS",
+                    "MESSAGES",
+                    "TRAFFIC",
+                    "AWARENESS",
+                    "APP_INSTALLS"
+                  ]
+                },
+                "campaignTypeWhy": {
+                  "type": "string"
+                },
+                "product": {
+                  "type": "string",
+                  "description": "The one product or service to lead with."
+                },
+                "productWhy": {
+                  "type": "string"
+                },
+                "offer": {
+                  "type": "string",
+                  "description": "The offer to lead with. Only an offer the business mentioned; empty string if none."
+                },
+                "offerWhy": {
+                  "type": "string"
+                },
+                "creativeStrategy": {
+                  "type": "string",
+                  "description": "2-3 sentences: the angle and style of the ads."
+                },
+                "concepts": {
+                  "minItems": 2,
+                  "maxItems": 3,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "description": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 400
+                      },
+                      "format": {
+                        "type": "string",
+                        "enum": [
+                          "image",
+                          "video",
+                          "carousel"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "description",
+                      "format"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "hooks": {
+                  "minItems": 3,
+                  "maxItems": 5,
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Opening lines for the ads, under 120 characters each."
+                },
+                "website": {
+                  "minItems": 1,
+                  "maxItems": 5,
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Concrete things to fix or add on the website/landing page before ads run."
+                }
+              },
+              "required": [
+                "summary",
+                "goalWhy",
+                "platforms",
+                "platformsWhy",
+                "audience",
+                "campaignType",
+                "campaignTypeWhy",
+                "product",
+                "productWhy",
+                "offer",
+                "offerWhy",
+                "creativeStrategy",
+                "concepts",
+                "hooks",
+                "website"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "tool_choice": {
+          "type": "tool",
+          "name": "json",
+          "disable_parallel_tool_use": true
+        }
+      },
+      "mode": "record-only",
+      "response": {
+        "type": "error",
+        "error": {
+          "type": "authentication_error",
+          "message": "MAIRO evaluation: no Anthropic API key in this environment, so this request was recorded and not sent."
+        }
+      }
+    }
+  ]
+}

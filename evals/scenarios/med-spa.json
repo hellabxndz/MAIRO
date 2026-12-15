@@ -1,0 +1,46 @@
+{
+  "id": "med-spa",
+  "businessName": "Glow Aesthetics Med Spa",
+  "industry": "Med spa",
+  "businessType": "beauty",
+  "location": {
+    "label": "Scottsdale, Arizona",
+    "city": "Scottsdale",
+    "region": "Arizona",
+    "country": "US",
+    "radiusMiles": 15
+  },
+  "monthlyBudgetUsd": 4000,
+  "goal": "LEADS",
+  "previewGoal": "bookings",
+  "destination": "WEBSITE",
+  "contactMethods": [
+    "Online booking"
+  ],
+  "phone": "+14805550111",
+  "website": "https://glowaesthetics.example",
+  "offering": "Botox, dermal fillers, laser hair removal and HydraFacials",
+  "services": [
+    "Botox",
+    "Fillers",
+    "Laser hair removal",
+    "HydraFacial"
+  ],
+  "customer": "Women 28-55 interested in skincare",
+  "problem": "Fine lines and uneven skin",
+  "offer": "",
+  "proof": "",
+  "averageTransactionUsd": 550,
+  "marginPercent": 60,
+  "history": "None",
+  "leadToCustomerRates": [
+    0.25,
+    0.4,
+    0.55
+  ],
+  "qualifiedRate": 0.65,
+  "performance": "standard-30-day",
+  "specialAdCategoryExpected": null,
+  "policyNotes": "Meta restricts ads that imply personal health attributes, before/after imagery and unrealistic body images; prescription drugs (Botox) need care.",
+  "_label": "SIMULATED business inputs for the MAIRO evaluation \u2014 not a real customer."
+}

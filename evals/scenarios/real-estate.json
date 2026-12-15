@@ -1,0 +1,44 @@
+{
+  "id": "real-estate",
+  "businessName": "Harbor Realty Group",
+  "industry": "Real estate agency",
+  "businessType": "real_estate",
+  "location": {
+    "label": "San Diego, California",
+    "city": "San Diego",
+    "region": "California",
+    "country": "US",
+    "radiusMiles": 25
+  },
+  "monthlyBudgetUsd": 2000,
+  "goal": "LEADS",
+  "previewGoal": "leads",
+  "destination": "LEAD_FORM",
+  "contactMethods": [
+    "Lead forms"
+  ],
+  "phone": "+16195550166",
+  "website": "https://harborrealty.example",
+  "offering": "Helping families buy and sell homes in San Diego; free home valuations",
+  "services": [
+    "Home buying",
+    "Home selling",
+    "Home valuations"
+  ],
+  "customer": "Homeowners thinking of selling and first-time buyers",
+  "problem": "Not knowing what their home is worth",
+  "offer": "Free home valuation",
+  "proof": "",
+  "averageTransactionUsd": 9000,
+  "marginPercent": 70,
+  "history": "None",
+  "leadToCustomerRates": [
+    0.02,
+    0.04,
+    0.08
+  ],
+  "qualifiedRate": 0.3,
+  "performance": "standard-30-day",
+  "specialAdCategoryExpected": "HOUSING",
+  "_label": "SIMULATED business inputs for the MAIRO evaluation \u2014 not a real customer."
+}

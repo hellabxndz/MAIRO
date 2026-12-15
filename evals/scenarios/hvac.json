@@ -1,0 +1,44 @@
+{
+  "id": "hvac",
+  "businessName": "Coastal Air HVAC",
+  "industry": "HVAC",
+  "businessType": "home_services",
+  "location": {
+    "label": "Tampa, Florida",
+    "city": "Tampa",
+    "region": "Florida",
+    "country": "US",
+    "radiusMiles": 30
+  },
+  "monthlyBudgetUsd": 2500,
+  "goal": "LEADS",
+  "previewGoal": "leads",
+  "destination": "PHONE_CALL",
+  "contactMethods": [
+    "Phone calls"
+  ],
+  "phone": "+18135550199",
+  "website": "https://coastalair.example",
+  "offering": "AC repair, AC replacement and maintenance plans for homes",
+  "services": [
+    "AC repair",
+    "AC replacement",
+    "Maintenance plans"
+  ],
+  "customer": "Homeowners in Tampa Bay",
+  "problem": "AC breaks down in the heat",
+  "offer": "",
+  "proof": "",
+  "averageTransactionUsd": 450,
+  "marginPercent": 45,
+  "history": "None",
+  "leadToCustomerRates": [
+    0.3,
+    0.45,
+    0.6
+  ],
+  "qualifiedRate": 0.7,
+  "performance": "standard-30-day",
+  "specialAdCategoryExpected": null,
+  "_label": "SIMULATED business inputs for the MAIRO evaluation \u2014 not a real customer."
+}

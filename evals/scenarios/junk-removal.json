@@ -1,0 +1,46 @@
+{
+  "id": "junk-removal",
+  "businessName": "Miami Junk Removal",
+  "industry": "Junk removal",
+  "businessType": "home_services",
+  "location": {
+    "label": "Miami, Florida",
+    "city": "Miami",
+    "region": "Florida",
+    "country": "US",
+    "radiusMiles": 25
+  },
+  "monthlyBudgetUsd": 1500,
+  "goal": "LEADS",
+  "previewGoal": "leads",
+  "destination": "LEAD_FORM",
+  "contactMethods": [
+    "Phone calls",
+    "Lead forms"
+  ],
+  "phone": "+13055550142",
+  "website": null,
+  "offering": "Junk removal in Miami: furniture removal, appliance removal, garage cleanouts and residential junk removal",
+  "services": [
+    "Furniture removal",
+    "Appliance removal",
+    "Garage cleanouts",
+    "Residential junk removal"
+  ],
+  "customer": "Homeowners, landlords, property managers and local businesses within 25 miles of Miami",
+  "problem": "Old furniture, appliances and clutter that are hard to get rid of",
+  "offer": "",
+  "proof": "",
+  "averageTransactionUsd": 350,
+  "marginPercent": 50,
+  "history": "None",
+  "leadToCustomerRates": [
+    0.2,
+    0.35,
+    0.5
+  ],
+  "qualifiedRate": 0.6,
+  "performance": "standard-30-day",
+  "specialAdCategoryExpected": null,
+  "_label": "SIMULATED business inputs for the MAIRO evaluation \u2014 not a real customer."
+}

@@ -1,0 +1,19 @@
+# MAIRO intelligence evaluation
+
+Runs MAIRO's real production logic for simulated businesses and writes a founder's report.
+
+```bash
+npm run eval:mairo                                   # every scenario in evals/scenarios/
+npm run eval:mairo -- junk-removal hvac              # only these
+EVAL_SIMULATE_FOR="junk-removal roofing" npm run eval:mairo   # 30-day simulation for these
+EVAL_SIMULATE="A:manual C:autopilot" npm run eval:mairo -- junk-removal
+```
+
+- **New niche, goal, budget or close rate:** copy a file in `evals/scenarios/` and edit it.
+- **Real AI:** set `ANTHROPIC_API_KEY` in the environment first (in a cloud session: the environment's settings → environment variable, then a new session). Without it every AI step records MAIRO's exact prompt and shows MAIRO's own fallback, clearly labelled. With it, each AI scenario also runs twice for a consistency check.
+- **Output:** `evals/runs/<timestamp>/report.md`, `report.html`, and the raw JSON per business.
+- **Grades:** `evals/assessment.md` is the evaluator's judgement for the baseline run; update it when you re-grade.
+
+Safe by construction: local database only (refuses a hosted one), Meta is a recording stand-in, emails and texts are captured in-process, nothing is published, spent or sent.
+
+Baseline: `evals/runs/baseline-2026-12-15/` (no AI key available — AI steps not executed).

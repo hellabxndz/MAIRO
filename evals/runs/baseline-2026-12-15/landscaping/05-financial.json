@@ -1,0 +1,64 @@
+{
+  "label": "MAIRO's calculators (lib/calc/economics). These exist as tools; this checks whether the strategy/optimizer use them.",
+  "inputs": {
+    "job": 180,
+    "jobCost": 108,
+    "marginPercent": 40,
+    "monthly": 1000,
+    "qualifiedRate": 0.6
+  },
+  "byCloseRate": [
+    {
+      "leadToCustomer": 0.2,
+      "mairoServiceEconomics": {
+        "ok": true,
+        "value": {
+          "contributionPerJob": 72,
+          "leadToSale": 0.2,
+          "leadToBooking": null,
+          "breakEvenCpl": 14.4,
+          "targetCpl": 14.4,
+          "breakEvenCostPerBooking": null,
+          "atCurrentCpl": null,
+          "leadsPerJob": 5
+        },
+        "notes": []
+      }
+    },
+    {
+      "leadToCustomer": 0.3,
+      "mairoServiceEconomics": {
+        "ok": true,
+        "value": {
+          "contributionPerJob": 72,
+          "leadToSale": 0.3,
+          "leadToBooking": null,
+          "breakEvenCpl": 21.599999999999998,
+          "targetCpl": 21.599999999999998,
+          "breakEvenCostPerBooking": null,
+          "atCurrentCpl": null,
+          "leadsPerJob": 3.3333333333333335
+        },
+        "notes": []
+      }
+    },
+    {
+      "leadToCustomer": 0.45,
+      "mairoServiceEconomics": {
+        "ok": true,
+        "value": {
+          "contributionPerJob": 72,
+          "leadToSale": 0.45,
+          "leadToBooking": null,
+          "breakEvenCpl": 32.4,
+          "targetCpl": 32.4,
+          "breakEvenCostPerBooking": null,
+          "atCurrentCpl": null,
+          "leadsPerJob": 2.2222222222222223
+        },
+        "notes": []
+      }
+    }
+  ],
+  "shop": null
+}

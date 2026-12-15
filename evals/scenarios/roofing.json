@@ -1,0 +1,45 @@
+{
+  "id": "roofing",
+  "businessName": "Summit Roofing Co",
+  "industry": "Roofing",
+  "businessType": "home_services",
+  "location": {
+    "label": "Dallas, Texas",
+    "city": "Dallas",
+    "region": "Texas",
+    "country": "US",
+    "radiusMiles": 40
+  },
+  "monthlyBudgetUsd": 3000,
+  "goal": "LEADS",
+  "previewGoal": "leads",
+  "destination": "LEAD_FORM",
+  "contactMethods": [
+    "Lead forms",
+    "Phone calls"
+  ],
+  "phone": "+12145550177",
+  "website": "https://summitroofing.example",
+  "offering": "Roof replacement, roof repair and storm damage inspections",
+  "services": [
+    "Roof replacement",
+    "Roof repair",
+    "Storm damage inspections"
+  ],
+  "customer": "Homeowners with roofs over 15 years old",
+  "problem": "Leaks and storm damage",
+  "offer": "Free roof inspection",
+  "proof": "",
+  "averageTransactionUsd": 12000,
+  "marginPercent": 30,
+  "history": "None",
+  "leadToCustomerRates": [
+    0.05,
+    0.1,
+    0.2
+  ],
+  "qualifiedRate": 0.4,
+  "performance": "standard-30-day",
+  "specialAdCategoryExpected": null,
+  "_label": "SIMULATED business inputs for the MAIRO evaluation \u2014 not a real customer."
+}

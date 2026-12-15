@@ -1,0 +1,43 @@
+{
+  "id": "ecommerce-clothing",
+  "businessName": "Lumen Threads",
+  "industry": "Clothing",
+  "businessType": "ecommerce",
+  "location": {
+    "label": "United States",
+    "city": null,
+    "region": null,
+    "country": "US",
+    "radiusMiles": null
+  },
+  "monthlyBudgetUsd": 5000,
+  "goal": "SALES",
+  "previewGoal": "sales",
+  "destination": "WEBSITE",
+  "contactMethods": [
+    "Online store"
+  ],
+  "phone": null,
+  "website": "https://lumenthreads.example",
+  "offering": "Sustainable linen shirts and dresses",
+  "services": [
+    "Linen shirts",
+    "Linen dresses"
+  ],
+  "customer": "Women 25-45 who prefer sustainable fashion",
+  "problem": "Fast fashion that falls apart",
+  "offer": "",
+  "proof": "",
+  "averageTransactionUsd": 85,
+  "marginPercent": 55,
+  "history": "None",
+  "leadToCustomerRates": [
+    0.02,
+    0.03,
+    0.04
+  ],
+  "qualifiedRate": 1.0,
+  "performance": "standard-30-day",
+  "specialAdCategoryExpected": null,
+  "_label": "SIMULATED business inputs for the MAIRO evaluation \u2014 not a real customer."
+}

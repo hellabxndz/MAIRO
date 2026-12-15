@@ -1,0 +1,158 @@
+{
+  "label": "After launch: MAIRO's lead form, then finishHalfBuilt (ad set and ad). Recording stand-in for Meta; nothing reached Meta.",
+  "notes": [
+    "Lead form: written by MAIRO from its industry template (ensureLeadForm) and sent with pushFormToMeta.",
+    "SIMULATED: owner approved one placeholder picture carrying MAIRO's suggested-ad words (\"The problem\"). Real pictures need the image model, unavailable here.",
+    "EVAL NOTE: the hosted form link was switched from the local http://localhost address to the production https://www.mairo.io address MAIRO uses live."
+  ],
+  "form": {
+    "mairoForm": {
+      "name": "Summit Roofing Co enquiries",
+      "headline": "Get in touch with Summit Roofing Co",
+      "description": "Leave your details and we'll come straight back to you.",
+      "thankYou": "Thanks — we'll be in touch shortly.",
+      "fields": [
+        {
+          "key": "name",
+          "type": "FULL_NAME",
+          "label": "Your name",
+          "required": true
+        },
+        {
+          "key": "email",
+          "type": "EMAIL",
+          "label": "Email",
+          "required": true
+        },
+        {
+          "key": "phone",
+          "type": "PHONE",
+          "label": "Phone",
+          "required": true
+        },
+        {
+          "key": "message",
+          "type": "LONG_TEXT",
+          "label": "How can we help?",
+          "required": false
+        }
+      ]
+    },
+    "pushedToMeta": {
+      "ok": true,
+      "metaFormId": "sim_form_425345023"
+    }
+  },
+  "finishedCount": 0,
+  "campaignState": [
+    {
+      "name": "Roof replacement, roof repair and storm damage inspections — Enquiries, December",
+      "objective": "LEADS",
+      "status": "PENDING_REVIEW",
+      "destinationType": "LEAD_FORM",
+      "platform": [
+        {
+          "status": "PENDING_REVIEW",
+          "externalCampaignId": "sim_cmp_424040022",
+          "externalAdGroupId": null,
+          "externalAdId": null,
+          "lastError": "This campaign opens an enquiry form, but MAIRO hasn't written one for this business yet.",
+          "dailyBudgetCents": 10000
+        }
+      ]
+    }
+  ],
+  "projected": [
+    {
+      "label": "PROJECTED from MAIRO's real functions (metaTargetingForCampaign + metaAdSetBody + metaAdCreativeParams) — the build did not send these; see campaignState.lastError",
+      "adSet": {
+        "name": "Roof replacement, roof repair and storm damage inspections — Enquiries, December",
+        "campaign_id": "sim_cmp_424040022",
+        "billing_event": "IMPRESSIONS",
+        "optimization_goal": "LINK_CLICKS",
+        "status": "PAUSED",
+        "targeting": {
+          "geo_locations": {
+            "cities": [
+              {
+                "key": "2421836",
+                "radius": 40,
+                "distance_unit": "mile"
+              }
+            ]
+          },
+          "age_min": 25,
+          "age_max": 65,
+          "targeting_automation": {
+            "advantage_audience": 0
+          }
+        }
+      },
+      "adCreative": {
+        "name": "Roof replacement, roof repair and storm damage inspections — Enquiries, December",
+        "object_story_spec": "{\"page_id\":\"eval-page\",\"link_data\":{\"image_hash\":\"SIM_IMAGE_HASH\",\"link\":\"https://www.mairo.io/f/a8aec4cc12a4\",\"message\":\"Leaks and storm damage? Roof replacement, roof repair and storm damage inspections in Dallas, Texas.\\n\\nFree roof inspection.\",\"name\":\"Roof replacement\",\"call_to_action\":{\"type\":\"GET_QUOTE\",\"value\":{\"link\":\"https://www.mairo.io/f/a8aec4cc12a4\"}}}}",
+        "degrees_of_freedom_spec": "{\"creative_features_spec\":{\"image_touchups\":{\"enroll_status\":\"OPT_OUT\"},\"image_brightness_and_contrast\":{\"enroll_status\":\"OPT_OUT\"},\"image_templates\":{\"enroll_status\":\"OPT_OUT\"},\"video_auto_crop\":{\"enroll_status\":\"OPT_OUT\"},\"text_optimizations\":{\"enroll_status\":\"OPT_OUT\"},\"enhance_cta\":{\"enroll_status\":\"OPT_OUT\"},\"inline_comment\":{\"enroll_status\":\"OPT_OUT\"}}}"
+      }
+    }
+  ],
+  "metaRequests": [
+    {
+      "at": "2026-12-15T07:40:25.342Z",
+      "method": "GET",
+      "path": "/eval-page",
+      "params": {
+        "fields": "access_token",
+        "access_token": "[redacted]"
+      },
+      "response": {
+        "id": "eval-page",
+        "access_token": "sim-page-token"
+      }
+    },
+    {
+      "at": "2026-12-15T07:40:25.345Z",
+      "method": "POST",
+      "path": "/eval-page/leadgen_forms",
+      "params": {
+        "name": "Summit Roofing Co enquiries",
+        "privacy_policy": {
+          "url": "http://localhost:3200/privacy",
+          "link_text": "Privacy policy"
+        },
+        "questions": [
+          {
+            "type": "FULL_NAME"
+          },
+          {
+            "type": "EMAIL"
+          },
+          {
+            "type": "PHONE"
+          },
+          {
+            "type": "CUSTOM",
+            "key": "message",
+            "label": "How can we help?"
+          }
+        ],
+        "context_card": {
+          "title": "Get in touch with Summit Roofing Co",
+          "content": [
+            "Leave your details and we'll come straight back to you."
+          ],
+          "button_text": "Continue",
+          "style": "PARAGRAPH_STYLE"
+        },
+        "thank_you_page": {
+          "title": "Thanks",
+          "body": "Thanks — we'll be in touch shortly.",
+          "button_type": "NONE"
+        },
+        "access_token": "[redacted]"
+      },
+      "response": {
+        "id": "sim_form_425345023"
+      }
+    }
+  ]
+}

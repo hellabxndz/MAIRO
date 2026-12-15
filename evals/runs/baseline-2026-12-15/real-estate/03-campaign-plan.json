@@ -1,0 +1,282 @@
+{
+  "label": "The campaign MAIRO prefills from its strategy (campaignPlanFromStrategy), the review rules' findings, and the exact form posted to createCampaignAction",
+  "customerAnswersAddedByEval": {
+    "geoLabel": "San Diego, California",
+    "geoKey": "2421836",
+    "geoRadius": 25,
+    "audienceMode": "manual",
+    "timeZone": "America/New_York",
+    "adChoice": "later"
+  },
+  "planFromStrategy": {
+    "service": "meta",
+    "businessName": "Harbor Realty Group",
+    "promotes": "OFFER",
+    "promotesDetail": "Helping families buy and sell homes in San Diego; free home valuations",
+    "offering": "Helping families buy and sell homes in San Diego; free home valuations. Offer: Free home valuation",
+    "targetAudience": "Homeowners thinking of selling and first-time buyers",
+    "differentiator": "",
+    "website": "https://harborrealty.example",
+    "goal": "LEADS",
+    "destinationType": "LEAD_FORM",
+    "destinationValue": "",
+    "messageChannel": "MESSENGER",
+    "metaAppId": "",
+    "audienceMode": "manual",
+    "geoKey": null,
+    "geoLabel": null,
+    "geoRadius": 10,
+    "ageMin": 25,
+    "ageMax": 65,
+    "genders": 0,
+    "specialAdCategory": null,
+    "choosingPlacements": false,
+    "placements": [],
+    "budgetType": "DAILY",
+    "dailyAmount": 67,
+    "lifetimeAmount": 300,
+    "metaPercent": 100,
+    "startOnDate": false,
+    "startLocal": "",
+    "endOnDate": false,
+    "endLocal": "",
+    "timeZone": "",
+    "adChoice": "none",
+    "selectedPost": null,
+    "instagramUserId": null,
+    "attachedPreview": null,
+    "studioAssetId": null,
+    "video": null,
+    "images": [],
+    "existingAd": null,
+    "copyOptions": [],
+    "chosenCopy": 0,
+    "testing": false,
+    "testPicks": [],
+    "context": {
+      "promotion": "",
+      "promotionEnds": "",
+      "urgency": "",
+      "answers": {},
+      "kept": []
+    }
+  },
+  "finalPlan": {
+    "service": "meta",
+    "businessName": "Harbor Realty Group",
+    "promotes": "OFFER",
+    "promotesDetail": "Helping families buy and sell homes in San Diego; free home valuations",
+    "offering": "Helping families buy and sell homes in San Diego; free home valuations. Offer: Free home valuation",
+    "targetAudience": "Homeowners thinking of selling and first-time buyers",
+    "differentiator": "",
+    "website": "https://harborrealty.example",
+    "goal": "LEADS",
+    "destinationType": "LEAD_FORM",
+    "destinationValue": "",
+    "messageChannel": "MESSENGER",
+    "metaAppId": "",
+    "audienceMode": "manual",
+    "geoKey": "2421836",
+    "geoLabel": "San Diego, California",
+    "geoRadius": 25,
+    "ageMin": 25,
+    "ageMax": 65,
+    "genders": 0,
+    "specialAdCategory": null,
+    "choosingPlacements": false,
+    "placements": [],
+    "budgetType": "DAILY",
+    "dailyAmount": 67,
+    "lifetimeAmount": 300,
+    "metaPercent": 100,
+    "startOnDate": false,
+    "startLocal": "",
+    "endOnDate": false,
+    "endLocal": "",
+    "timeZone": "America/New_York",
+    "adChoice": "later",
+    "selectedPost": null,
+    "instagramUserId": null,
+    "attachedPreview": null,
+    "studioAssetId": null,
+    "video": null,
+    "images": [],
+    "existingAd": null,
+    "copyOptions": [],
+    "chosenCopy": 0,
+    "testing": false,
+    "testPicks": [],
+    "context": {
+      "promotion": "",
+      "promotionEnds": "",
+      "urgency": "",
+      "answers": {},
+      "kept": []
+    }
+  },
+  "reviewFacts": {
+    "metaConnected": true,
+    "pageChosen": true,
+    "funding": "funded",
+    "currency": "USD",
+    "metaPixelActive": false,
+    "hasApprovedCreative": false,
+    "landing": null
+  },
+  "review": {
+    "status": "IMPROVEMENTS",
+    "findings": [
+      {
+        "id": "no-creative",
+        "severity": "recommendation",
+        "area": "Advertisement",
+        "title": "There's no approved picture yet",
+        "detail": "The campaign and audience will be built, but the ad itself waits until a picture is approved — make one now with AI or upload your own.",
+        "fix": "ad"
+      }
+    ]
+  },
+  "form": [
+    [
+      "name",
+      "Helping families buy and sell homes in San Diego; free home valuations — Enquiries, December"
+    ],
+    [
+      "objective",
+      "LEADS"
+    ],
+    [
+      "dailyBudget",
+      "67.00"
+    ],
+    [
+      "budgetType",
+      "DAILY"
+    ],
+    [
+      "platforms",
+      "META"
+    ],
+    [
+      "destinationType",
+      "LEAD_FORM"
+    ],
+    [
+      "messageChannel",
+      "MESSENGER"
+    ],
+    [
+      "formAuthor",
+      "MAIRO"
+    ],
+    [
+      "geoKey",
+      "2421836"
+    ],
+    [
+      "geoLabel",
+      "San Diego, California"
+    ],
+    [
+      "geoRadius",
+      "25"
+    ],
+    [
+      "ageMin",
+      "25"
+    ],
+    [
+      "ageMax",
+      "65"
+    ],
+    [
+      "genders",
+      "0"
+    ],
+    [
+      "startTimeZone",
+      "America/New_York"
+    ],
+    [
+      "adSource",
+      "CREATIVE"
+    ],
+    [
+      "promotes",
+      "OFFER"
+    ],
+    [
+      "offering",
+      "Helping families buy and sell homes in San Diego; free home valuations. Offer: Free home valuation"
+    ],
+    [
+      "targetAudience",
+      "Homeowners thinking of selling and first-time buyers"
+    ]
+  ],
+  "specialAdCategory": {
+    "chosen": null,
+    "expectedForIndustry": "HOUSING"
+  },
+  "niche": {
+    "id": "professional",
+    "label": "Professional services",
+    "keywords": [
+      "law",
+      "legal",
+      "solicitor",
+      "lawyer",
+      "attorney",
+      "account",
+      "bookkeep",
+      "financial advis",
+      "mortgage",
+      "insurance",
+      "consult",
+      "agency",
+      "architect",
+      "surveyor",
+      "recruit",
+      "hr",
+      "marketing"
+    ],
+    "summary": "A consultation booked is the sale; everything else is the path to it.",
+    "actions": [
+      {
+        "id": "consultation",
+        "label": "Someone books a consultation",
+        "why": "The highest-intent thing that happens on a professional services site.",
+        "metaEvent": "Schedule",
+        "detection": "url_contains",
+        "match": "/consultation",
+        "hasValue": false,
+        "primary": true
+      },
+      {
+        "id": "contact_form",
+        "label": "Someone sends an enquiry",
+        "why": "Any form on the site being submitted — a quote request, a callback, a contact form.",
+        "metaEvent": "Lead",
+        "detection": "form_submit",
+        "hasValue": false
+      },
+      {
+        "id": "phone_call",
+        "label": "Someone taps your phone number",
+        "why": "For a business that gets booked over the phone, this is the sale. Nothing else on the site will ever record one.",
+        "metaEvent": "Contact",
+        "detection": "phone_click",
+        "hasValue": false
+      },
+      {
+        "id": "guide_download",
+        "label": "Someone downloads a guide",
+        "why": "Early interest. Useful for building an audience to advertise to later.",
+        "metaEvent": "Lead",
+        "detection": "click_selector",
+        "match": "a[href$='.pdf']",
+        "hasValue": false
+      }
+    ]
+  }
+}

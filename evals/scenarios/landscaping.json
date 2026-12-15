@@ -1,0 +1,44 @@
+{
+  "id": "landscaping",
+  "businessName": "Greenway Landscaping",
+  "industry": "Landscaping",
+  "businessType": "home_services",
+  "location": {
+    "label": "Charlotte, North Carolina",
+    "city": "Charlotte",
+    "region": "North Carolina",
+    "country": "US",
+    "radiusMiles": 20
+  },
+  "monthlyBudgetUsd": 1000,
+  "goal": "LEADS",
+  "previewGoal": "leads",
+  "destination": "LEAD_FORM",
+  "contactMethods": [
+    "Lead forms"
+  ],
+  "phone": "+17045550123",
+  "website": "https://greenway.example",
+  "offering": "Lawn care plans, landscape design and seasonal cleanups",
+  "services": [
+    "Lawn care",
+    "Landscape design",
+    "Seasonal cleanups"
+  ],
+  "customer": "Homeowners in suburban neighborhoods",
+  "problem": "No time for yard work",
+  "offer": "",
+  "proof": "",
+  "averageTransactionUsd": 180,
+  "marginPercent": 40,
+  "history": "None",
+  "leadToCustomerRates": [
+    0.2,
+    0.3,
+    0.45
+  ],
+  "qualifiedRate": 0.6,
+  "performance": "standard-30-day",
+  "specialAdCategoryExpected": null,
+  "_label": "SIMULATED business inputs for the MAIRO evaluation \u2014 not a real customer."
+}
