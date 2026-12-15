@@ -1,0 +1,12 @@
+{
+  "runId": "website-tracking-2026-12-15",
+  "startedAt": "2026-12-15T23:57:07Z",
+  "gitCommit": "93ce62d98a0ce4a7918d62bc9b18246577d72d5c",
+  "gitDirty": false,
+  "liveAi": false,
+  "aiModelsConfigured": [{"use":"agentModel","model":"claude-sonnet-5"},{"use":"planModel","model":"claude-opus-5-5"}],
+  "metaGraphApiVersion": "v25.0",
+  "scenarios": ["med-spa","ecommerce-clothing"],
+  "simulate": "B:manual B:autopilot",
+  "simulateFor": "all"
+}
