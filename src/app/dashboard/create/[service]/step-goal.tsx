@@ -12,6 +12,72 @@ const CHANNELS: { value: MessageChannel; label: string; sub: string }[] = [
   { value: "WHATSAPP", label: "WhatsApp", sub: "Needs WhatsApp connected to your Page" },
 ];
 
+/** Whether MAIRO may create Meta instant forms (lib/leads/instant-access.ts), as the client sees it. */
+export type InstantFormState = "ready" | "needs_permission" | "no_page" | "not_connected" | "unknown";
+
+/**
+ * Where an enquiry form opens. Meta's instant form is the recommendation: it
+ * opens inside Facebook or Instagram with the person's details filled in, so
+ * far more people finish it, and Meta optimizes for the lead itself. It needs
+ * the business's OK for MAIRO to create the form on its Page and read the
+ * leads — asked for here, only by those who want it.
+ */
+function LeadFormDelivery({
+  plan,
+  update,
+  access,
+  error,
+  onAllow,
+}: {
+  plan: CampaignPlan;
+  update: (patch: Partial<CampaignPlan>) => void;
+  access: InstantFormState;
+  error: string | null;
+  onAllow: () => void;
+}) {
+  const instant = plan.leadFormDelivery === "META_NATIVE";
+  // Offered whenever Meta might say yes; launch checks again either way.
+  const canPick = access === "ready" || access === "unknown";
+  return (
+    <div className="grid gap-3">
+      <div className="grid gap-2.5 sm:grid-cols-2">
+        <Choice
+          selected={instant}
+          onClick={() => canPick && update({ leadFormDelivery: "META_NATIVE" })}
+          disabled={!canPick}
+          label="Meta's instant form"
+          badge="Recommended"
+          sub="Opens inside Facebook or Instagram with their name, email and phone filled in — most people finish it."
+        />
+        <Choice
+          selected={!instant}
+          onClick={() => update({ leadFormDelivery: "HOSTED_PAGE" })}
+          label="A page MAIRO hosts"
+          sub="Works for everyone today. MAIRO reports each enquiry to Meta so it can find more people like them."
+        />
+      </div>
+      {access === "needs_permission" && (
+        <Note>
+          <p>
+            To use the instant form, MAIRO needs your OK to create it on your Facebook Page and to read the enquiries people send. Nothing is
+            published or spent until you launch.
+          </p>
+          <button type="button" onClick={onAllow} className="mt-3 rounded-lg border px-3 py-1.5 text-[12.5px] font-medium text-white transition hover:bg-white/[0.06]" style={{ borderColor: "var(--v3-line)" }}>
+            Allow instant forms
+          </button>
+        </Note>
+      )}
+      {access === "no_page" && <Note tone="warn">An instant form lives on your Facebook Page. Choose a Page on the Meta connection screen to use it.</Note>}
+      {error && <Note tone="warn">{error}</Note>}
+      <Note>
+        {instant
+          ? "MAIRO writes the questions for your kind of business and creates the form on your Page when the campaign is built. Enquiries arrive under Leads, checked for new ones every hour."
+          : "MAIRO writes a short enquiry form for your business. People leave their details and you see them under Leads."}
+      </Note>
+    </div>
+  );
+}
+
 /** Step 2 — what the ad should do, and where people go. */
 export function StepGoal({
   plan,
@@ -21,6 +87,9 @@ export function StepGoal({
   purchaseGate,
   businessPhone,
   mode,
+  instantForms = "unknown",
+  instantFormError = null,
+  onAllowInstantForms = () => undefined,
 }: {
   plan: CampaignPlan;
   update: (patch: Partial<CampaignPlan>) => void;
@@ -29,6 +98,9 @@ export function StepGoal({
   purchaseGate?: { title: string; reason: string } | null;
   businessPhone: string | null;
   mode: "simple" | "advanced";
+  instantForms?: InstantFormState;
+  instantFormError?: string | null;
+  onAllowInstantForms?: () => void;
 }) {
   function chooseGoal(goal: AdGoal) {
     // A destination the new goal can't use is cleared rather than kept.
@@ -144,7 +216,7 @@ export function StepGoal({
               </div>
             )}
             {plan.destinationType === "LEAD_FORM" && (
-              <Note>MAIRO writes a short enquiry form for your business. People leave their details and you see them under Leads.</Note>
+              <LeadFormDelivery plan={plan} update={update} access={instantForms} error={instantFormError} onAllow={onAllowInstantForms} />
             )}
             {plan.destinationType === "POST_ENGAGEMENT" && (
               <Note>The ad asks people to react to it — like, comment and share. Works best with a post people already liked.</Note>

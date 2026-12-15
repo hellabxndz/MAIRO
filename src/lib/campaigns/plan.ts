@@ -62,6 +62,11 @@ export type CampaignPlan = {
   destinationType: AdDestination | null;
   /** The URL, phone number or app store link the destination needs. */
   destinationValue: string;
+  /**
+   * For an enquiry form: Meta's own instant form (opens inside Facebook or
+   * Instagram, details prefilled) or the page MAIRO hosts.
+   */
+  leadFormDelivery: "HOSTED_PAGE" | "META_NATIVE";
   messageChannel: MessageChannel;
   metaAppId: string;
   audienceMode: "ai" | "manual";
@@ -200,6 +205,8 @@ export function newPlan(input: {
   messageChannel: MessageChannel;
   timeZone: string;
   metaPercent: number;
+  /** Where an enquiry form opens by default: Meta's instant form once MAIRO may create one. */
+  leadFormDelivery?: CampaignPlan["leadFormDelivery"];
 }): CampaignPlan {
   return {
     service: input.service,
@@ -213,6 +220,7 @@ export function newPlan(input: {
     goal: null,
     destinationType: null,
     destinationValue: "",
+    leadFormDelivery: input.leadFormDelivery ?? "HOSTED_PAGE",
     messageChannel: input.messageChannel,
     metaAppId: "",
     audienceMode: "ai",

@@ -3,6 +3,7 @@ import { bearerMatches } from "@/lib/security/bearer";
 import { reportError, startCronCheckIn } from "@/lib/monitoring/report";
 import { db } from "@/lib/db";
 import { maybeGoLive } from "@/lib/campaigns/auto-launch";
+import { syncAllMetaLeads } from "@/lib/leads/meta-form";
 
 // The thing that makes a scheduled start actually happen.
 //
@@ -95,11 +96,21 @@ async function launchWaiting(checkIn: (status: "ok" | "error") => Promise<void>)
     }
   }
 
+  // Enquiries waiting on Meta's instant forms. Meta holds them until somebody
+  // asks, and a junk-removal lead that waits until tomorrow's daily review
+  // has already called someone else — so they're fetched every hour too.
+  // Cheap when no business uses an instant form (one query, no Graph call).
+  const leads = await syncAllMetaLeads({ limit: 25 }).catch(async (error) => {
+    await reportError(error, { where: "cron/launch:lead-sync" });
+    return null;
+  });
+
   await checkIn(errors.length > 0 ? "error" : "ok");
 
   return NextResponse.json({
     checked: organizationIds.length,
     launched,
+    leadsAdded: leads?.added ?? null,
     errors: errors.length > 0 ? errors : undefined,
   });
 }

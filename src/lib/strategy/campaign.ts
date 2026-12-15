@@ -5,6 +5,7 @@ import { supportsDestination } from "@/lib/campaigns/objectives";
 import { approvedPlanOf } from "./store";
 import { campaignTypeInfo, type StrategyContent } from "./plan-logic";
 import { specialCategoryFor } from "./playbooks";
+import { instantFormAccess } from "@/lib/leads/instant-access";
 
 // The approved plan as the first campaign's starting point.
 //
@@ -16,7 +17,7 @@ import { specialCategoryFor } from "./playbooks";
 export function campaignPlanFromStrategy(
   plan: StrategyContent,
   org: { name: string; website: string | null; phone: string | null; defaultMessageChannel: CampaignPlan["messageChannel"]; industry?: string | null },
-  extra: { differentiator: string | null },
+  extra: { differentiator: string | null; leadFormDelivery?: CampaignPlan["leadFormDelivery"] },
 ): CampaignPlan {
   const base = newPlan({
     service: "meta",
@@ -28,6 +29,7 @@ export function campaignPlanFromStrategy(
     messageChannel: org.defaultMessageChannel,
     timeZone: "",
     metaPercent: 100,
+    leadFormDelivery: extra.leadFormDelivery,
   });
 
   const type = campaignTypeInfo(plan.campaignType);
@@ -79,7 +81,9 @@ export async function draftFromApprovedPlan(organizationId: string, userId: stri
     db.onboardingIntake.findUnique({ where: { organizationId }, select: { differentiator: true } }),
   ]);
   if (!org) return null;
-  const data = campaignPlanFromStrategy(plan, org, { differentiator: intake?.differentiator ?? null });
+  // Meta's instant form for an enquiry campaign once MAIRO may create it.
+  const instant = (await instantFormAccess(organizationId).catch(() => ({ state: "unknown" as const }))).state === "ready";
+  const data = campaignPlanFromStrategy(plan, org, { differentiator: intake?.differentiator ?? null, leadFormDelivery: instant ? "META_NATIVE" : "HOSTED_PAGE" });
   const draft = await db.campaignDraft.create({
     data: {
       organizationId,

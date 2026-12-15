@@ -69,6 +69,19 @@ export const INSTAGRAM_SCOPES = ["instagram_basic", "instagram_content_publish"]
  */
 export const INSTAGRAM_POSTS_SCOPE = "instagram_basic";
 
+/**
+ * Meta's own instant forms: pages_manage_ads to create the form on the
+ * business's Page, leads_retrieval to read what people submit (and
+ * pages_manage_metadata, which Meta requires alongside leads_retrieval to read
+ * a Page's leads). Like INSTAGRAM_POSTS_SCOPE they are not in the everyday
+ * login: until App Review approves them for MAIRO, asking for them in every
+ * login would fail it for customers without a role on the Meta app. They are
+ * asked for only when a business chooses an instant form and presses "Allow
+ * instant forms" (?also=lead_forms on /api/meta/connect); a refusal keeps the
+ * existing connection, and the campaign keeps MAIRO's hosted form.
+ */
+export const LEAD_FORMS_SCOPES = ["pages_manage_ads", "leads_retrieval", "pages_manage_metadata"];
+
 /** Where a Scale business goes to let MAIRO post to its Instagram. */
 export const INSTAGRAM_CONNECT = `/api/meta/connect?also=instagram&returnTo=${encodeURIComponent("/dashboard/social")}`;
 
@@ -202,10 +215,12 @@ export function buildMetaAuthUrl(state: string, opts: { rerequest?: boolean; ori
   url.searchParams.set("client_id", appId);
   url.searchParams.set("redirect_uri", redirectUri);
   url.searchParams.set("state", state);
-  // Extra scopes are only ever MAIRO's own constants (INSTAGRAM_POSTS_SCOPE),
-  // added to the usual set so connecting again never narrows the token.
+  // Extra scopes are only ever MAIRO's own constants (INSTAGRAM_POSTS_SCOPE,
+  // LEAD_FORMS_SCOPES), added to the usual set so connecting again never
+  // narrows the token.
   const scopes = metaScopes();
-  const extra = (opts.extraScopes ?? []).filter((s) => s === INSTAGRAM_POSTS_SCOPE && !scopes.includes(s));
+  const allowedExtra = new Set([INSTAGRAM_POSTS_SCOPE, ...LEAD_FORMS_SCOPES]);
+  const extra = [...new Set(opts.extraScopes ?? [])].filter((s) => allowedExtra.has(s) && !scopes.includes(s));
   url.searchParams.set("scope", [...scopes, ...extra].join(","));
   // When a business switched a permission off last time and is connecting
   // again to turn it back on: asks again rather than Facebook silently

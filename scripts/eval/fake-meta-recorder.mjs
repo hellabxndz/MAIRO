@@ -113,7 +113,9 @@ createServer(async (req, res) => {
 
   // --- reads ---
   if (path === "/me/permissions") {
-    return reply({ data: ["ads_management", "pages_show_list", "pages_read_engagement", "business_management", "instagram_basic"].map((permission) => ({ permission, status: "granted" })) });
+    // SIMULATED: the owner pressed "Allow instant forms" (pages_manage_ads,
+    // leads_retrieval, pages_manage_metadata) and "Allow access to my Instagram posts".
+    return reply({ data: ["ads_management", "pages_show_list", "pages_read_engagement", "business_management", "instagram_basic", "pages_manage_ads", "leads_retrieval", "pages_manage_metadata"].map((permission) => ({ permission, status: "granted" })) });
   }
   if (path === "/me/adaccounts") return reply({ data: [{ id: "act_eval", name: "Eval ad account", account_status: 1 }] });
   if (path === "/me/accounts") return reply({ data: [{ id: "eval-page", name: "Eval Page" }] });

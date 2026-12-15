@@ -29,6 +29,7 @@ import { aiAudienceStrategy, StepAudience } from "./step-audience";
 import { StepBudget } from "./step-budget";
 import { StepBusiness } from "./step-business";
 import { StepGoal } from "./step-goal";
+import type { InstantFormState } from "./step-goal";
 import { StepReview } from "./step-review";
 import { applyEdits } from "@/lib/score/edits";
 import { Question } from "./wizard-parts";
@@ -83,6 +84,10 @@ type Props = {
   openPosts: boolean;
   /** Meta's answer when "Allow access to my Instagram posts" didn't go through. */
   instagramAccessError?: string | null;
+  /** Whether MAIRO may create Meta instant forms for this business (lib/leads/instant-access.ts). */
+  instantForms?: InstantFormState;
+  /** Meta's answer when "Allow instant forms" didn't go through. */
+  instantFormError?: string | null;
 };
 
 /** The wizard's seven screens as the four things the owner is doing. */
@@ -209,7 +214,7 @@ export function CampaignWizard(props: Props) {
    * Saves the draft, then sends them to connect Meta and back to this exact
    * screen — so connecting never costs them what they've planned.
    */
-  async function connectMeta(extra = "", opts: { instagramPosts?: boolean } = {}) {
+  async function connectMeta(extra = "", opts: { instagramPosts?: boolean; leadForms?: boolean } = {}) {
     const id = (await saveDraft(current, plan)) ?? draftIdRef.current;
     const params = new URLSearchParams();
     if (id) params.set("draft", id);
@@ -217,8 +222,9 @@ export function CampaignWizard(props: Props) {
     // Marks the return from "Allow access to my Instagram posts", so a refusal
     // is explained beside the Instagram posts rather than lost.
     if (opts.instagramPosts) params.set("igAccess", "1");
+    if (opts.leadForms) params.set("formAccess", "1");
     const back = `/dashboard/create/${plan.service}?${params.toString()}`;
-    const also = opts.instagramPosts ? "&also=instagram_posts" : "";
+    const also = opts.instagramPosts ? "&also=instagram_posts" : opts.leadForms ? "&also=lead_forms" : "";
     // A full page load on purpose: this is an API route that hands off to
     // Facebook's sign-in, not a page the client router can show.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
@@ -385,7 +391,7 @@ export function CampaignWizard(props: Props) {
           <div key={current} className="mairo-page-in">
           {current === "business" && <StepBusiness plan={plan} update={update} orgName={orgName} />}
           {current === "goal" && (
-            <StepGoal plan={plan} update={update} recommended={recommended} pixelActive={pixelActive} purchaseGate={purchaseGate} businessPhone={businessPhone} mode={mode} />
+            <StepGoal plan={plan} update={update} recommended={recommended} pixelActive={pixelActive} purchaseGate={purchaseGate} businessPhone={businessPhone} mode={mode} instantForms={props.instantForms ?? "unknown"} instantFormError={props.instantFormError ?? null} onAllowInstantForms={() => void connectMeta("", { leadForms: true })} />
           )}
           {current === "audience" && <StepAudience plan={plan} update={update} mode={mode} />}
           {current === "budget" && <StepBudget plan={plan} update={update} />}

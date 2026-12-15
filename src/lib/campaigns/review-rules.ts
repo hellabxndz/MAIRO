@@ -106,7 +106,7 @@ export function reviewFindings(plan: CampaignPlan, facts: ReviewFacts, now: Date
       severity: "recommendation",
       area: "Tracking",
       title: plan.goal === "SALES" ? "Your website purchase tracking could not be verified" : "Your website lead tracking could not be verified",
-      detail: `Meta hasn't seen events from your pixel, so it can't find the people most likely to ${plan.goal === "SALES" ? "buy" : "enquire"}. Until it does, MAIRO optimizes for website visits instead — set up tracking under Tracking to measure real results.${plan.goal === "LEADS" ? " Or send people to MAIRO's own enquiry form: MAIRO tracks every enquiry from it for you, so Meta optimizes for leads from day one." : ""}${landing && landing.ok && landing.hasMetaPixel ? " Your page does load Meta's pixel, so it may just need events to arrive." : ""}`,
+      detail: `Meta hasn't seen events from your pixel, so it can't find the people most likely to ${plan.goal === "SALES" ? "buy" : "enquire"}. Until it does, MAIRO optimizes for website visits instead — set up tracking under Tracking to measure real results.${plan.goal === "LEADS" ? " Or choose \"A quick form\" — Meta's instant form or MAIRO's own: every enquiry is counted, so Meta optimizes for leads from day one." : ""}${landing && landing.ok && landing.hasMetaPixel ? " Your page does load Meta's pixel, so it may just need events to arrive." : ""}`,
       fix: null,
     });
   }

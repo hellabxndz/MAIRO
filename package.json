@@ -113,6 +113,7 @@
     "check:instagram-posts": "tsx scripts/check-instagram-posts.ts",
     "check:lead-campaigns": "tsx scripts/check-lead-campaigns.ts",
     "check:playbooks": "tsx scripts/check-playbooks.ts",
+    "check:instant-forms": "tsx scripts/check-instant-forms.ts",
     "eval:mairo": "bash scripts/eval/run.sh",
     "check:safe-fetch": "tsx scripts/check-safe-fetch.ts",
     "check:plan-guide": "tsx scripts/check-plan-guide.ts",

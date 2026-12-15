@@ -140,7 +140,7 @@ async function main() {
     data: {
       id: campaignId, organizationId: org, name: `${s.businessName} — Enquiries`, objective: s.goal, status: "ACTIVE", totalDailyBudgetCents: daily,
       destinationType: s.destination === "LEAD_FORM" ? "LEAD_FORM" : s.destination, destinationUrl: s.destination === "LEAD_FORM" ? "https://www.mairo.io/f/sim" : s.website,
-      destinationPhone: s.destination === "PHONE_CALL" ? s.phone : null, leadFormDelivery: "HOSTED_PAGE",
+      destinationPhone: s.destination === "PHONE_CALL" ? s.phone : null, leadFormDelivery: planned.leadFormDelivery ?? "HOSTED_PAGE",
       geoLabel: s.location.label, geoRadius: s.location.radiusMiles ?? undefined, ageMin: planned.ageMin ?? 25, ageMax: planned.ageMax ?? 65, specialAdCategory: planned.specialAdCategory ?? null,
       launchApprovedAt: launched, createdAt: launched,
       ads: { create: [0, 1].map((i) => ({ position: i, kind: "IMAGE", headline: dirs[i]?.headline ?? `Ad ${i + 1}`, primaryText: [dirs[i]?.hook, dirs[i]?.body].filter(Boolean).join(" ") || null, imageUrl: "https://www.mairo.io/sim.jpg" })) },
@@ -170,7 +170,9 @@ async function main() {
     const wanted: { n: number }[] = [];
     for (let n = 0; n < cp.day; n++) { const [a, b] = syntheticDay(n); for (let k = 0; k < a.leads + b.leads; k++) wanted.push({ n }); }
     for (const w of wanted.slice(leadsSeeded)) {
-      await db.lead.create({ data: { organizationId: org, mairoCampaignId: campaignId, source: "MAIRO_FORM", answersJson: JSON.stringify({ name: "SIMULATED lead", message: "Need a couch and a fridge removed" }), status: "NEW", createdAt: new RealDate(D0 + w.n * DAY + 15 * 3600_000) } as never });
+      // Where the lead arrives: Meta's instant form (pulled into MAIRO) or MAIRO's hosted page.
+      const instant = s.destination === "LEAD_FORM" && planned.leadFormDelivery === "META_NATIVE";
+      await db.lead.create({ data: { organizationId: org, mairoCampaignId: campaignId, source: instant ? "META_INSTANT" : "MAIRO_FORM", externalLeadId: instant ? `sim_lead_${org}_${leadsSeeded}_${w.n}_${Math.random().toString(36).slice(2, 8)}` : null, answersJson: JSON.stringify({ name: "SIMULATED lead", message: "Need a couch and a fridge removed" }), status: "NEW", createdAt: new RealDate(D0 + w.n * DAY + 15 * 3600_000) } as never });
     }
     leadsSeeded = wanted.length;
     if (cp.day === 14) {

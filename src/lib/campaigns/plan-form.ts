@@ -74,6 +74,7 @@ export function planFormEntries(
   }
   put("messageChannel", plan.messageChannel);
   put("formAuthor", "MAIRO");
+  if (plan.destinationType === "LEAD_FORM") put("leadFormDelivery", plan.leadFormDelivery ?? "HOSTED_PAGE");
   if (plan.destinationType === "APP") put("metaAppId", plan.metaAppId.trim());
 
   // Letting MAIRO find customers keeps only the place, and lets Meta widen

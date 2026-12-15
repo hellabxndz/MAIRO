@@ -41,8 +41,19 @@ function isPermission(error: unknown): boolean {
   return code === 10 || code === 200 || code === 190;
 }
 
+/**
+ * Meta refuses lead forms on a Page that hasn't accepted its Lead Ads Terms
+ * of Service — a one-time click by a Page admin, which no permission can do
+ * for them. Told as exactly that, with the page to click on.
+ */
+export function leadTermsProblem(error: unknown, pageId: string): string | null {
+  const text = `${(error as { body?: { error?: { message?: string; error_user_msg?: string } } })?.body?.error?.message ?? ""} ${(error as { body?: { error?: { error_user_msg?: string } } })?.body?.error?.error_user_msg ?? ""} ${error instanceof Error ? error.message : ""}`;
+  if (!/terms of service|leadgen.{0,20}tos|\btos\b/i.test(text)) return null;
+  return `Your Facebook Page hasn't accepted Meta's Lead Ads Terms yet — a one-time step only a Page admin can take. Open https://www.facebook.com/ads/leadgen/tos?page_id=${pageId}, accept, then build the campaign again. Your hosted form works meanwhile.`;
+}
+
 const REVIEW_PENDING =
-  "Meta hasn't approved MAIRO for instant forms yet — that needs pages_manage_ads and leads_retrieval, which are still in App Review. Your hosted form works in the meantime and collects the same answers.";
+  "MAIRO isn't allowed to create instant forms on your Page yet. Press \"Allow instant forms\" when choosing the form and accept the permissions Meta asks for (creating the form on your Page and reading its enquiries). Until Meta's App Review approves them for MAIRO, Meta only grants them to people with a role on MAIRO's app. Your hosted form works in the meantime and collects the same answers.";
 
 /**
  * Creates the form on the business's Facebook Page.
@@ -116,11 +127,14 @@ export async function pushFormToMeta(leadFormId: string): Promise<MetaFormResult
     return { ok: true, metaFormId: res.id };
   } catch (error) {
     const permission = isPermission(error);
-    const message = permission
-      ? REVIEW_PENDING
-      : error instanceof Error
-        ? `Meta wouldn't create the form: ${error.message}`
-        : "Meta wouldn't create the form.";
+    const terms = leadTermsProblem(error, connection.pageId);
+    const message = terms
+      ? terms
+      : permission
+        ? REVIEW_PENDING
+        : error instanceof Error
+          ? `Meta wouldn't create the form: ${error.message}`
+          : "Meta wouldn't create the form.";
 
     await db.leadForm.update({ where: { id: leadFormId }, data: { metaError: message } });
     return { ok: false, error: message, needsReview: permission };

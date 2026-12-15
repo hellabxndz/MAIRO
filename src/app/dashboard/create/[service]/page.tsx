@@ -1,3 +1,4 @@
+import { instantFormAccess } from "@/lib/leads/instant-access";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { auth } from "@/lib/auth";
@@ -43,13 +44,13 @@ export default async function CreateServicePage({
   searchParams,
 }: {
   params: Promise<{ service: string }>;
-  searchParams: Promise<{ draft?: string | string[]; posts?: string; connected?: string; from?: string; about?: string; step?: string; igAccess?: string; metaError?: string }>;
+  searchParams: Promise<{ draft?: string | string[]; posts?: string; connected?: string; from?: string; about?: string; step?: string; igAccess?: string; formAccess?: string; metaError?: string }>;
 }) {
   const { service: slug } = await params;
   if (RETIRED.has(slug)) redirect("/dashboard/create/meta");
   const service = SERVICES[slug];
   if (!service) notFound();
-  const { draft: draftParam, posts: postsParam, connected: connectedParam, from: fromParam, about: aboutParam, step: stepParam, igAccess, metaError } = await searchParams;
+  const { draft: draftParam, posts: postsParam, connected: connectedParam, from: fromParam, about: aboutParam, step: stepParam, igAccess, formAccess, metaError } = await searchParams;
   const draftId = typeof draftParam === "string" ? draftParam.slice(0, 64) : null;
 
   const session = await auth();
@@ -110,7 +111,12 @@ export default async function CreateServicePage({
   // Whether a website-sales campaign could launch now (only an online shop's is ever held).
   const salesGate = await campaignLaunchGate(organizationId, { objective: "SALES", destinationType: "WEBSITE" });
   const purchaseGate = salesGate.ok ? null : { title: salesGate.title, reason: salesGate.reason };
+  // Meta's instant form once MAIRO may create it on the business's Page: it
+  // opens inside Facebook or Instagram with the details filled in, so far
+  // more people finish it, and Meta optimizes for the lead itself.
+  const instantForms = await instantFormAccess(organizationId);
   const fresh = newPlan({
+    leadFormDelivery: instantForms.state === "ready" ? "META_NATIVE" : "HOSTED_PAGE",
     service: slug as CampaignPlan["service"],
     businessName: organization.name,
     website: organization.website,
@@ -163,6 +169,17 @@ export default async function CreateServicePage({
         })()
       : null;
 
+  // Back from "Allow instant forms" without them: Meta's reason, beside the choice.
+  const instantFormError =
+    formAccess === "1" && instantForms.state !== "ready"
+      ? typeof metaError === "string" && isMetaConnectCode(metaError)
+        ? (() => {
+            const p = explainMetaConnect(metaError, { returnTo: "/dashboard/create/meta" });
+            return `${p.title}. ${p.message}`;
+          })()
+        : "Meta didn't grant the instant-form permissions. Until MAIRO's App Review approves them, Meta only grants them to people with a role on MAIRO's Meta app — your campaign uses MAIRO's hosted form meanwhile."
+      : null;
+
   return (
     <div>
       <Link
@@ -199,6 +216,8 @@ export default async function CreateServicePage({
         justConnected={connectedParam === "1"}
         openPosts={postsParam === "1"}
         instagramAccessError={instagramAccessError}
+        instantForms={instantForms.state}
+        instantFormError={instantFormError}
         mode={mode}
         studio={{
           assistantName: assistantNameOf(organization.assistantName),

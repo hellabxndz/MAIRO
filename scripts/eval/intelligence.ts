@@ -92,7 +92,12 @@ async function main() {
   save("02-strategy", { label: strategy.ai ? "Strategy written by MAIRO's AI (real model output)" : "AI unavailable → MAIRO's production fallback (plainStrategy) — this is what a customer sees when the AI is down", input: strategyInput, ownerAnswers: { averageTransactionUsd: s.averageTransactionUsd, marginPercent: s.marginPercent, economics }, inputsNotCollectedByOnboarding: { services: s.services, contactMethods: s.contactMethods }, output: strategy, aiCalls: await aiLog() });
 
   // --- 3. The campaign it becomes (campaignPlanFromStrategy) + the customer's own audience answers ---
-  const fromStrategy = campaignPlanFromStrategy(strategy.plan, { name: s.businessName, website: s.website, phone: s.phone, defaultMessageChannel: "MESSENGER", industry: s.industry }, { differentiator: null });
+  const fromStrategy = campaignPlanFromStrategy(strategy.plan, { name: s.businessName, website: s.website, phone: s.phone, defaultMessageChannel: "MESSENGER", industry: s.industry }, {
+    differentiator: null,
+    // SIMULATED: the owner pressed "Allow instant forms", so — as draftFromApprovedPlan
+    // does when instantFormAccess is ready — an enquiry form opens as Meta's instant form.
+    leadFormDelivery: "META_NATIVE",
+  });
   const customerAnswers = {
     // A national business picks no town: MAIRO then targets the whole country.
     geoLabel: s.location.city ? `${s.location.city}, ${s.location.region}` : null,

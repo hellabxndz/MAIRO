@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { randomBytes } from "node:crypto";
 import { auth } from "@/lib/auth";
-import { buildMetaAuthUrl, INSTAGRAM_POSTS_SCOPE } from "@/lib/meta/oauth";
+import { buildMetaAuthUrl, INSTAGRAM_POSTS_SCOPE, LEAD_FORMS_SCOPES } from "@/lib/meta/oauth";
 import { activeOrganizationId } from "@/lib/active-org";
 import { RETURN_COOKIE, safeReturnTo } from "@/lib/meta/return-to";
 
@@ -49,11 +49,15 @@ export async function GET(req: NextRequest) {
     // posts, to run one as an ad (see INSTAGRAM_POSTS_SCOPE) — asked again even
     // if it was declined before. MAIRO no longer asks to post to Instagram or a
     // Facebook Page (the old ?also=instagram / ?also=page_posts is ignored).
-    const instagramPosts = req.nextUrl.searchParams.get("also") === "instagram_posts";
+    // ?also=lead_forms: also allow MAIRO to create Meta instant forms on the
+    // business's Page and read their leads (see LEAD_FORMS_SCOPES).
+    const also = req.nextUrl.searchParams.get("also");
+    const instagramPosts = also === "instagram_posts";
+    const leadForms = also === "lead_forms";
     const authUrl = buildMetaAuthUrl(state, {
-      rerequest: instagramPosts || req.nextUrl.searchParams.get("rerequest") === "1",
+      rerequest: instagramPosts || leadForms || req.nextUrl.searchParams.get("rerequest") === "1",
       origin: req.nextUrl.origin,
-      extraScopes: instagramPosts ? [INSTAGRAM_POSTS_SCOPE] : [],
+      extraScopes: instagramPosts ? [INSTAGRAM_POSTS_SCOPE] : leadForms ? LEAD_FORMS_SCOPES : [],
     });
     return NextResponse.redirect(authUrl);
   } catch (error) {
