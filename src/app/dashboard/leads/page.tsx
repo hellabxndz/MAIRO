@@ -126,7 +126,7 @@ export default async function LeadsPage({
             <p className="text-xs leading-relaxed text-white/80">
               This form is also on your Facebook Page, so ads can open it inside the app with
               people&apos;s details already filled in. Facebook holds those answers until MAIRO
-              asks for them, which happens overnight — or now, if you&apos;re waiting on one.
+              asks for them, which happens every hour — or now, if you&apos;re waiting on one.
             </p>
             <div className="mt-3">
               <SyncLeads />
