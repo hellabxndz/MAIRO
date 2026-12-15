@@ -327,7 +327,9 @@ export async function monthlyReport(
         )
       : null;
 
-  const leads = total?.leads ?? null;
+  // Enquiries Meta counted: form leads, or for call ads the calls (each one
+  // a person who phoned from the ad).
+  const leads = total?.leads ?? total?.calls ?? null;
   const sales = total?.purchases ?? null;
   const [results, resultLabel]: [number | null, MonthlyReport["resultLabel"]] =
     sales !== null && sales > 0 ? [sales, "Sales"] : leads !== null && leads > 0 ? [leads, "Leads"] : [purchases, "Results"];

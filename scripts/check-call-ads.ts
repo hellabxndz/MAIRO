@@ -15,7 +15,8 @@ import { featuresForCampaign } from "../src/lib/meta-intelligence/capabilities";
 import { createMairoCampaign } from "../src/lib/campaigns/launch";
 import { gatherDecisionInput } from "../src/lib/decisions/gather";
 import { decide } from "../src/lib/decisions/rules";
-import { resultsFor } from "../src/lib/protection/rules";
+import { resultWord, resultsFor } from "../src/lib/protection/rules";
+import { aggregate } from "../src/lib/budget/optimizer";
 import { EMPTY_METRICS } from "../src/lib/ad-platforms/types";
 import { reviewFindings } from "../src/lib/campaigns/review-rules";
 import { newPlan } from "../src/lib/campaigns/plan";
@@ -101,6 +102,14 @@ async function main() {
     assert.equal(resultsFor("LEADS", { ...EMPTY_METRICS, spendCents: 5000, leads: 2, calls: 4 }), 2, "Meta's lead count still comes first elsewhere");
   });
 
+  await check("reports add up calls, and call ads are worded as calls", () => {
+    const total = aggregate([{ ...EMPTY_METRICS, spendCents: 2500, calls: 2 }, { ...EMPTY_METRICS, spendCents: 2500, calls: 3 }]);
+    assert.equal(total.calls, 5, "the weekly and monthly totals carry the calls");
+    assert.equal(resultsFor("LEADS", total), 5);
+    assert.equal(resultWord("LEADS", "PHONE_CALL"), "call");
+    assert.equal(resultWord("LEADS", "LEAD_FORM"), "lead");
+  });
+
   await check("the review blocks a number from another country (Meta's call-ad rule)", () => {
     const base = newPlan({ service: "meta", businessName: "X", website: null, offering: "AC repair", targetAudience: null, differentiator: null, messageChannel: "MESSENGER", timeZone: "", metaPercent: 100 });
     const facts = { metaConnected: true, pageChosen: true, funding: "funded" as const, currency: "USD", metaPixelActive: false, hasApprovedCreative: true, landing: null };
@@ -160,6 +169,7 @@ async function main() {
       const pause = decide(input).decisions.find((d) => d.kind === "pause-ad");
       assert.ok(pause, "the ad that brings no calls is switched off");
       assert.match(pause!.title, /Creative #2/);
+      assert.match(pause!.title, /without a call/, "worded as calls");
     });
 
     await check("when the calls stop, the alert is about the phone, not a form", async () => {

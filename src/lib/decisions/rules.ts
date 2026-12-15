@@ -141,7 +141,7 @@ const notSpending: Rule = (c, { now }) => {
 /** One ad spending without results while its siblings produce them. */
 const pauseLoser: Rule = (c, { now }) => {
   if (!pastLearning(c, now) || !c.canPauseAd || c.ads.length < 2) return [];
-  const word = resultWord(c.objective);
+  const word = resultWord(c.objective, c.destinationType);
   const withResults = c.ads
     .map((ad) => ({ ad, results: results(c.objective, ad.week), spend: ad.week?.spendCents ?? 0 }))
     .filter((x) => x.results !== null);
@@ -277,7 +277,7 @@ const landingPage: Rule = (c, { now, landing }) => {
   const clicks = c.week?.clicks ?? 0;
   const r = results(c.objective, c.week);
   if (clicks < 50 || r !== 0) return [];
-  const word = resultWord(c.objective);
+  const word = resultWord(c.objective, c.destinationType);
   const probe = landing[c.mairoCampaignId] ?? null;
 
   let finding = "MAIRO opened the page and it loads, so the problem is more likely what's on it: whether the next step is obvious, the price, or how long it takes on a phone.";
@@ -381,7 +381,7 @@ const testVariation: Rule = (c, { now }) => {
   if (fatigueOf(ad)) return []; // The fatigue decision already covers it.
   const r = results(c.objective, c.week) ?? 0;
   if (r < 5) return [];
-  const word = resultWord(c.objective);
+  const word = resultWord(c.objective, c.destinationType);
   return [
     {
       kind: "test-variation",
@@ -595,7 +595,7 @@ function scaleWinners(input: DecisionInput): DecisionDraft[] {
     if (g.maxDailyBudgetCents !== null) raise = Math.min(raise, roundDollars(g.maxDailyBudgetCents - totalDaily));
     if (raise < 100) continue;
 
-    const word = resultWord(c.objective);
+    const word = resultWord(c.objective, c.destinationType);
     out.push({
       kind: "scale-winner",
       category: "GROWTH",
@@ -673,7 +673,7 @@ const overBreakEven: Rule = (c, input) => {
       .filter((x) => x.r > 0);
     if (kept.some((x) => x.spend / x.r <= max)) return [];
   }
-  const word = resultWord(c.objective);
+  const word = resultWord(c.objective, c.destinationType);
   const cut = Math.min(g.maxDailyDecreasePercent || 30, 30) / 100;
   const to = Math.max(MIN_CAMPAIGN_DAILY_CENTS, roundDollars(c.dailyBudgetCents * (1 - cut)));
   const canCut = c.dailyBudgetCents > 0 && to < c.dailyBudgetCents;
@@ -764,7 +764,7 @@ const leadsNotQualified: Rule = (c, input) => {
 const resultsStopped: Rule = (c, { now }) => {
   if (c.status !== "ACTIVE" || !pastLearning(c, now)) return [];
   if (c.objective !== "LEADS" && c.objective !== "SALES") return [];
-  const word = resultWord(c.objective);
+  const word = resultWord(c.objective, c.destinationType);
   // Sudden: results in the 4 days before, none in the last 3, clicks carrying on.
   const before = results(c.objective, c.prior) ?? 0;
   const lately = results(c.objective, c.recent);

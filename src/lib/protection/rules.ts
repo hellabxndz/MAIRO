@@ -80,7 +80,9 @@ export function checkMonthlyCap(input: {
   return { state: "ok" };
 }
 
-export function resultWord(objective: AdGoal): string {
+export function resultWord(objective: AdGoal, destination?: string | null): string {
+  // A call ad's result is a call, and saying "lead" for it reads as a form.
+  if (objective === "LEADS" && destination === "PHONE_CALL") return "call";
   switch (objective) {
     case "SALES":
       return "purchase";

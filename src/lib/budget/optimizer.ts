@@ -406,6 +406,7 @@ export function aggregate(all: PlatformMetrics[]): PlatformMetrics {
     leads: sum((m) => m.leads ?? null),
     bookings: sum((m) => m.bookings ?? null),
     contacts: sum((m) => m.contacts ?? null),
+    calls: sum((m) => m.calls ?? null),
     landingPageViews: sum((m) => m.landingPageViews ?? null),
     engagement: sum((m) => m.engagement ?? null),
     shares: sum((m) => m.shares),
