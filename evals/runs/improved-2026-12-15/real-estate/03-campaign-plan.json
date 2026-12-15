@@ -1,0 +1,284 @@
+{
+  "label": "The campaign MAIRO prefills from its strategy (campaignPlanFromStrategy), the review rules' findings, and the exact form posted to createCampaignAction",
+  "customerAnswersAddedByEval": {
+    "geoLabel": "San Diego, California",
+    "geoKey": "2421836",
+    "geoRadius": 25,
+    "audienceMode": "manual",
+    "timeZone": "America/New_York",
+    "adChoice": "later"
+  },
+  "planFromStrategy": {
+    "service": "meta",
+    "businessName": "Harbor Realty Group",
+    "promotes": "OFFER",
+    "promotesDetail": "Helping families buy and sell homes in San Diego; free home valuations",
+    "offering": "Helping families buy and sell homes in San Diego; free home valuations. Offer: Free home valuation",
+    "targetAudience": "Homeowners thinking of selling and first-time buyers. Housing ads can't be targeted by age or gender (Meta's rules), so they reach all adults in your area and Meta finds who responds.",
+    "differentiator": "",
+    "website": "https://harborrealty.example",
+    "goal": "LEADS",
+    "destinationType": "LEAD_FORM",
+    "destinationValue": "",
+    "messageChannel": "MESSENGER",
+    "metaAppId": "",
+    "audienceMode": "manual",
+    "geoKey": null,
+    "geoLabel": null,
+    "geoRadius": 10,
+    "ageMin": 18,
+    "ageMax": 65,
+    "genders": 0,
+    "specialAdCategory": "HOUSING",
+    "choosingPlacements": false,
+    "placements": [],
+    "budgetType": "DAILY",
+    "dailyAmount": 67,
+    "lifetimeAmount": 300,
+    "metaPercent": 100,
+    "startOnDate": false,
+    "startLocal": "",
+    "endOnDate": false,
+    "endLocal": "",
+    "timeZone": "",
+    "adChoice": "none",
+    "selectedPost": null,
+    "instagramUserId": null,
+    "attachedPreview": null,
+    "studioAssetId": null,
+    "video": null,
+    "images": [],
+    "existingAd": null,
+    "copyOptions": [],
+    "chosenCopy": 0,
+    "testing": false,
+    "testPicks": [],
+    "context": {
+      "promotion": "",
+      "promotionEnds": "",
+      "urgency": "",
+      "answers": {},
+      "kept": []
+    }
+  },
+  "finalPlan": {
+    "service": "meta",
+    "businessName": "Harbor Realty Group",
+    "promotes": "OFFER",
+    "promotesDetail": "Helping families buy and sell homes in San Diego; free home valuations",
+    "offering": "Helping families buy and sell homes in San Diego; free home valuations. Offer: Free home valuation",
+    "targetAudience": "Homeowners thinking of selling and first-time buyers. Housing ads can't be targeted by age or gender (Meta's rules), so they reach all adults in your area and Meta finds who responds.",
+    "differentiator": "",
+    "website": "https://harborrealty.example",
+    "goal": "LEADS",
+    "destinationType": "LEAD_FORM",
+    "destinationValue": "",
+    "messageChannel": "MESSENGER",
+    "metaAppId": "",
+    "audienceMode": "manual",
+    "geoKey": "2421836",
+    "geoLabel": "San Diego, California",
+    "geoRadius": 25,
+    "ageMin": 18,
+    "ageMax": 65,
+    "genders": 0,
+    "specialAdCategory": "HOUSING",
+    "choosingPlacements": false,
+    "placements": [],
+    "budgetType": "DAILY",
+    "dailyAmount": 67,
+    "lifetimeAmount": 300,
+    "metaPercent": 100,
+    "startOnDate": false,
+    "startLocal": "",
+    "endOnDate": false,
+    "endLocal": "",
+    "timeZone": "America/New_York",
+    "adChoice": "later",
+    "selectedPost": null,
+    "instagramUserId": null,
+    "attachedPreview": null,
+    "studioAssetId": null,
+    "video": null,
+    "images": [],
+    "existingAd": null,
+    "copyOptions": [],
+    "chosenCopy": 0,
+    "testing": false,
+    "testPicks": [],
+    "context": {
+      "promotion": "",
+      "promotionEnds": "",
+      "urgency": "",
+      "answers": {},
+      "kept": []
+    }
+  },
+  "reviewFacts": {
+    "metaConnected": true,
+    "pageChosen": true,
+    "funding": "funded",
+    "currency": "USD",
+    "metaPixelActive": false,
+    "hasApprovedCreative": false,
+    "landing": null,
+    "industry": "Real estate agency"
+  },
+  "review": {
+    "status": "IMPROVEMENTS",
+    "findings": [
+      {
+        "id": "special-category",
+        "severity": "recommendation",
+        "area": "Audience",
+        "title": "Special category rules applied",
+        "detail": "Meta doesn't allow ads about housing, jobs or credit to target by age or gender, or within less than 15 miles, so MAIRO has widened the audience to match.",
+        "fix": "audience"
+      },
+      {
+        "id": "no-creative",
+        "severity": "recommendation",
+        "area": "Advertisement",
+        "title": "There's no approved picture yet",
+        "detail": "The campaign and audience will be built, but the ad itself waits until a picture is approved — make one now with AI or upload your own.",
+        "fix": "ad"
+      }
+    ]
+  },
+  "form": [
+    [
+      "name",
+      "Helping families buy and sell homes in San Diego; free home valuations — Enquiries, December"
+    ],
+    [
+      "objective",
+      "LEADS"
+    ],
+    [
+      "dailyBudget",
+      "67.00"
+    ],
+    [
+      "budgetType",
+      "DAILY"
+    ],
+    [
+      "platforms",
+      "META"
+    ],
+    [
+      "destinationType",
+      "LEAD_FORM"
+    ],
+    [
+      "messageChannel",
+      "MESSENGER"
+    ],
+    [
+      "formAuthor",
+      "MAIRO"
+    ],
+    [
+      "geoKey",
+      "2421836"
+    ],
+    [
+      "geoLabel",
+      "San Diego, California"
+    ],
+    [
+      "geoRadius",
+      "25"
+    ],
+    [
+      "ageMin",
+      "18"
+    ],
+    [
+      "ageMax",
+      "65"
+    ],
+    [
+      "genders",
+      "0"
+    ],
+    [
+      "specialAdCategory",
+      "HOUSING"
+    ],
+    [
+      "startTimeZone",
+      "America/New_York"
+    ],
+    [
+      "adSource",
+      "CREATIVE"
+    ],
+    [
+      "promotes",
+      "OFFER"
+    ],
+    [
+      "offering",
+      "Helping families buy and sell homes in San Diego; free home valuations. Offer: Free home valuation"
+    ],
+    [
+      "targetAudience",
+      "Homeowners thinking of selling and first-time buyers. Housing ads can't be targeted by age or gender (Meta's rules), so they reach all adults in your area and Meta finds who responds."
+    ]
+  ],
+  "specialAdCategory": {
+    "chosen": "HOUSING",
+    "expectedForIndustry": "HOUSING"
+  },
+  "niche": {
+    "id": "real_estate",
+    "label": "Property and lettings",
+    "keywords": [
+      "estate agent",
+      "real estate",
+      "property",
+      "letting",
+      "realtor",
+      "rental"
+    ],
+    "summary": "Viewings and enquiries, with listing views as the early signal.",
+    "actions": [
+      {
+        "id": "viewing",
+        "label": "Someone books a viewing",
+        "why": "The step that turns a browser into a buyer.",
+        "metaEvent": "Schedule",
+        "detection": "url_contains",
+        "match": "/viewing",
+        "hasValue": false,
+        "primary": true
+      },
+      {
+        "id": "contact_form",
+        "label": "Someone enquires about a property",
+        "why": "Any form on the site being submitted — a quote request, a callback, a contact form.",
+        "metaEvent": "Lead",
+        "detection": "form_submit",
+        "hasValue": false
+      },
+      {
+        "id": "phone_call",
+        "label": "Someone taps your phone number",
+        "why": "For a business that gets booked over the phone, this is the sale. Nothing else on the site will ever record one.",
+        "metaEvent": "Contact",
+        "detection": "phone_click",
+        "hasValue": false
+      },
+      {
+        "id": "listing_view",
+        "label": "Someone looks at a property",
+        "why": "Common enough that the networks learn from it quickly.",
+        "metaEvent": "ViewContent",
+        "detection": "url_contains",
+        "match": "/property",
+        "hasValue": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,279 @@
+{
+  "label": "The campaign MAIRO prefills from its strategy (campaignPlanFromStrategy), the review rules' findings, and the exact form posted to createCampaignAction",
+  "customerAnswersAddedByEval": {
+    "geoLabel": null,
+    "geoKey": null,
+    "geoRadius": 10,
+    "audienceMode": "manual",
+    "timeZone": "America/New_York",
+    "adChoice": "later"
+  },
+  "planFromStrategy": {
+    "service": "meta",
+    "businessName": "Lumen Threads",
+    "promotes": "PRODUCT",
+    "promotesDetail": "Sustainable linen shirts and dresses",
+    "offering": "Sustainable linen shirts and dresses",
+    "targetAudience": "Women 25-45 who prefer sustainable fashion. For an online shop Meta's own audience finding works best: a broad audience, and the purchases your pixel reports teach it who buys.",
+    "differentiator": "",
+    "website": "https://lumenthreads.example",
+    "goal": "SALES",
+    "destinationType": "WEBSITE",
+    "destinationValue": "https://lumenthreads.example",
+    "messageChannel": "MESSENGER",
+    "metaAppId": "",
+    "audienceMode": "manual",
+    "geoKey": null,
+    "geoLabel": null,
+    "geoRadius": 10,
+    "ageMin": 18,
+    "ageMax": 65,
+    "genders": 0,
+    "specialAdCategory": null,
+    "choosingPlacements": false,
+    "placements": [],
+    "budgetType": "DAILY",
+    "dailyAmount": 167,
+    "lifetimeAmount": 300,
+    "metaPercent": 100,
+    "startOnDate": false,
+    "startLocal": "",
+    "endOnDate": false,
+    "endLocal": "",
+    "timeZone": "",
+    "adChoice": "none",
+    "selectedPost": null,
+    "instagramUserId": null,
+    "attachedPreview": null,
+    "studioAssetId": null,
+    "video": null,
+    "images": [],
+    "existingAd": null,
+    "copyOptions": [],
+    "chosenCopy": 0,
+    "testing": false,
+    "testPicks": [],
+    "context": {
+      "promotion": "",
+      "promotionEnds": "",
+      "urgency": "",
+      "answers": {},
+      "kept": []
+    }
+  },
+  "finalPlan": {
+    "service": "meta",
+    "businessName": "Lumen Threads",
+    "promotes": "PRODUCT",
+    "promotesDetail": "Sustainable linen shirts and dresses",
+    "offering": "Sustainable linen shirts and dresses",
+    "targetAudience": "Women 25-45 who prefer sustainable fashion. For an online shop Meta's own audience finding works best: a broad audience, and the purchases your pixel reports teach it who buys.",
+    "differentiator": "",
+    "website": "https://lumenthreads.example",
+    "goal": "SALES",
+    "destinationType": "WEBSITE",
+    "destinationValue": "https://lumenthreads.example",
+    "messageChannel": "MESSENGER",
+    "metaAppId": "",
+    "audienceMode": "manual",
+    "geoKey": null,
+    "geoLabel": null,
+    "geoRadius": 10,
+    "ageMin": 18,
+    "ageMax": 65,
+    "genders": 0,
+    "specialAdCategory": null,
+    "choosingPlacements": false,
+    "placements": [],
+    "budgetType": "DAILY",
+    "dailyAmount": 167,
+    "lifetimeAmount": 300,
+    "metaPercent": 100,
+    "startOnDate": false,
+    "startLocal": "",
+    "endOnDate": false,
+    "endLocal": "",
+    "timeZone": "America/New_York",
+    "adChoice": "later",
+    "selectedPost": null,
+    "instagramUserId": null,
+    "attachedPreview": null,
+    "studioAssetId": null,
+    "video": null,
+    "images": [],
+    "existingAd": null,
+    "copyOptions": [],
+    "chosenCopy": 0,
+    "testing": false,
+    "testPicks": [],
+    "context": {
+      "promotion": "",
+      "promotionEnds": "",
+      "urgency": "",
+      "answers": {},
+      "kept": []
+    }
+  },
+  "reviewFacts": {
+    "metaConnected": true,
+    "pageChosen": true,
+    "funding": "funded",
+    "currency": "USD",
+    "metaPixelActive": false,
+    "hasApprovedCreative": false,
+    "landing": null,
+    "industry": "Clothing"
+  },
+  "review": {
+    "status": "IMPROVEMENTS",
+    "findings": [
+      {
+        "id": "no-tracking",
+        "severity": "recommendation",
+        "area": "Tracking",
+        "title": "Your website purchase tracking could not be verified",
+        "detail": "Meta hasn't seen events from your pixel, so it can't find the people most likely to buy. Until it does, MAIRO optimizes for website visits instead — set up tracking under Tracking to measure real results.",
+        "fix": null
+      },
+      {
+        "id": "no-creative",
+        "severity": "recommendation",
+        "area": "Advertisement",
+        "title": "There's no approved picture yet",
+        "detail": "The campaign and audience will be built, but the ad itself waits until a picture is approved — make one now with AI or upload your own.",
+        "fix": "ad"
+      }
+    ]
+  },
+  "form": [
+    [
+      "name",
+      "Sustainable linen shirts and dresses — Sales, December"
+    ],
+    [
+      "objective",
+      "SALES"
+    ],
+    [
+      "dailyBudget",
+      "167.00"
+    ],
+    [
+      "budgetType",
+      "DAILY"
+    ],
+    [
+      "platforms",
+      "META"
+    ],
+    [
+      "destinationType",
+      "WEBSITE"
+    ],
+    [
+      "destinationValue",
+      "https://lumenthreads.example"
+    ],
+    [
+      "messageChannel",
+      "MESSENGER"
+    ],
+    [
+      "formAuthor",
+      "MAIRO"
+    ],
+    [
+      "ageMin",
+      "18"
+    ],
+    [
+      "ageMax",
+      "65"
+    ],
+    [
+      "genders",
+      "0"
+    ],
+    [
+      "startTimeZone",
+      "America/New_York"
+    ],
+    [
+      "adSource",
+      "CREATIVE"
+    ],
+    [
+      "promotes",
+      "PRODUCT"
+    ],
+    [
+      "offering",
+      "Sustainable linen shirts and dresses"
+    ],
+    [
+      "targetAudience",
+      "Women 25-45 who prefer sustainable fashion. For an online shop Meta's own audience finding works best: a broad audience, and the purchases your pixel reports teach it who buys."
+    ]
+  ],
+  "specialAdCategory": {
+    "chosen": null,
+    "expectedForIndustry": null
+  },
+  "niche": {
+    "id": "ecommerce",
+    "label": "Online shop",
+    "keywords": [
+      "ecommerce",
+      "e-commerce",
+      "online shop",
+      "online store",
+      "shopify",
+      "retail",
+      "clothing",
+      "apparel",
+      "fashion",
+      "jewellery",
+      "jewelry",
+      "cosmetics",
+      "skincare",
+      "furniture",
+      "homeware",
+      "boutique",
+      "merch",
+      "dropship",
+      "woocommerce",
+      "candles",
+      "supplement"
+    ],
+    "summary": "Money changes hands on the website, so the whole funnel is measurable.",
+    "actions": [
+      {
+        "id": "purchase",
+        "label": "Someone buys",
+        "why": "The order total is sent with it, which is what makes ROAS a real number rather than a count.",
+        "metaEvent": "Purchase",
+        "detection": "url_contains",
+        "match": "/thank-you",
+        "hasValue": true,
+        "primary": true
+      },
+      {
+        "id": "begin_checkout",
+        "label": "Someone starts checking out",
+        "why": "The step before the sale. A big gap between this and Purchase is a checkout problem, not an ads problem.",
+        "metaEvent": "InitiateCheckout",
+        "detection": "url_contains",
+        "match": "/checkout",
+        "hasValue": true
+      },
+      {
+        "id": "add_to_cart",
+        "label": "Someone adds something to the basket",
+        "why": "Far more common than a purchase, so the networks learn from it much faster in the first weeks.",
+        "metaEvent": "AddToCart",
+        "detection": "datalayer_event",
+        "hasValue": true
+      }
+    ]
+  }
+}

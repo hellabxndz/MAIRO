@@ -1,0 +1,303 @@
+{
+  "label": "The campaign MAIRO prefills from its strategy (campaignPlanFromStrategy), the review rules' findings, and the exact form posted to createCampaignAction",
+  "customerAnswersAddedByEval": {
+    "geoLabel": "Miami, Florida",
+    "geoKey": "2421836",
+    "geoRadius": 25,
+    "audienceMode": "manual",
+    "timeZone": "America/New_York",
+    "adChoice": "later"
+  },
+  "planFromStrategy": {
+    "service": "meta",
+    "businessName": "Miami Junk Removal",
+    "promotes": "SERVICE",
+    "promotesDetail": "Junk removal in Miami: furniture removal, appliance removal, garage cleanouts and residential junk removal",
+    "offering": "Junk removal in Miami: furniture removal, appliance removal, garage cleanouts and residential junk removal",
+    "targetAudience": "Homeowners, landlords, property managers and local businesses within 25 miles of Miami. Home services are bought by homeowners, landlords and property managers, so the ads start at 28 within your service area; Meta narrows it from who actually gets in touch.",
+    "differentiator": "",
+    "website": "",
+    "goal": "LEADS",
+    "destinationType": "LEAD_FORM",
+    "destinationValue": "",
+    "messageChannel": "MESSENGER",
+    "metaAppId": "",
+    "audienceMode": "manual",
+    "geoKey": null,
+    "geoLabel": null,
+    "geoRadius": 10,
+    "ageMin": 28,
+    "ageMax": 65,
+    "genders": 0,
+    "specialAdCategory": null,
+    "choosingPlacements": false,
+    "placements": [],
+    "budgetType": "DAILY",
+    "dailyAmount": 50,
+    "lifetimeAmount": 300,
+    "metaPercent": 100,
+    "startOnDate": false,
+    "startLocal": "",
+    "endOnDate": false,
+    "endLocal": "",
+    "timeZone": "",
+    "adChoice": "none",
+    "selectedPost": null,
+    "instagramUserId": null,
+    "attachedPreview": null,
+    "studioAssetId": null,
+    "video": null,
+    "images": [],
+    "existingAd": null,
+    "copyOptions": [],
+    "chosenCopy": 0,
+    "testing": false,
+    "testPicks": [],
+    "context": {
+      "promotion": "",
+      "promotionEnds": "",
+      "urgency": "",
+      "answers": {},
+      "kept": []
+    }
+  },
+  "finalPlan": {
+    "service": "meta",
+    "businessName": "Miami Junk Removal",
+    "promotes": "SERVICE",
+    "promotesDetail": "Junk removal in Miami: furniture removal, appliance removal, garage cleanouts and residential junk removal",
+    "offering": "Junk removal in Miami: furniture removal, appliance removal, garage cleanouts and residential junk removal",
+    "targetAudience": "Homeowners, landlords, property managers and local businesses within 25 miles of Miami. Home services are bought by homeowners, landlords and property managers, so the ads start at 28 within your service area; Meta narrows it from who actually gets in touch.",
+    "differentiator": "",
+    "website": "",
+    "goal": "LEADS",
+    "destinationType": "LEAD_FORM",
+    "destinationValue": "",
+    "messageChannel": "MESSENGER",
+    "metaAppId": "",
+    "audienceMode": "manual",
+    "geoKey": "2421836",
+    "geoLabel": "Miami, Florida",
+    "geoRadius": 25,
+    "ageMin": 28,
+    "ageMax": 65,
+    "genders": 0,
+    "specialAdCategory": null,
+    "choosingPlacements": false,
+    "placements": [],
+    "budgetType": "DAILY",
+    "dailyAmount": 50,
+    "lifetimeAmount": 300,
+    "metaPercent": 100,
+    "startOnDate": false,
+    "startLocal": "",
+    "endOnDate": false,
+    "endLocal": "",
+    "timeZone": "America/New_York",
+    "adChoice": "later",
+    "selectedPost": null,
+    "instagramUserId": null,
+    "attachedPreview": null,
+    "studioAssetId": null,
+    "video": null,
+    "images": [],
+    "existingAd": null,
+    "copyOptions": [],
+    "chosenCopy": 0,
+    "testing": false,
+    "testPicks": [],
+    "context": {
+      "promotion": "",
+      "promotionEnds": "",
+      "urgency": "",
+      "answers": {},
+      "kept": []
+    }
+  },
+  "reviewFacts": {
+    "metaConnected": true,
+    "pageChosen": true,
+    "funding": "funded",
+    "currency": "USD",
+    "metaPixelActive": false,
+    "hasApprovedCreative": false,
+    "landing": null,
+    "industry": "Junk removal"
+  },
+  "review": {
+    "status": "IMPROVEMENTS",
+    "findings": [
+      {
+        "id": "no-creative",
+        "severity": "recommendation",
+        "area": "Advertisement",
+        "title": "There's no approved picture yet",
+        "detail": "The campaign and audience will be built, but the ad itself waits until a picture is approved — make one now with AI or upload your own.",
+        "fix": "ad"
+      }
+    ]
+  },
+  "form": [
+    [
+      "name",
+      "Junk removal in Miami: furniture removal, appliance removal, garage cleanouts and residential junk removal — Enquiries, "
+    ],
+    [
+      "objective",
+      "LEADS"
+    ],
+    [
+      "dailyBudget",
+      "50.00"
+    ],
+    [
+      "budgetType",
+      "DAILY"
+    ],
+    [
+      "platforms",
+      "META"
+    ],
+    [
+      "destinationType",
+      "LEAD_FORM"
+    ],
+    [
+      "messageChannel",
+      "MESSENGER"
+    ],
+    [
+      "formAuthor",
+      "MAIRO"
+    ],
+    [
+      "geoKey",
+      "2421836"
+    ],
+    [
+      "geoLabel",
+      "Miami, Florida"
+    ],
+    [
+      "geoRadius",
+      "25"
+    ],
+    [
+      "ageMin",
+      "28"
+    ],
+    [
+      "ageMax",
+      "65"
+    ],
+    [
+      "genders",
+      "0"
+    ],
+    [
+      "startTimeZone",
+      "America/New_York"
+    ],
+    [
+      "adSource",
+      "CREATIVE"
+    ],
+    [
+      "promotes",
+      "SERVICE"
+    ],
+    [
+      "offering",
+      "Junk removal in Miami: furniture removal, appliance removal, garage cleanouts and residential junk removal"
+    ],
+    [
+      "targetAudience",
+      "Homeowners, landlords, property managers and local businesses within 25 miles of Miami. Home services are bought by homeowners, landlords and property managers, so the ads start at 28 within your service area; Meta narrows it from who actually gets in touch."
+    ]
+  ],
+  "specialAdCategory": {
+    "chosen": null,
+    "expectedForIndustry": null
+  },
+  "niche": {
+    "id": "home_services",
+    "label": "Trades and home services",
+    "keywords": [
+      "plumber",
+      "plumbing",
+      "electrician",
+      "electrical",
+      "hvac",
+      "heating",
+      "roofing",
+      "roofer",
+      "builder",
+      "construction",
+      "landscaping",
+      "gardening",
+      "cleaning",
+      "pest control",
+      "locksmith",
+      "handyman",
+      "painter",
+      "decorator",
+      "removals",
+      "flooring",
+      "glazing",
+      "driveway",
+      "junk removal",
+      "junk",
+      "hauling",
+      "rubbish removal",
+      "removal",
+      "moving",
+      "movers",
+      "lawn",
+      "lawn care",
+      "landscape",
+      "roof",
+      "gutter",
+      "pressure washing",
+      "power washing",
+      "pool",
+      "garage door",
+      "solar",
+      "pest",
+      "tree service",
+      "fencing",
+      "remodel",
+      "renovation",
+      "carpet cleaning",
+      "window cleaning",
+      "air conditioning"
+    ],
+    "summary": "The job is won on the phone. Tapping the number is the conversion — there is nothing else to measure.",
+    "actions": [
+      {
+        "id": "phone_call",
+        "label": "Someone taps your phone number",
+        "why": "For a business that gets booked over the phone, this is the sale. Nothing else on the site will ever record one.",
+        "metaEvent": "Contact",
+        "detection": "phone_click",
+        "hasValue": false,
+        "primary": true
+      },
+      {
+        "id": "contact_form",
+        "label": "Someone requests a quote",
+        "why": "Any form on the site being submitted — a quote request, a callback, a contact form.",
+        "metaEvent": "Lead",
+        "detection": "form_submit",
+        "hasValue": false
+      },
+      {
+        "id": "email_click",
+        "label": "Someone taps your email address",
+        "why": "Smaller signal than a form, but it is a real person choosing to get in touch.",
+        "metaEvent": "Contact",
+        "detection": "email_click",
+        "hasValue": false
+      }
+    ]
+  }
+}

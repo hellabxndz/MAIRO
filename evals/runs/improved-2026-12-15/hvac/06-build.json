@@ -1,0 +1,174 @@
+{
+  "label": "Built through the real app (signed in → draft → review → Launch campaign) against a RECORDING stand-in for Meta. Every request below is what MAIRO sent; tokens removed. Nothing reached Meta.",
+  "built": true,
+  "finalUrl": "/dashboard/campaigns",
+  "steps": [
+    "signed in",
+    "review shown",
+    "built → /dashboard/campaigns"
+  ],
+  "errors": [],
+  "screens": {
+    "review": "E\nEval Owner\n— Account\n←\nCreate campaign\n\nStep 4 of 4\n\nReview and launch\n\nMETA CAMPAIGN\n\n✓\nYour Business\n✓\nYour Goal\n✓\nYour Audience\n✓\nYour Budget\n✓\nYour Advertisement\n6\nAI Review\n7\nLaunch\nSimple\nAdvanced\n\nAdvanced shows placements and the Meta settings behind each answer.\n\nYour Campaign Review\n\nMAIRO checks the whole campaign against your account, your page and Meta's rules before any money is spent — and tells you exactly what would make it stronger.\n\nPRE-LAUNCH SCORE\n\n66\n/ 100\n\nNeeds Improvement\n\nThis campaign needs some work — MAIRO recommends improving a few important areas before spending money.\n\nUp to +12 points available (estimated) · MAIRO identified 2 areas that could be improved.\n\nImprove My Score\nCreative\n›\n40/100\nHook\n›\n65/100\nOffer\n›\n55/100\nAudience\n›\n80/100\nLanding Page\n›\n85/100\nCampaign Setup\n›\n78/100\n\nThe words were scored on length and structure only — the AI read isn’t available right now.\n\nA higher MAIRO score means we’ve reduced more avoidable weaknesses before launch. It does not guarantee performance.\n100 is not required to launch. MAIRO’s goal is to make sure your campaign is well prepared, not to artificially maximize a number.\n\nImprove Your Campaign\n\nHelp MAIRO build a stronger campaign.\n\n2 Things MAIRO Can Improve\n\nWe're missing a few details about your business. Answering these questions can help MAIRO improve your targeting, creative, offer and messaging.\n\nImprove My Score\n\nMAIRO RECOMMENDS IMPROVING THESE FIRST\n\n1.Add More Creative Proof\n\n40/100\n\nYour ad has no picture or video yet.\n\nEstimated MAIRO score after change: 40 → ~78\n\nImprove\n\n2.Clarify Your Offer\n\n55/100\n\nThe reason to act now could be stronger.\n\nEstimated MAIRO score after change: 55 → ~82\n\nImprove\n\nLOOKING STRONG\n\nLanding Page\nLooks strong\n85\nAudience\nLooks strong\n80\nCampaign Setup\nNo specific issue found\n78\nHook\nNo specific issue found\n65\n\nHELP MAIRO LEARN YOUR BUSINESS\n\nAnswer 3 quick questions so MAIRO can make better recommendations.\n\n1/3\n\nDo you have before/after photos of finished jobs?\n\nWhy MAIRO is asking: MAIRO recommends the strongest kind of creative for your goal from what you already have.\n\nReal product photos\nCustomer videos\nBefore/after photos\nTestimonials\nCustomer-made content (UGC)\nProduct demonstration videos\nSave\nNone of these\nSkip this one\n\nBEFORE YOU LAUNCH\n\n⚠\nCreative could be stronger\n✓\nHook — no specific issue found\n⚠\nOffer could be clearer\n✓\nAudience looks strong\n✓\nLanding page matches campaign\n✓\nCampaign Setup — no specific issue found\n\n2 recommendations remaining — you can still launch.\n\nImprove Campaign\nLaunch Anyway\nRecheck Campaign\nOther checks MAIRO ran (1)\n← Back\nSave draft\nContinue to launch\n→\n\nYOUR CAMPAIGN SO FAR\n\nBusiness\nCoastal Air HVAC\nAdvertising\nA service — AC repair, AC replacement and maintenance plans for homes\nGoal\nFind Potential Customers\nPeople go to\nA phone call — +18135550199\nAudience\nWithin 30 mi of Tampa, Florida, ages 28–65\nBudget\n$83 a day\nWhen\nStarts once approved, no end date\nPlanned spend\nAbout $2,490 per 30 days\nAd\nMAIRO writes it after the campaign is built\n\nBlocking items stop a launch that would fail or waste money. Recommendations are yours to take or leave.\n\nAsk Alex about this campaign\n\nSaved as a draft — you can leave and come back from Create.",
+    "launch": "E\nEval Owner\n— Account\n←\nCreate campaign\n\nStep 4 of 4\n\nReview and launch\n\nMETA CAMPAIGN\n\n✓\nYour Business\n✓\nYour Goal\n✓\nYour Audience\n✓\nYour Budget\n✓\nYour Advertisement\n✓\nAI Review\n7\nLaunch\nSimple\nAdvanced\n\nAdvanced shows placements and the Meta settings behind each answer.\n\nReady to launch?\n\nEverything MAIRO will build, in one place. Nothing is spent until you agree below.\n\nBusiness\nCoastal Air HVAC\nAdvertising\nA service — AC repair, AC replacement and maintenance plans for homes\nGoal\nFind Potential Customers\nPeople go to\nA phone call — +18135550199\nAudience\nWithin 30 mi of Tampa, Florida, ages 28–65\nBudget\n$83 a day\nWhen\nStarts once approved, no end date\nPlanned spend\nAbout $2,490 per 30 days\nAd\nMAIRO writes it after the campaign is built\n\nPREVIEW, DRAWN BY META\n\nFacebook feed\nInstagram feed\nStories\nReels\n\nPick a placement to see exactly how the ad will look there.\n\nWHAT HAPPENS NEXT\n\nMAIRO builds the campaign in your own Meta ad account, switched off. Once the ad is ready and Meta can charge your payment method, MAIRO switches it on — that's when spending starts. You can pause it any time.\n\nI agree to spend $83 a day (about $2,490 every 30 days) on this campaign until I pause or stop it, charged by Meta to my ad account.\n← Back\nDraft saved\nSave draft\nLaunch campaign\n→\n\nYOUR CAMPAIGN SO FAR\n\nBusiness\nCoastal Air HVAC\nAdvertising\nA service — AC repair, AC replacement and maintenance plans for homes\nGoal\nFind Potential Customers\nPeople go to\nA phone call — +18135550199\nAudience\nWithin 30 mi of Tampa, Florida, ages 28–65\nBudget\n$83 a day\nWhen\nStarts once approved, no end date\nPlanned spend\nAbout $2,490 per 30 days\nAd\nMAIRO writes it after the campaign is built\n\nYou can pause or stop the campaign from Campaigns at any time.\n\nAsk Alex about this campaign\n\nSaved as a draft — you can leave and come back from Create.",
+    "after": "E\nEval Owner\n— Account"
+  },
+  "metaRequests": [
+    {
+      "at": "2026-12-15T17:18:37.692Z",
+      "method": "POST",
+      "path": "/act_eval/campaigns",
+      "params": {
+        "access_token": "[redacted]",
+        "name": "AC repair, AC replacement and maintenance plans for homes — Enquiries, December",
+        "objective": "OUTCOME_TRAFFIC",
+        "status": "PAUSED",
+        "special_ad_categories": [],
+        "daily_budget": 8300,
+        "bid_strategy": "LOWEST_COST_WITHOUT_CAP"
+      },
+      "response": {
+        "id": "sim_cmp_117692006"
+      }
+    },
+    {
+      "at": "2026-12-15T17:18:37.708Z",
+      "method": "POST",
+      "path": "/act_eval/adsets",
+      "params": {
+        "access_token": "[redacted]",
+        "name": "AC repair, AC replacement and maintenance plans for homes — Enquiries, December — audience",
+        "campaign_id": "sim_cmp_117692006",
+        "billing_event": "IMPRESSIONS",
+        "optimization_goal": "LINK_CLICKS",
+        "status": "PAUSED",
+        "targeting": {
+          "geo_locations": {
+            "cities": [
+              {
+                "key": "2421836",
+                "radius": 30,
+                "distance_unit": "mile"
+              }
+            ]
+          },
+          "age_min": 28,
+          "age_max": 65,
+          "targeting_automation": {
+            "advantage_audience": 0
+          }
+        }
+      },
+      "response": {
+        "id": "sim_set_117708007"
+      }
+    },
+    {
+      "at": "2026-12-15T17:18:37.792Z",
+      "method": "GET",
+      "path": "/act_eval",
+      "params": {
+        "fields": "account_status,disable_reason,currency,balance,amount_spent,spend_cap,is_prepay_account,funding_source_details",
+        "access_token": "[redacted]"
+      },
+      "response": {
+        "id": "act_eval",
+        "account_id": "eval",
+        "name": "Eval ad account",
+        "currency": "USD",
+        "account_status": 1,
+        "disable_reason": 0,
+        "timezone_name": "America/New_York",
+        "amount_spent": "0",
+        "spend_cap": "0",
+        "balance": "0",
+        "funding_source": "sim-fs",
+        "funding_source_details": {
+          "id": "sim-fs",
+          "type": 1,
+          "display_string": "Visa ****4242"
+        },
+        "is_prepay_account": false,
+        "business": {
+          "id": "sim-biz",
+          "name": "Eval business"
+        }
+      }
+    },
+    {
+      "at": "2026-12-15T17:18:37.796Z",
+      "method": "GET",
+      "path": "/act_eval/insights",
+      "params": {
+        "level": "campaign",
+        "fields": "campaign_id,spend,impressions,reach,clicks,ctr,cpc,cpm,actions,action_values,purchase_roas",
+        "filtering": [
+          {
+            "field": "campaign.id",
+            "operator": "IN",
+            "value": [
+              "sim_cmp_117692006"
+            ]
+          }
+        ],
+        "date_preset": "maximum",
+        "access_token": "[redacted]"
+      },
+      "response": {
+        "data": []
+      }
+    }
+  ],
+  "metaWrites": [
+    {
+      "at": "2026-12-15T17:18:37.692Z",
+      "method": "POST",
+      "path": "/act_eval/campaigns",
+      "params": {
+        "access_token": "[redacted]",
+        "name": "AC repair, AC replacement and maintenance plans for homes — Enquiries, December",
+        "objective": "OUTCOME_TRAFFIC",
+        "status": "PAUSED",
+        "special_ad_categories": [],
+        "daily_budget": 8300,
+        "bid_strategy": "LOWEST_COST_WITHOUT_CAP"
+      },
+      "response": {
+        "id": "sim_cmp_117692006"
+      }
+    },
+    {
+      "at": "2026-12-15T17:18:37.708Z",
+      "method": "POST",
+      "path": "/act_eval/adsets",
+      "params": {
+        "access_token": "[redacted]",
+        "name": "AC repair, AC replacement and maintenance plans for homes — Enquiries, December — audience",
+        "campaign_id": "sim_cmp_117692006",
+        "billing_event": "IMPRESSIONS",
+        "optimization_goal": "LINK_CLICKS",
+        "status": "PAUSED",
+        "targeting": {
+          "geo_locations": {
+            "cities": [
+              {
+                "key": "2421836",
+                "radius": 30,
+                "distance_unit": "mile"
+              }
+            ]
+          },
+          "age_min": 28,
+          "age_max": 65,
+          "targeting_automation": {
+            "advantage_audience": 0
+          }
+        }
+      },
+      "response": {
+        "id": "sim_set_117708007"
+      }
+    }
+  ],
+  "aiCalls": []
+}

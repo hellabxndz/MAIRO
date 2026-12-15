@@ -1,0 +1,53 @@
+  day 1: 0 pending decisions, 0 Meta writes, 2 messages
+  day 3: 0 pending decisions, 0 Meta writes, 0 messages
+  day 7: 1 pending decisions, 0 Meta writes, 1 messages
+  day 10: 2 pending decisions, 0 Meta writes, 0 messages
+  day 14: 2 pending decisions, 0 Meta writes, 4 messages
+  day 21: 3 pending decisions, 0 Meta writes, 5 messages
+  day 25: 2 pending decisions, 0 Meta writes, 0 messages
+  day 30: 2 pending decisions, 0 Meta writes, 2 messages
+Weekly summary AI failed: APICallError [AI_APICallError]: MAIRO evaluation: no Anthropic API key in this environment, so this request was recorded and not sent.
+    at <anonymous> (/home/user/MAIRO/node_modules/@ai-sdk/provider-utils/src/response-handler.ts:145:16)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async postToApi (/home/user/MAIRO/node_modules/@ai-sdk/provider-utils/src/post-to-api.ts:118:28)
+    at async AnthropicMessagesLanguageModel.doGenerate (/home/user/MAIRO/node_modules/@ai-sdk/anthropic/src/anthropic-messages-language-model.ts:941:9)
+    at async fn (/home/user/MAIRO/node_modules/ai/src/generate-object/generate-object.ts:335:30)
+    at async <anonymous> (/home/user/MAIRO/node_modules/ai/src/telemetry/record-span.ts:25:22)
+    at async _retryWithExponentialBackoff (/home/user/MAIRO/node_modules/ai/src/util/retry-with-exponential-backoff.ts:106:12)
+    at async fn (/home/user/MAIRO/node_modules/ai/src/generate-object/generate-object.ts:306:32)
+    at async <anonymous> (/home/user/MAIRO/node_modules/ai/src/telemetry/record-span.ts:25:22)
+    at async generateObject (/home/user/MAIRO/node_modules/ai/src/generate-object/generate-object.ts:259:12) {
+  cause: undefined,
+  url: 'http://localhost:12117/v1/messages',
+  requestBodyValues: {
+    model: 'claude-sonnet-5',
+    max_tokens: 128000,
+    temperature: undefined,
+    top_k: undefined,
+    top_p: undefined,
+    stop_sequences: undefined,
+    system: [ [Object] ],
+    messages: [ [Object] ],
+    tools: [ [Object] ],
+    tool_choice: { type: 'tool', name: 'json', disable_parallel_tool_use: true }
+  },
+  statusCode: 401,
+  responseHeaders: {
+    connection: 'keep-alive',
+    'content-type': 'application/json',
+    date: 'Tue, 15 Dec 2026 17:19:01 GMT',
+    'keep-alive': 'timeout=5',
+    'transfer-encoding': 'chunked'
+  },
+  responseBody: '{"type":"error","error":{"type":"authentication_error","message":"MAIRO evaluation: no Anthropic API key in this environment, so this request was recorded and not sent."}}',
+  isRetryable: false,
+  data: {
+    type: 'error',
+    error: {
+      type: 'authentication_error',
+      message: 'MAIRO evaluation: no Anthropic API key in this environment, so this request was recorded and not sent.'
+    }
+  },
+  [Symbol(vercel.ai.error)]: true,
+  [Symbol(vercel.ai.error.AI_APICallError)]: true
+}

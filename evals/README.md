@@ -18,3 +18,4 @@ Safe by construction: local database only (refuses a hosted one), Meta is a reco
 
 Baseline: `evals/runs/baseline-2026-12-15/` (no AI key available — AI steps not executed).
 Re-test after fixing the lead-form build and lead counting: `evals/runs/after-fixes-2026-12-15/` (its own `assessment.md` compares the two).
+After lead optimization, owner economics, industry playbooks, alerts and template fixes: `evals/runs/improved-2026-12-15/` — **68/100** (baseline 32), every business simulated in four set-ups; its `assessment.md` lists what still stands between it and 80 (the AI can't be graded without `ANTHROPIC_API_KEY`; calls/website/shop campaigns without a pixel still buy clicks; Meta acceptance unverified).

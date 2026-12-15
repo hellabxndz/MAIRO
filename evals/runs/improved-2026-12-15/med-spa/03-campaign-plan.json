@@ -1,0 +1,297 @@
+{
+  "label": "The campaign MAIRO prefills from its strategy (campaignPlanFromStrategy), the review rules' findings, and the exact form posted to createCampaignAction",
+  "customerAnswersAddedByEval": {
+    "geoLabel": "Scottsdale, Arizona",
+    "geoKey": "2421836",
+    "geoRadius": 15,
+    "audienceMode": "manual",
+    "timeZone": "America/New_York",
+    "adChoice": "later"
+  },
+  "planFromStrategy": {
+    "service": "meta",
+    "businessName": "Glow Aesthetics Med Spa",
+    "promotes": "SERVICE",
+    "promotesDetail": "Botox, dermal fillers, laser hair removal and HydraFacials",
+    "offering": "Botox, dermal fillers, laser hair removal and HydraFacials",
+    "targetAudience": "Women 28-55 interested in skincare. Aesthetic treatments are mostly booked by adults 25–55 near the clinic; Meta widens from who books.",
+    "differentiator": "",
+    "website": "https://glowaesthetics.example",
+    "goal": "LEADS",
+    "destinationType": "WEBSITE",
+    "destinationValue": "https://glowaesthetics.example",
+    "messageChannel": "MESSENGER",
+    "metaAppId": "",
+    "audienceMode": "manual",
+    "geoKey": null,
+    "geoLabel": null,
+    "geoRadius": 10,
+    "ageMin": 25,
+    "ageMax": 55,
+    "genders": 0,
+    "specialAdCategory": null,
+    "choosingPlacements": false,
+    "placements": [],
+    "budgetType": "DAILY",
+    "dailyAmount": 133,
+    "lifetimeAmount": 300,
+    "metaPercent": 100,
+    "startOnDate": false,
+    "startLocal": "",
+    "endOnDate": false,
+    "endLocal": "",
+    "timeZone": "",
+    "adChoice": "none",
+    "selectedPost": null,
+    "instagramUserId": null,
+    "attachedPreview": null,
+    "studioAssetId": null,
+    "video": null,
+    "images": [],
+    "existingAd": null,
+    "copyOptions": [],
+    "chosenCopy": 0,
+    "testing": false,
+    "testPicks": [],
+    "context": {
+      "promotion": "",
+      "promotionEnds": "",
+      "urgency": "",
+      "answers": {},
+      "kept": []
+    }
+  },
+  "finalPlan": {
+    "service": "meta",
+    "businessName": "Glow Aesthetics Med Spa",
+    "promotes": "SERVICE",
+    "promotesDetail": "Botox, dermal fillers, laser hair removal and HydraFacials",
+    "offering": "Botox, dermal fillers, laser hair removal and HydraFacials",
+    "targetAudience": "Women 28-55 interested in skincare. Aesthetic treatments are mostly booked by adults 25–55 near the clinic; Meta widens from who books.",
+    "differentiator": "",
+    "website": "https://glowaesthetics.example",
+    "goal": "LEADS",
+    "destinationType": "WEBSITE",
+    "destinationValue": "https://glowaesthetics.example",
+    "messageChannel": "MESSENGER",
+    "metaAppId": "",
+    "audienceMode": "manual",
+    "geoKey": "2421836",
+    "geoLabel": "Scottsdale, Arizona",
+    "geoRadius": 15,
+    "ageMin": 25,
+    "ageMax": 55,
+    "genders": 0,
+    "specialAdCategory": null,
+    "choosingPlacements": false,
+    "placements": [],
+    "budgetType": "DAILY",
+    "dailyAmount": 133,
+    "lifetimeAmount": 300,
+    "metaPercent": 100,
+    "startOnDate": false,
+    "startLocal": "",
+    "endOnDate": false,
+    "endLocal": "",
+    "timeZone": "America/New_York",
+    "adChoice": "later",
+    "selectedPost": null,
+    "instagramUserId": null,
+    "attachedPreview": null,
+    "studioAssetId": null,
+    "video": null,
+    "images": [],
+    "existingAd": null,
+    "copyOptions": [],
+    "chosenCopy": 0,
+    "testing": false,
+    "testPicks": [],
+    "context": {
+      "promotion": "",
+      "promotionEnds": "",
+      "urgency": "",
+      "answers": {},
+      "kept": []
+    }
+  },
+  "reviewFacts": {
+    "metaConnected": true,
+    "pageChosen": true,
+    "funding": "funded",
+    "currency": "USD",
+    "metaPixelActive": false,
+    "hasApprovedCreative": false,
+    "landing": null,
+    "industry": "Med spa"
+  },
+  "review": {
+    "status": "IMPROVEMENTS",
+    "findings": [
+      {
+        "id": "no-tracking",
+        "severity": "recommendation",
+        "area": "Tracking",
+        "title": "Your website lead tracking could not be verified",
+        "detail": "Meta hasn't seen events from your pixel, so it can't find the people most likely to enquire. Until it does, MAIRO optimizes for website visits instead — set up tracking under Tracking to measure real results. Or send people to MAIRO's own enquiry form: MAIRO tracks every enquiry from it for you, so Meta optimizes for leads from day one.",
+        "fix": null
+      },
+      {
+        "id": "industry-policy",
+        "severity": "recommendation",
+        "area": "Advertisement",
+        "title": "Meta has extra rules for this kind of business",
+        "detail": "Meta restricts ads for cosmetic treatments: no before-and-after images that imply a guaranteed result, nothing that points at a person's body or flaws (\"Tired of wrinkles?\"), and prescription treatments such as Botox promoted only as a service of your clinic, to people 18+. Show the experience, the practitioner and the place.",
+        "fix": "ad"
+      },
+      {
+        "id": "no-creative",
+        "severity": "recommendation",
+        "area": "Advertisement",
+        "title": "There's no approved picture yet",
+        "detail": "The campaign and audience will be built, but the ad itself waits until a picture is approved — make one now with AI or upload your own.",
+        "fix": "ad"
+      }
+    ]
+  },
+  "form": [
+    [
+      "name",
+      "Botox, dermal fillers, laser hair removal and HydraFacials — Enquiries, December"
+    ],
+    [
+      "objective",
+      "LEADS"
+    ],
+    [
+      "dailyBudget",
+      "133.00"
+    ],
+    [
+      "budgetType",
+      "DAILY"
+    ],
+    [
+      "platforms",
+      "META"
+    ],
+    [
+      "destinationType",
+      "WEBSITE"
+    ],
+    [
+      "destinationValue",
+      "https://glowaesthetics.example"
+    ],
+    [
+      "messageChannel",
+      "MESSENGER"
+    ],
+    [
+      "formAuthor",
+      "MAIRO"
+    ],
+    [
+      "geoKey",
+      "2421836"
+    ],
+    [
+      "geoLabel",
+      "Scottsdale, Arizona"
+    ],
+    [
+      "geoRadius",
+      "15"
+    ],
+    [
+      "ageMin",
+      "25"
+    ],
+    [
+      "ageMax",
+      "55"
+    ],
+    [
+      "genders",
+      "0"
+    ],
+    [
+      "startTimeZone",
+      "America/New_York"
+    ],
+    [
+      "adSource",
+      "CREATIVE"
+    ],
+    [
+      "promotes",
+      "SERVICE"
+    ],
+    [
+      "offering",
+      "Botox, dermal fillers, laser hair removal and HydraFacials"
+    ],
+    [
+      "targetAudience",
+      "Women 28-55 interested in skincare. Aesthetic treatments are mostly booked by adults 25–55 near the clinic; Meta widens from who books."
+    ]
+  ],
+  "specialAdCategory": {
+    "chosen": null,
+    "expectedForIndustry": null
+  },
+  "niche": {
+    "id": "beauty",
+    "label": "Salon, barber or spa",
+    "keywords": [
+      "salon",
+      "barber",
+      "hair",
+      "beauty",
+      "spa",
+      "med spa",
+      "medspa",
+      "medical spa",
+      "botox",
+      "fillers",
+      "laser hair",
+      "nails",
+      "nail",
+      "lashes",
+      "brows",
+      "massage",
+      "tattoo",
+      "waxing",
+      "tanning"
+    ],
+    "summary": "Bookings, and the walk-ins that start as a phone call.",
+    "actions": [
+      {
+        "id": "booking",
+        "label": "Someone books in",
+        "why": "The thing you actually want. Fires when they land on the booking confirmation page.",
+        "metaEvent": "Schedule",
+        "detection": "url_contains",
+        "match": "/booking",
+        "hasValue": false,
+        "primary": true
+      },
+      {
+        "id": "phone_call",
+        "label": "Someone taps your phone number",
+        "why": "For a business that gets booked over the phone, this is the sale. Nothing else on the site will ever record one.",
+        "metaEvent": "Contact",
+        "detection": "phone_click",
+        "hasValue": false
+      },
+      {
+        "id": "find_location",
+        "label": "Someone looks up where you are",
+        "why": "A strong intent signal for a business people physically visit.",
+        "metaEvent": "FindLocation",
+        "detection": "url_contains",
+        "match": "/find-us",
+        "hasValue": false
+      }
+    ]
+  }
+}

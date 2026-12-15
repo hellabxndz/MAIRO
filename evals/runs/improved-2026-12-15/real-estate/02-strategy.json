@@ -1,0 +1,373 @@
+{
+  "label": "AI unavailable → MAIRO's production fallback (plainStrategy) — this is what a customer sees when the AI is down",
+  "input": {
+    "businessName": "Harbor Realty Group",
+    "industry": "Real estate agency",
+    "goal": "LEADS",
+    "monthlyBudgetCents": 200000,
+    "destination": "LEAD_FORM",
+    "website": "https://harborrealty.example",
+    "targetAudience": "Homeowners thinking of selling and first-time buyers",
+    "brandVoice": null,
+    "competitors": null,
+    "notes": null,
+    "offering": "Helping families buy and sell homes in San Diego; free home valuations",
+    "offer": "Free home valuation",
+    "location": "San Diego, California",
+    "brainBrief": null,
+    "siteIssues": [],
+    "purchaseTracking": false,
+    "economics": {
+      "basis": "lead",
+      "currency": "USD",
+      "jobValue": 9000,
+      "contributionPerJob": 6300,
+      "leadToSale": 0.05,
+      "breakEvenCpl": 315,
+      "targetCpl": null,
+      "tool": "setup-answers",
+      "confirmedAt": "2026-12-15T17:19:45.618Z"
+    }
+  },
+  "ownerAnswers": {
+    "averageTransactionUsd": 9000,
+    "marginPercent": 70,
+    "economics": {
+      "basis": "lead",
+      "currency": "USD",
+      "jobValue": 9000,
+      "contributionPerJob": 6300,
+      "leadToSale": 0.05,
+      "breakEvenCpl": 315,
+      "targetCpl": null,
+      "tool": "setup-answers",
+      "confirmedAt": "2026-12-15T17:19:45.618Z"
+    }
+  },
+  "inputsNotCollectedByOnboarding": {
+    "services": [
+      "Home buying",
+      "Home selling",
+      "Home valuations"
+    ],
+    "contactMethods": [
+      "Lead forms"
+    ]
+  },
+  "output": {
+    "plan": {
+      "v": 1,
+      "summary": "A first Facebook and Instagram campaign for Harbor Realty Group, aimed at more leads and enquiries. It starts with one clear message about Helping families buy and sell homes in San Diego; free home valuations, learns who responds, and grows from there.",
+      "goal": "LEADS",
+      "goalWhy": "The goal you chose at setup.",
+      "platforms": [
+        "FACEBOOK",
+        "INSTAGRAM"
+      ],
+      "platformsWhy": "Facebook and Instagram together, so Meta can show each ad where it costs least.",
+      "dailyBudget": 67,
+      "budgetWhy": "$67/day gives room to test two new-customer audiences against each other and still run reminder ads. A lead is worth about $315 to you — a $9,000 job leaves $6,300 before ads, and about 5% of enquiries become customers. MAIRO keeps the cost per lead under that; at $67 a day the campaign needs about 0.2 leads a day to pay for itself.",
+      "audience": {
+        "summary": "Homeowners thinking of selling and first-time buyers. Housing ads can't be targeted by age or gender (Meta's rules), so they reach all adults in your area and Meta finds who responds.",
+        "location": "San Diego, California",
+        "ageMin": 18,
+        "ageMax": 65,
+        "interests": []
+      },
+      "campaignType": "LEAD_FORM",
+      "campaignTypeWhy": "Fits the goal and how your customers get in touch: a quick form inside the ad.",
+      "product": "Helping families buy and sell homes in San Diego; free home valuations",
+      "productWhy": "What you told MAIRO you want to advertise.",
+      "offer": "Free home valuation",
+      "offerWhy": "The offer you mentioned at setup.",
+      "creativeStrategy": "Lead with something useful to a homeowner or buyer — what a home in their area is worth, a listing, local market facts you can stand behind — and make the next step a short form. Describe homes and areas, never the people who should live there. Meta requires property ads to run in its Housing special ad category: no targeting by age, gender or postcode, a location radius of at least 15 miles, and no wording about who is or isn't welcome. MAIRO sets this for you.",
+      "concepts": [
+        {
+          "title": "Free home valuation",
+          "description": "A clean image of a local street and one line inviting owners to find out what their home is worth.",
+          "format": "image"
+        },
+        {
+          "title": "Just listed",
+          "description": "A carousel of a current listing: front, kitchen, garden, price.",
+          "format": "carousel"
+        },
+        {
+          "title": "Meet your agent",
+          "description": "A short video of your agent introducing Harbor Realty Group and the area you cover.",
+          "format": "video"
+        }
+      ],
+      "hooks": [
+        "Free home valuation.",
+        "Harbor Realty Group: helping families buy and sell homes in San Diego.",
+        "Thinking of buying or selling? Start with a conversation."
+      ],
+      "retargeting": "About 20% of the budget shows reminder ads to people who visited your website or engaged with you on Facebook or Instagram in the last 30 days, leading with Free home valuation.",
+      "website": [
+        "General advice (MAIRO hasn't read your site yet): make sure the page the ad opens says the same thing as the ad.",
+        "Put one clear button near the top — Buy, Book or Call.",
+        "Check the page loads quickly on a phone; most people will see your ads there."
+      ],
+      "split": [
+        {
+          "label": "New customers",
+          "percent": 80,
+          "why": "$53.60/day to reach people who don't know you yet. Facebook and Instagram share it automatically — Meta shows each ad where it costs least."
+        },
+        {
+          "label": "Retargeting",
+          "percent": 20,
+          "why": "$13.40/day for reminder ads to people who visited or engaged."
+        }
+      ],
+      "structure": [
+        {
+          "level": "Campaign",
+          "name": "More leads and enquiries — Helping families buy and sell homes in San Diego; free home valuations",
+          "detail": "$67/day on Facebook + Instagram"
+        },
+        {
+          "level": "Ad set",
+          "name": "New customers — interests",
+          "detail": "San Diego, California, ages 25–65+; interests: from your plan"
+        },
+        {
+          "level": "Ad set",
+          "name": "New customers — broad",
+          "detail": "San Diego, California, ages 25–65+; Meta finds the people most likely to respond"
+        },
+        {
+          "level": "Ad set",
+          "name": "Retargeting",
+          "detail": "People who visited or engaged in the last 30 days"
+        },
+        {
+          "level": "Ads",
+          "name": "3 ads in each ad set",
+          "detail": "One per creative concept, so Meta can favour the one that works"
+        }
+      ]
+    },
+    "ai": false
+  },
+  "aiCalls": [
+    {
+      "at": "2026-12-15T17:19:45.661Z",
+      "path": "/v1/messages",
+      "model": "claude-sonnet-5",
+      "request": {
+        "model": "claude-sonnet-5",
+        "max_tokens": 128000,
+        "system": [
+          {
+            "type": "text",
+            "text": "You are MAIRO's advertising strategist. You write a first Meta (Facebook + Instagram) advertising plan for a small business owner who has never run ads.\n\nRules:\n- MAIRO only runs Facebook and Instagram. Never mention TikTok, Google or other networks.\n- Be realistic for the budget. Never promise results or quote expected numbers of sales, leads or ROAS.\n- Only use facts the business gave or the website showed. Never invent prices, discounts, awards, reviews or claims.\n- An offer must come from the business's own words or website; if there is none, return an empty offer and say in offerWhy that the ads lead with the product.\n- Website recommendations must be specific to what is known. If the website wasn't read, give practical landing-page basics and say they are general.\n- The campaign type must fit the goal.\n- Plain English. No jargon like CPM, CTR or ROAS in anything the owner reads."
+          }
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Business: Harbor Realty Group\nIndustry: Real estate agency\nIndustry guidance (MAIRO): Housing ads can't be targeted by age or gender (Meta's rules), so they reach all adults in your area and Meta finds who responds. Lead with something useful to a homeowner or buyer — what a home in their area is worth, a listing, local market facts you can stand behind — and make the next step a short form. Describe homes and areas, never the people who should live there. Meta policy: Meta requires property ads to run in its Housing special ad category: no targeting by age, gender or postcode, a location radius of at least 15 miles, and no wording about who is or isn't welcome. MAIRO sets this for you.\nGoal chosen at setup: LEADS\nHow customers respond: LEAD_FORM\nBudget: about $67/day ($2,000/month)\nWebsite: https://harborrealty.example\nWhat they want to advertise: Helping families buy and sell homes in San Diego; free home valuations\nCurrent offer: Free home valuation\nWhere their customers are: San Diego, California\nWho they want to reach: Homeowners thinking of selling and first-time buyers\nBrand voice: not given\nCompetitors: none given\nNotes: none\nPurchase tracking (Meta Pixel) set up: no\nThe owner's economics (calculated by MAIRO, use as given): A lead is worth about $315 to you — a $9,000 job leaves $6,300 before ads, and about 5% of enquiries become customers. MAIRO keeps the cost per lead under that; at $67 a day the campaign needs about 0.2 leads a day to pay for itself.\nThe website has not been read.\n\nWrite this business's first MAIRO Advertising Plan. Keep the goal they chose (LEADS)."
+              }
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "name": "json",
+            "description": "Respond with a JSON object.",
+            "input_schema": {
+              "$schema": "http://json-schema.org/draft-07/schema#",
+              "type": "object",
+              "properties": {
+                "summary": {
+                  "type": "string",
+                  "description": "3-4 sentences: what this plan does and why, for an owner with no ads experience. No promises of results."
+                },
+                "goalWhy": {
+                  "type": "string",
+                  "description": "One sentence on why this goal fits the business."
+                },
+                "platforms": {
+                  "minItems": 1,
+                  "maxItems": 2,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "FACEBOOK",
+                      "INSTAGRAM"
+                    ]
+                  }
+                },
+                "platformsWhy": {
+                  "type": "string"
+                },
+                "audience": {
+                  "type": "object",
+                  "properties": {
+                    "summary": {
+                      "type": "string",
+                      "description": "One or two sentences describing who the ads reach."
+                    },
+                    "location": {
+                      "type": "string",
+                      "description": "City/region/country. Use the business's own answer when given; empty if unknown."
+                    },
+                    "ageMin": {
+                      "type": "integer",
+                      "minimum": 18,
+                      "maximum": 65
+                    },
+                    "ageMax": {
+                      "type": "integer",
+                      "minimum": 18,
+                      "maximum": 65
+                    },
+                    "interests": {
+                      "maxItems": 8,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Meta-style interests, e.g. 'Yoga', 'Home improvement'"
+                    }
+                  },
+                  "required": [
+                    "summary",
+                    "location",
+                    "ageMin",
+                    "ageMax",
+                    "interests"
+                  ],
+                  "additionalProperties": false
+                },
+                "campaignType": {
+                  "type": "string",
+                  "enum": [
+                    "SALES_WEBSITE",
+                    "LEAD_FORM",
+                    "LEADS_WEBSITE",
+                    "CALLS",
+                    "MESSAGES",
+                    "TRAFFIC",
+                    "AWARENESS",
+                    "APP_INSTALLS"
+                  ]
+                },
+                "campaignTypeWhy": {
+                  "type": "string"
+                },
+                "product": {
+                  "type": "string",
+                  "description": "The one product or service to lead with."
+                },
+                "productWhy": {
+                  "type": "string"
+                },
+                "offer": {
+                  "type": "string",
+                  "description": "The offer to lead with. Only an offer the business mentioned; empty string if none."
+                },
+                "offerWhy": {
+                  "type": "string"
+                },
+                "creativeStrategy": {
+                  "type": "string",
+                  "description": "2-3 sentences: the angle and style of the ads."
+                },
+                "concepts": {
+                  "minItems": 2,
+                  "maxItems": 3,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "description": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 400
+                      },
+                      "format": {
+                        "type": "string",
+                        "enum": [
+                          "image",
+                          "video",
+                          "carousel"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "description",
+                      "format"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "hooks": {
+                  "minItems": 3,
+                  "maxItems": 5,
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Opening lines for the ads, under 120 characters each."
+                },
+                "website": {
+                  "minItems": 1,
+                  "maxItems": 5,
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Concrete things to fix or add on the website/landing page before ads run."
+                }
+              },
+              "required": [
+                "summary",
+                "goalWhy",
+                "platforms",
+                "platformsWhy",
+                "audience",
+                "campaignType",
+                "campaignTypeWhy",
+                "product",
+                "productWhy",
+                "offer",
+                "offerWhy",
+                "creativeStrategy",
+                "concepts",
+                "hooks",
+                "website"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "tool_choice": {
+          "type": "tool",
+          "name": "json",
+          "disable_parallel_tool_use": true
+        }
+      },
+      "mode": "record-only",
+      "response": {
+        "type": "error",
+        "error": {
+          "type": "authentication_error",
+          "message": "MAIRO evaluation: no Anthropic API key in this environment, so this request was recorded and not sent."
+        }
+      }
+    }
+  ]
+}
