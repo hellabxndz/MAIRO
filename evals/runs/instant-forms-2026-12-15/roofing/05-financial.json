@@ -1,0 +1,64 @@
+{
+  "label": "MAIRO's calculators (lib/calc/economics). These exist as tools; this checks whether the strategy/optimizer use them.",
+  "inputs": {
+    "job": 12000,
+    "jobCost": 8400,
+    "marginPercent": 30,
+    "monthly": 3000,
+    "qualifiedRate": 0.4
+  },
+  "byCloseRate": [
+    {
+      "leadToCustomer": 0.05,
+      "mairoServiceEconomics": {
+        "ok": true,
+        "value": {
+          "contributionPerJob": 3600,
+          "leadToSale": 0.05,
+          "leadToBooking": null,
+          "breakEvenCpl": 180,
+          "targetCpl": 180,
+          "breakEvenCostPerBooking": null,
+          "atCurrentCpl": null,
+          "leadsPerJob": 20
+        },
+        "notes": []
+      }
+    },
+    {
+      "leadToCustomer": 0.1,
+      "mairoServiceEconomics": {
+        "ok": true,
+        "value": {
+          "contributionPerJob": 3600,
+          "leadToSale": 0.1,
+          "leadToBooking": null,
+          "breakEvenCpl": 360,
+          "targetCpl": 360,
+          "breakEvenCostPerBooking": null,
+          "atCurrentCpl": null,
+          "leadsPerJob": 10
+        },
+        "notes": []
+      }
+    },
+    {
+      "leadToCustomer": 0.2,
+      "mairoServiceEconomics": {
+        "ok": true,
+        "value": {
+          "contributionPerJob": 3600,
+          "leadToSale": 0.2,
+          "leadToBooking": null,
+          "breakEvenCpl": 720,
+          "targetCpl": 720,
+          "breakEvenCostPerBooking": null,
+          "atCurrentCpl": null,
+          "leadsPerJob": 5
+        },
+        "notes": []
+      }
+    }
+  ],
+  "shop": null
+}

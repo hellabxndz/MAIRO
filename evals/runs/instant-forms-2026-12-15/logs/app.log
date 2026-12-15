@@ -1,0 +1,10 @@
+▲ Next.js 16.4.6
+- Local:         http://localhost:3200
+- Network:       http://192.0.2.2:3200
+✓ Ready in 80ms
+✓ Running next.config.ts took 28ms
+Free plan writing failed: AI_APICallError
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+Free plan writing failed: AI_APICallError
+Free plan writing failed: AI_APICallError
+Free plan writing failed: AI_APICallError

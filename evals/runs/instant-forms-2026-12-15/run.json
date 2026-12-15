@@ -1,0 +1,12 @@
+{
+  "runId": "instant-forms-2026-12-15",
+  "startedAt": "2026-12-15T17:47:07Z",
+  "gitCommit": "3f41fc7e1fdc9a464e8cffb2a6b3ceb1bcc7f82d",
+  "gitDirty": false,
+  "liveAi": false,
+  "aiModelsConfigured": [{"use":"agentModel","model":"claude-sonnet-5"},{"use":"planModel","model":"claude-opus-5-5"}],
+  "metaGraphApiVersion": "v25.0",
+  "scenarios": ["junk-removal","roofing","landscaping","real-estate"],
+  "simulate": "B:manual B:autopilot C:manual",
+  "simulateFor": "all"
+}

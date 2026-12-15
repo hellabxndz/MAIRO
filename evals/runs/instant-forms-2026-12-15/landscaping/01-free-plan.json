@@ -1,0 +1,364 @@
+{
+  "label": "Free plan: MAIRO's deterministic preview (buildPreview) and the AI plan route (/api/tools/ad-plan) exactly as returned",
+  "input": {
+    "name": "Greenway Landscaping",
+    "offering": "Lawn care plans, landscape design and seasonal cleanups",
+    "customer": "Homeowners in suburban neighborhoods",
+    "location": "Charlotte, North Carolina",
+    "offer": "",
+    "proof": "",
+    "problem": "No time for yard work",
+    "businessType": "home_services",
+    "typeFrom": "you",
+    "goal": "leads",
+    "website": "https://greenway.example",
+    "destinations": null,
+    "pixelSeen": null,
+    "sources": {},
+    "monthlyBudget": 1000
+  },
+  "questionsMairoAsks": {
+    "quick": [],
+    "full": [],
+    "kind": "service"
+  },
+  "preview": {
+    "kind": "service",
+    "goal": "leads",
+    "name": "Greenway Landscaping",
+    "plan": {
+      "channel": "Meta — Facebook and Instagram, in one campaign",
+      "objective": "Leads — a short form inside the ad",
+      "optimiseFor": "Leads",
+      "destination": "A Meta lead form — people ask for a quote without leaving Facebook or Instagram",
+      "audience": "Homeowners in suburban neighborhoods, within a short drive of Charlotte, North Carolina",
+      "exampleBudget": "$33 a day",
+      "budgetWhy": "From the monthly amount you gave, spread evenly. You can change it any time, and nothing is spent until you approve it.",
+      "why": "Nearness decides who calls a local business, and Meta can show your ad only to people in your area."
+    },
+    "directions": [
+      {
+        "angle": "problem",
+        "label": "The problem",
+        "hook": "No time for yard work? Lawn care plans, landscape design and seasonal cleanups in Charlotte, North Carolina.",
+        "headline": "Lawn care plans, landscape design and…",
+        "primaryText": "No time for yard work? Lawn care plans, landscape design and seasonal cleanups in Charlotte, North Carolina. Greenway Landscaping, Charlotte.",
+        "visual": "A real moment of the problem being solved — your own work or product in use, not stock imagery.",
+        "why": "Names the problem in the customer's words, so the people who have it recognise themselves.",
+        "format": "Picture or short video",
+        "cta": "Get quote",
+        "recommended": true,
+        "uses": [
+          "offering",
+          "problem",
+          "location"
+        ]
+      },
+      {
+        "angle": "local",
+        "label": "Local",
+        "hook": "Lawn care plans, landscape design and seasonal cleanups in Charlotte, North Carolina.",
+        "headline": "Greenway Landscaping · Charlotte",
+        "primaryText": "Lawn care plans, landscape design and seasonal cleanups in Charlotte, North Carolina. Greenway Landscaping, Charlotte.",
+        "visual": "A recognisable local setting, your shopfront, van or team at work in the area.",
+        "why": "Tells nearby people this is for them; for service businesses, nearness is often the deciding fact.",
+        "format": "Picture of your work in the area",
+        "cta": "Get quote",
+        "recommended": false,
+        "uses": [
+          "offering",
+          "location"
+        ]
+      },
+      {
+        "angle": "callout",
+        "label": "Who it's for",
+        "hook": "For homeowners in suburban neighborhoods: lawn care plans, landscape design and seasonal cleanups.",
+        "headline": "Lawn care plans, landscape design and…",
+        "primaryText": "For homeowners in suburban neighborhoods: lawn care plans, landscape design and seasonal cleanups. Greenway Landscaping, Charlotte.",
+        "visual": "The kind of customer you're speaking to, in their own setting — lifestyle, not studio.",
+        "why": "Speaks to one kind of customer directly, so the right people stop and the wrong ones scroll on.",
+        "format": "Picture or video aimed at that customer",
+        "cta": "Get quote",
+        "recommended": false,
+        "uses": [
+          "offering",
+          "customer"
+        ]
+      }
+    ],
+    "alternatives": [
+      {
+        "angle": "explain",
+        "label": "How it works",
+        "hook": "What to expect from lawn care plans, landscape design and seasonal cleanups — in plain words.",
+        "headline": "Lawn care plans, landscape design and…",
+        "primaryText": "What to expect from lawn care plans, landscape design and seasonal cleanups — in plain words. Greenway Landscaping, Charlotte.",
+        "visual": "Two or three simple frames: what happens first, next, and what they get.",
+        "why": "For people who don't know how it works yet; pairs well with a short video or a carousel.",
+        "format": "Carousel or 15–30 second video",
+        "cta": "Get quote",
+        "recommended": false,
+        "uses": [
+          "offering"
+        ]
+      }
+    ],
+    "couldAdd": [
+      {
+        "fact": "offer",
+        "gives": "an ad that leads with your offer"
+      },
+      {
+        "fact": "proof",
+        "gives": "an ad that opens with proof"
+      }
+    ],
+    "tracking": {
+      "events": [
+        {
+          "name": "Lead",
+          "required": true,
+          "when": "After an enquiry form has been accepted — on the thank-you page or the form's success message."
+        }
+      ],
+      "status": "A lead form inside the ad reports each lead to Meta by itself, so the first campaign doesn't need a pixel. One on your website still helps later."
+    },
+    "readiness": [
+      {
+        "label": "Your business details",
+        "state": "done",
+        "detail": "From you just now. You can change any of them later."
+      },
+      {
+        "label": "Save this plan",
+        "state": "next",
+        "detail": "A free account keeps it and turns it into your full free plan. No card needed."
+      },
+      {
+        "label": "Connect your Meta ad account",
+        "state": "later",
+        "detail": "Your own account — MAIRO never runs ads from an account you don't own."
+      },
+      {
+        "label": "Set up the lead form",
+        "state": "later",
+        "detail": "MAIRO builds the form with you during setup."
+      },
+      {
+        "label": "Approve the ad and the budget",
+        "state": "later",
+        "detail": "Nothing is published or spent until you approve the exact ad and daily budget."
+      },
+      {
+        "label": "Subscribe to launch",
+        "state": "later",
+        "detail": "From $139.99 a month; MAIRO Pro includes a 7-day trial. Your ad budget is paid to Meta separately."
+      }
+    ],
+    "builtFrom": {
+      "website": 0,
+      "instagram": 0,
+      "you": 0
+    },
+    "strategy": {
+      "campaign": "One Leads campaign on Facebook and Instagram, optimised for leads.",
+      "structure": [
+        "One audience: Homeowners in suburban neighborhoods, within a short drive of Charlotte, North Carolina.",
+        "Three ad versions — one per direction below — so the results show which opening works.",
+        "People go to: A Meta lead form — people ask for a quote without leaving Facebook or Instagram."
+      ],
+      "placements": "Advantage+ placements: Meta shows the ad where it's likely to do best across Feeds, Stories and Reels on Facebook and Instagram.",
+      "learning": "Meta needs about a week of delivery to learn who responds. MAIRO doesn't judge the ads before then."
+    },
+    "allocation": {
+      "daily": 33,
+      "monthly": 1000,
+      "fromOwner": true,
+      "parts": [
+        {
+          "label": "First test",
+          "share": 100,
+          "when": "Weeks 1–2",
+          "why": "All of it to one campaign and one audience, so Meta learns quickly which of the three ads brings leads. Meta divides it between the ads by results."
+        },
+        {
+          "label": "After the test",
+          "share": 0,
+          "when": "From week 3",
+          "why": "MAIRO looks at what the test showed and may recommend moving part of the budget — to the best ad, or to people who already visited. Every change waits for your approval."
+        }
+      ]
+    },
+    "creativeStrategy": "Lead with “the problem” — it's built from what you offer, the problem you solve, where you work or sell. Run it alongside the other two directions for two weeks, keep what brings leads, and replace what doesn't.",
+    "firstCampaign": {
+      "name": "Greenway Landscaping — leads test",
+      "objective": "Leads — a short form inside the ad",
+      "budget": "$33 a day (about $1,000 a month, as you said)",
+      "length": "Two weeks before judging the ads",
+      "judgedOn": "What each lead costs"
+    },
+    "reasons": [
+      {
+        "title": "Why this objective",
+        "text": "You need people to get in touch, so the campaign is judged on enquiries rather than clicks or likes."
+      },
+      {
+        "title": "Why this audience",
+        "text": "People near you are the ones who can become customers, so the ad is shown only within your area."
+      },
+      {
+        "title": "Why this budget",
+        "text": "It's the amount you gave. Spread over one campaign, $33 a day is enough for Meta to start learning without splitting it too thin."
+      },
+      {
+        "title": "Why these ads",
+        "text": "Each one is written from facts you confirmed, so nothing in it is invented. MAIRO suggests testing “The problem” first. Names the problem in the customer's words, so the people who have it recognise themselves."
+      }
+    ],
+    "assumed": []
+  },
+  "freePlanRoute": {
+    "status": 200,
+    "body": {
+      "ok": true,
+      "source": {
+        "by": "templates",
+        "why": "failed"
+      },
+      "plan": null,
+      "dropped": [],
+      "filled": 0
+    }
+  },
+  "aiCalls": [
+    {
+      "at": "2026-12-15T17:47:42.758Z",
+      "path": "/v1/messages",
+      "model": "claude-opus-5-5",
+      "request": {
+        "model": "claude-opus-5-5",
+        "max_tokens": 12000,
+        "output_config": {
+          "effort": "low",
+          "format": {
+            "type": "json_schema",
+            "schema": {
+              "$schema": "http://json-schema.org/draft-07/schema#",
+              "type": "object",
+              "properties": {
+                "appeal": {
+                  "description": "Up to three short points on what makes the offering appealing, each drawn from the facts.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "customers": {
+                  "description": "Who is most likely to buy, as a short suggestion.",
+                  "type": "string"
+                },
+                "messaging": {
+                  "description": "Two to four short points on what the ads should say.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "concepts": {
+                  "description": "Exactly three concepts.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "description": "The angle, in two to four words.",
+                        "type": "string"
+                      },
+                      "headline": {
+                        "type": "string"
+                      },
+                      "primaryText": {
+                        "type": "string"
+                      },
+                      "format": {
+                        "type": "string"
+                      },
+                      "visual": {
+                        "type": "string"
+                      },
+                      "cta": {
+                        "type": "string"
+                      },
+                      "targetCustomer": {
+                        "description": "The customer this ad speaks to.",
+                        "type": "string"
+                      },
+                      "why": {
+                        "description": "Why MAIRO recommends testing it.",
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                      "label",
+                      "headline",
+                      "primaryText",
+                      "format",
+                      "visual",
+                      "cta",
+                      "targetCustomer",
+                      "why"
+                    ]
+                  }
+                },
+                "firstIndex": {
+                  "description": "Which concept (0, 1 or 2) to test first.",
+                  "type": "number"
+                },
+                "firstWhy": {
+                  "description": "One sentence: why that one first.",
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "appeal",
+                "customers",
+                "messaging",
+                "concepts",
+                "firstIndex",
+                "firstWhy"
+              ]
+            }
+          }
+        },
+        "system": [
+          {
+            "type": "text",
+            "text": "You are MAIRO's advertising strategist. You write a free, first Facebook and Instagram advertising plan for a small business, from the facts given.\n\nHard rules:\n- Use ONLY the facts provided. Never invent prices, discounts, offers, deadlines, reviews, ratings, customer counts, awards, years in business, guarantees, certifications, locations or products.\n- No forecasts: never say how many sales, leads, visits or people an ad or budget will bring, and never promise a return.\n- Where a fact is missing, write around it — don't fill it in. You may suggest who is likely to buy, but say it plainly as a suggestion.\n- Never imply you know personal things about the reader (\"Are you struggling with…\"). No fake urgency or scarcity. No superlatives you can't prove (best, #1, cheapest). No ALL CAPS. At most one exclamation mark per ad. No hashtags or emoji.\n- Write for this business's goal. A sale, an enquiry, a booking, a website visit and brand awareness need different ads.\n- Three concepts, each a genuinely different angle (for example: the offer, the problem it solves, who it's for, proof, how it works) — only angles the facts support.\n- Headline: under 40 characters if you can, never over 60. Ad text: one to three short sentences, under 300 characters, the point first. Button: exactly one of Shop now, Get a quote, Book now, Learn more, Contact us, Order now, Sign up. Format: exactly one of Single image, Short video, Carousel, Reels video.\n- Visual direction: what the picture or video should show, using the business's own photos or video. Describe it; never claim a picture exists.\n- Every \"why\" is one short sentence a business owner would understand."
+          }
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "The business's goal: Generate more leads.\nWhat they plan to spend on Meta ads: about $1,000 a month. (Don't put this figure in any ad.)\nKind of business: Trades and home services.\n\nThe facts — the only things the plan and the ads may state:\nBusiness name: Greenway Landscaping (they told MAIRO)\nWhat you offer: Lawn care plans, landscape design and seasonal cleanups (they told MAIRO)\nWho it's for: Homeowners in suburban neighborhoods (they told MAIRO)\nWhere you work or sell: Charlotte, North Carolina (they told MAIRO)\nThe problem you solve: No time for yard work (they told MAIRO)\n\nWrite the plan: what makes it appealing, who's likely to buy, what the ads should say, three ad concepts and which to test first."
+              }
+            ]
+          }
+        ]
+      },
+      "mode": "record-only",
+      "response": {
+        "type": "error",
+        "error": {
+          "type": "authentication_error",
+          "message": "MAIRO evaluation: no Anthropic API key in this environment, so this request was recorded and not sent."
+        }
+      }
+    }
+  ]
+}
