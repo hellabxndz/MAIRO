@@ -75,6 +75,10 @@ for id in "${SCENARIOS[@]}"; do
   npx tsx scripts/eval/fixtures.ts create "$S" "$D/03-campaign-plan.json" > "$D/fixture.json" 2> "$LOGS/$id-fixture.log" || echo "  fixture failed"
   NPM_ROOT=$(npm root -g) node scripts/eval/build-campaign.mjs "$D/fixture.json" "$D" > "$LOGS/$id-build.log" 2>&1 || echo "  build failed (see logs)"
   npx tsx scripts/eval/finish-build.ts "$S" "$D" > "$LOGS/$id-finish.log" 2>&1 || echo "  finish failed (see logs)"
+  # A business selling on its own website: the day its tracking starts working.
+  if node -e 'const s=require("./'"$S"'");process.exit(s.goal==="SALES"&&s.destination==="WEBSITE"?0:1)'; then
+    npx tsx scripts/eval/tracking-ready.ts "$S" "$D" > "$LOGS/$id-tracking-ready.log" 2>&1 || echo "  tracking-ready failed (see logs)"
+  fi
   if echo " $SIMULATE_FOR " | grep -q " $id \| all "; then
     for v in $SIMULATE; do
       npx tsx scripts/eval/simulate.ts "$S" "$D/sim" "${v%%:*}" "${v##*:}" > "$LOGS/$id-sim-${v/:/-}.log" 2>&1 || echo "  simulation $v failed (see logs)"

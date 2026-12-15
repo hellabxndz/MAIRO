@@ -79,6 +79,25 @@ export function withEconomics(plan: StrategyContent, i: Pick<StrategyInput, "eco
   return { ...plan, budgetWhy: both.length <= 400 ? both : line.slice(0, 400) };
 }
 
+/**
+ * A lead campaign only works when Meta can see the leads. Sending people to a
+ * website that doesn't report enquiries to Meta leaves Meta able to look for
+ * clicks and nothing else — the campaign is built for traffic, and pays for
+ * visits. Until the site's tracking works, the plan uses a quick form instead:
+ * Meta's instant form or MAIRO's own page, both of which count every enquiry,
+ * so Meta looks for people who will actually get in touch. Applied to the AI's
+ * plan and the fallback alike; the owner can still choose the website.
+ */
+export function withMeasurableDestination(plan: StrategyContent, i: Pick<StrategyInput, "purchaseTracking">): StrategyContent {
+  if (plan.campaignType !== "LEADS_WEBSITE" || i.purchaseTracking) return plan;
+  return {
+    ...plan,
+    campaignType: "LEAD_FORM",
+    campaignTypeWhy:
+      "Your website doesn't report enquiries to Meta yet, so a campaign sending people there could only be optimized for clicks. A quick form counts every enquiry, so Meta looks for people who will actually get in touch. Once tracking works on your site, you can send people there instead.",
+  };
+}
+
 export function aiAvailable(): boolean {
   return Boolean(process.env.ANTHROPIC_API_KEY?.trim());
 }
@@ -143,6 +162,7 @@ export function strategyFacts(i: StrategyInput): string {
     `Competitors: ${i.competitors || "none given"}`,
     `Notes: ${i.notes || "none"}`,
     `Purchase tracking (Meta Pixel) set up: ${i.purchaseTracking ? "yes" : "no"}`,
+    ...(i.purchaseTracking ? [] : ["Website tracking isn't working yet: for leads, use a quick form (LEAD_FORM) rather than the website — Meta can't see website enquiries without it."]),
     economicsLine(i) ? `The owner's economics (calculated by MAIRO, use as given): ${economicsLine(i)}` : "The owner hasn't said what a customer is worth.",
     i.brainBrief ? `What the website showed:\n${i.brainBrief}` : "The website has not been read.",
     i.siteIssues.length ? `Website problems found:\n${i.siteIssues.map((s) => `- ${s.issue} → ${s.fix}`).join("\n")}` : "",
@@ -247,7 +267,7 @@ function goalLabelLower(goal: PlanGoal): string {
 }
 
 export async function generateStrategy(i: StrategyInput): Promise<{ plan: StrategyContent; ai: boolean }> {
-  if (!aiAvailable()) return { plan: withEconomics(plainStrategy(i), i), ai: false };
+  if (!aiAvailable()) return { plan: withEconomics(withMeasurableDestination(plainStrategy(i), i), i), ai: false };
   try {
     const { object } = await generateObject({
       model: agentModel,
@@ -266,10 +286,10 @@ export async function generateStrategy(i: StrategyInput): Promise<{ plan: Strate
       audience: { ...object.audience, location: i.location || object.audience.location, interests: object.audience.interests.slice(0, 8) },
       offer: i.offer || object.offer,
     });
-    return { plan: withEconomics(plan, i), ai: true };
+    return { plan: withEconomics(withMeasurableDestination(plan, i), i), ai: true };
   } catch (error) {
     console.error("Strategy AI failed:", error);
-    return { plan: withEconomics(plainStrategy(i), i), ai: false };
+    return { plan: withEconomics(withMeasurableDestination(plainStrategy(i), i), i), ai: false };
   }
 }
 

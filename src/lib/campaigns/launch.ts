@@ -880,7 +880,7 @@ async function adInputFor(
  * the business actually wants, so it is the thing the campaign chases. Null
  * when there is no pixel, which is a real answer and not an error.
  */
-async function conversionTargetFor(
+export async function conversionTargetFor(
   organizationId: string,
   platform: AdPlatform,
   campaign: { mairoCampaignId?: string | null; hostedLeadForm?: boolean } = {}

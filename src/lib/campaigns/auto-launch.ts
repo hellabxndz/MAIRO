@@ -5,6 +5,7 @@ import { getAdapter } from "@/lib/ad-platforms/registry";
 import { readinessFor } from "@/lib/readiness";
 import { campaignLimitText } from "@/lib/plans";
 import { campaignLaunchGate } from "@/lib/tracking/pixel-setup";
+import { builtWithoutTracking, upgradeToConversions } from "./upgrade";
 import { entitlementsFor } from "@/lib/entitlements";
 import { recordOnce } from "@/lib/analytics/funnel";
 import { describeStart, isDue } from "@/lib/campaigns/schedule";
@@ -138,7 +139,7 @@ export async function maybeGoLive(
     },
     include: {
       mairoCampaign: {
-        select: { id: true, name: true, status: true, startDate: true, startTimeZone: true, objective: true, destinationType: true },
+        select: { id: true, name: true, status: true, startDate: true, startTimeZone: true, objective: true, destinationType: true, metaFeatures: true },
       },
     },
   });
@@ -227,6 +228,22 @@ export async function maybeGoLive(
     if (approvals.get(mc.id) === "changed") {
       heldForPixel ??= `${mc.name} changed after you approved it (budget, dates, audience or where the ad sends people). Approve it again to launch it as it is now.`;
       continue;
+    }
+
+    // Built for clicks before its tracking worked, and the tracking works now:
+    // rebuilt for purchases (or leads) before it is ever switched on, never
+    // switched on as the click campaign (lib/campaigns/upgrade.ts).
+    if (child.platform === "META" && builtWithoutTracking(mc)) {
+      const up = await upgradeToConversions(organizationId, mc.id);
+      if (!up.ok) {
+        heldForPixel ??= `${mc.name}: MAIRO is rebuilding it to optimize for ${mc.objective === "SALES" ? "purchases" : "enquiries"} now that your tracking works, and will switch it on once that's done.`;
+        continue;
+      }
+      if (up.upgraded) {
+        const rebuilt = await db.platformCampaign.findUnique({ where: { id: child.id }, select: { externalCampaignId: true, externalAdGroupId: true, externalAdId: true, extraExternalAdIds: true } });
+        if (!rebuilt?.externalCampaignId || !rebuilt.externalAdId) continue;
+        Object.assign(child, rebuilt);
+      }
     }
 
     const adapter = getAdapter(child.platform);

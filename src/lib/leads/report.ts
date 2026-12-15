@@ -94,11 +94,12 @@ export async function reportLeadToMeta(leadId: string, now = new Date()): Promis
  * The backstop: leads from the last week that haven't reached Meta yet — a
  * failed send, or a pixel or connection that arrived after the lead did.
  */
-export async function reportUnsentLeads(opts: { limit?: number; budgetMs?: number; now?: Date } = {}): Promise<{ sent: number; skipped: number; failed: number }> {
+export async function reportUnsentLeads(opts: { limit?: number; budgetMs?: number; now?: Date; organizationId?: string } = {}): Promise<{ sent: number; skipped: number; failed: number }> {
   const now = opts.now ?? new Date();
   const startedAt = Date.now();
   const leads = await db.lead.findMany({
-    where: { source: "MAIRO_FORM", metaReportedAt: null, createdAt: { gte: new Date(now.getTime() - MAX_AGE_MS) } },
+    // One business when asked (its own checks); every business for the nightly sweep.
+    where: { source: "MAIRO_FORM", metaReportedAt: null, createdAt: { gte: new Date(now.getTime() - MAX_AGE_MS) }, ...(opts.organizationId ? { organizationId: opts.organizationId } : {}) },
     orderBy: { createdAt: "asc" },
     take: opts.limit ?? 50,
     select: { id: true },

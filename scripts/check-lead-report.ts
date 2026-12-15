@@ -122,7 +122,10 @@ async function main() {
       assert.match(failed.metaReportError ?? "", /Temporary problem/);
       refuse = false;
       sent.length = 0;
-      const r = await viaMeta(() => reportUnsentLeads());
+      // Scoped to this check's business: the nightly sweep takes the oldest
+      // unsent leads of every business, so other data in the database would
+      // decide what this check sees.
+      const r = await viaMeta(() => reportUnsentLeads({ organizationId: ORG }));
       assert.ok(r.sent >= 2, JSON.stringify(r)); // this one and the first, pixel-less lead
       assert.ok(sent.every((s) => s.path === "/px-123/events"));
       assert.ok((await db.lead.findUniqueOrThrow({ where: { id } })).metaReportedAt);

@@ -115,6 +115,7 @@
     "check:playbooks": "tsx scripts/check-playbooks.ts",
     "check:instant-forms": "tsx scripts/check-instant-forms.ts",
     "check:call-ads": "tsx scripts/check-call-ads.ts",
+    "check:website-tracking": "tsx scripts/check-website-tracking.ts",
     "eval:mairo": "bash scripts/eval/run.sh",
     "check:safe-fetch": "tsx scripts/check-safe-fetch.ts",
     "check:plan-guide": "tsx scripts/check-plan-guide.ts",

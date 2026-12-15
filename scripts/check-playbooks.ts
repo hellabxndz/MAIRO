@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import { classifyNiche } from "../src/lib/tracking/niches";
 import { playbookFor, specialCategoryFor } from "../src/lib/strategy/playbooks";
-import { plainStrategy, withEconomics, economicsLine, type StrategyInput } from "../src/lib/ai/strategy";
+import { generateStrategy, plainStrategy, withEconomics, withMeasurableDestination, economicsLine, type StrategyInput } from "../src/lib/ai/strategy";
 import { strategySchema } from "../src/lib/strategy/plan-logic";
 import { campaignPlanFromStrategy } from "../src/lib/strategy/campaign";
 import { reviewFindings, type ReviewFacts } from "../src/lib/campaigns/review-rules";
@@ -154,4 +154,25 @@ check("the plan explains the budget against the owner's break-even", () => {
   assert.equal(economicsLine({ economics: null, monthlyBudgetCents: 150000 }), null);
 });
 
-console.log(`\n${passed} playbook and economics checks passed.`);
+check("a website lead campaign without tracking becomes a form — Meta can't see website enquiries", () => {
+  const web = { ...plainStrategy({ ...input("Med spa", "Botox"), destination: "WEBSITE" }), campaignType: "LEADS_WEBSITE" as const };
+  const untracked = withMeasurableDestination(web, { purchaseTracking: false });
+  assert.equal(untracked.campaignType, "LEAD_FORM");
+  assert.match(untracked.campaignTypeWhy, /doesn't report enquiries to Meta/);
+  assert.equal(strategySchema.safeParse(untracked).success, true);
+  assert.equal(withMeasurableDestination(web, { purchaseTracking: true }).campaignType, "LEADS_WEBSITE", "with tracking the website stays");
+  const shop = { ...web, campaignType: "SALES_WEBSITE" as const };
+  assert.equal(withMeasurableDestination(shop, { purchaseTracking: false }).campaignType, "SALES_WEBSITE", "a shop's sales have no form to switch to");
+});
+
+void (async () => {
+  const prev = process.env.ANTHROPIC_API_KEY;
+  delete process.env.ANTHROPIC_API_KEY;
+  const r = await generateStrategy({ ...input("Med spa", "Botox"), destination: "WEBSITE", purchaseTracking: false });
+  if (prev !== undefined) process.env.ANTHROPIC_API_KEY = prev;
+  assert.equal(r.plan.campaignType, "LEAD_FORM", "the strategy MAIRO writes applies it");
+  passed++;
+  console.log("  ok  the written strategy plans the form for an untracked website");
+  console.log(`\n${passed} playbook and economics checks passed.`);
+})().catch((e) => { console.error(e); process.exit(1); });
+

@@ -3,6 +3,8 @@ import type { CampaignPlan } from "@/lib/campaigns/plan";
 import { LOW_DAILY_CENTS, MIN_DAILY_CENTS, dollars, plannedSpend } from "@/lib/campaigns/plan";
 import { supportsDestination } from "@/lib/campaigns/objectives";
 import { normalizePhone } from "@/lib/campaigns/destination";
+import { sellsOnline } from "@/lib/tracking/pixel-rules";
+import { classifyNiche } from "@/lib/tracking/niches";
 import type { LandingProbe } from "@/lib/campaigns/landing-probe";
 import { checkCopy, maxTestAds, unsupportedNumbers } from "@/lib/campaigns/ad-copy";
 import { hasOwnWords, runningCopy } from "@/lib/campaigns/plan";
@@ -117,7 +119,7 @@ export function reviewFindings(plan: CampaignPlan, facts: ReviewFacts, now: Date
       severity: "recommendation",
       area: "Tracking",
       title: plan.goal === "SALES" ? "Your website purchase tracking could not be verified" : "Your website lead tracking could not be verified",
-      detail: `Meta hasn't seen events from your pixel, so it can't find the people most likely to ${plan.goal === "SALES" ? "buy" : "enquire"}. Until it does, MAIRO optimizes for website visits instead — set up tracking under Tracking to measure real results.${plan.goal === "LEADS" ? " Or choose \"A quick form\" — Meta's instant form or MAIRO's own: every enquiry is counted, so Meta optimizes for leads from day one." : ""}${landing && landing.ok && landing.hasMetaPixel ? " Your page does load Meta's pixel, so it may just need events to arrive." : ""}`,
+      detail: `Meta hasn't seen events from your pixel, so it can't find the people most likely to ${plan.goal === "SALES" ? "buy" : "enquire"}. ${plan.goal === "SALES" && sellsOnline(classifyNiche(facts.industry ?? null, "SALES").id) ? "Set up tracking under Tracking: MAIRO builds the campaign now and holds it, and once Meta has seen a purchase it rebuilds it to look for buyers before switching it on — it never goes live paying for clicks." : "Until it does, MAIRO optimizes for website visits instead — set up tracking under Tracking to measure real results."}${plan.goal === "LEADS" ? " Or choose \"A quick form\" — Meta's instant form or MAIRO's own: every enquiry is counted, so Meta optimizes for leads from day one." : ""}${landing && landing.ok && landing.hasMetaPixel ? " Your page does load Meta's pixel, so it may just need events to arrive." : ""}`,
       fix: null,
     });
   }
