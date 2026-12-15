@@ -233,6 +233,40 @@ console.log("\n— people click but don't buy —");
   ok("a page not built for phones makes it urgent", d?.urgent === true && /phone/i.test(d.whyItMatters));
 }
 
+console.log("\n— what a lead is worth —");
+{
+  // $72 break-even per lead from the owner's own numbers.
+  const g = { ...DEFAULT_GUARDRAILS, maxCpaCents: 7200, maxCpaFrom: "economics" as const, economics: { basis: "lead" as const, valueCents: 24000, leadToSale: 0.3, breakEvenCents: 7200 } };
+  const pricey = campaign({ objective: "LEADS", dailyBudgetCents: 5000, week: m({ spendCents: 35000, clicks: 300, conversions: 3 }) });
+  const d = decide(input([pricey], { guardrails: g })).decisions.find((x) => x.kind === "over-break-even");
+  ok("leads costing more than they're worth are flagged", Boolean(d) && d!.urgent);
+  ok("with a budget cut of at most 30%", d?.changes[0]?.type === "set-budget" && d.changes[0].toCents >= 3500 && d.changes[0].toCents < 5000);
+  ok("explained with the owner's numbers", /30% of leads/.test(d?.whyItMatters ?? "") && /\$72/.test(d?.noticed ?? ""));
+  const fine = campaign({ objective: "LEADS", week: m({ spendCents: 35000, clicks: 300, conversions: 10 }) });
+  ok("not when leads cost under break-even", !decide(input([fine], { guardrails: g })).decisions.some((x) => x.kind === "over-break-even"));
+  const none = campaign({ objective: "LEADS", week: m({ spendCents: 25000, clicks: 300, conversions: 0 }) });
+  ok("no leads on 3x break-even spend is flagged too", decide(input([none], { guardrails: g })).decisions.some((x) => x.kind === "over-break-even"));
+  ok("nothing is judged without a limit", !decide(input([pricey])).decisions.some((x) => x.kind === "over-break-even"));
+}
+
+console.log("\n— lead quality and leads that stop —");
+{
+  const leads = campaign({ objective: "LEADS", week: m({ spendCents: 27000, clicks: 300, conversions: 20 }) });
+  const junk = decide(input([leads], { leadQuality: { marked: 12, junk: 8, good: 4 } })).decisions.find((x) => x.kind === "leads-not-qualified");
+  ok("mostly-junk marked leads raise an urgent alert", Boolean(junk?.urgent));
+  ok("pointing at the form's questions", junk?.changes[0]?.type === "guide" && /question/i.test(junk.recommendation));
+  ok("not for mostly good leads", !decide(input([leads], { leadQuality: { marked: 12, junk: 2, good: 10 } })).decisions.some((x) => x.kind === "leads-not-qualified"));
+  const two = [leads, campaign({ ...leads, mairoCampaignId: "c2", platformCampaignId: "pc2", name: "Other" })];
+  ok("once per account, not per campaign", decide(input(two, { leadQuality: { marked: 12, junk: 8, good: 4 } })).decisions.filter((x) => x.kind === "leads-not-qualified").length === 1);
+
+  const stopped = campaign({ objective: "LEADS", prior: m({ spendCents: 16000, clicks: 160, conversions: 6 }), recent: m({ spendCents: 12000, clicks: 120, conversions: 0 }) });
+  const s = decide(input([stopped])).decisions.find((x) => x.kind === "results-stopped");
+  ok("leads that stop while clicks continue are urgent", Boolean(s?.urgent));
+  ok("and come first", decide(input([stopped])).decisions[0]?.kind === "results-stopped");
+  const quiet = campaign({ objective: "LEADS", prior: m({ clicks: 160, conversions: 6 }), recent: m({ clicks: 8, conversions: 0 }) });
+  ok("not when hardly anyone clicked", !decide(input([quiet])).decisions.some((x) => x.kind === "results-stopped"));
+}
+
 console.log("\n— the page never overflows —");
 {
   const many = Array.from({ length: 8 }, (_, i) =>

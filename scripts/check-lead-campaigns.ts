@@ -24,6 +24,7 @@ import { gatherDecisionInput } from "../src/lib/decisions/gather";
 import { decide } from "../src/lib/decisions/rules";
 import { metaReportedLeads, resultsFor } from "../src/lib/protection/rules";
 import { EMPTY_METRICS } from "../src/lib/ad-platforms/types";
+import { alertOwner } from "../src/lib/decisions/alerts";
 
 const TAG = `leadcamp-${Date.now()}`;
 const ORG = `${TAG}-org`;
@@ -49,7 +50,11 @@ const fakeMeta: typeof fetch = async (input, init) => {
   const url = new URL(String(input));
   const path = url.pathname.replace(/^\/v\d+\.\d+/, "");
   const method = (init?.method ?? "GET").toUpperCase();
-  const body = init?.body && typeof init.body === "string" ? new URLSearchParams(init.body) : null;
+  const raw = init?.body && typeof init.body === "string" ? init.body : null;
+  // Graph writes go as a form or as JSON; read either into one shape.
+  const body = raw === null ? null : raw.trim().startsWith("{")
+    ? new URLSearchParams(Object.entries(JSON.parse(raw) as Record<string, unknown>).map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v)]))
+    : new URLSearchParams(raw);
   asked.push({ method, path, params: url.searchParams, body });
   if (path.endsWith("/insights")) {
     const range = JSON.parse(url.searchParams.get("time_range") ?? "null");
@@ -58,6 +63,8 @@ const fakeMeta: typeof fetch = async (input, init) => {
     return json({ data: [row(days, Object.keys(PER_DAY), { campaign_id: "CAMP-1" })] });
   }
   if (method === "POST" && path.endsWith("/adsets")) return json({ id: "ADSET-1" });
+  if (method === "POST" && path.endsWith("/adspixels")) return json({ id: "PIXEL-NEW" });
+  if (method === "GET" && path === "/PIXEL-NEW") return json({ id: "PIXEL-NEW", name: "Lead test — MAIRO" });
   if (method === "POST" && path.endsWith("/adimages")) return json({ images: { "image.png": { hash: "HASH-1" } } });
   if (method === "POST" && path.endsWith("/adcreatives")) return json({ id: "CREATIVE-1" });
   if (method === "POST" && path.endsWith("/ads")) return json({ id: "AD-NEW" });
@@ -90,6 +97,8 @@ async function main() {
     });
 
     await db.organization.create({ data: { id: ORG, name: "Lead test", subscriptionTier: "PRO", subscriptionStatus: "active", hasPaid: true, currentPeriodEnd: new Date(now.getTime() + 20 * DAY) } });
+    const owner = await db.user.create({ data: { email: `${TAG}@example.test`, name: "Owner", role: "CLIENT", organizationId: ORG } });
+    await db.organizationMember.create({ data: { organizationId: ORG, userId: owner.id, role: "OWNER" } });
     await db.metaAdAccount.create({ data: { organizationId: ORG, metaAdAccountId: "act_1", pageId: "PAGE-1", pageName: "Lead test", accessToken: encryptSecret(TOKEN) } });
     const form = await db.leadForm.create({
       data: { organizationId: ORG, slug: `${TAG}-form`, name: "Enquiries", headline: "Get a quote", description: "Tell us about the job.", thankYou: "Thanks.", fieldsJson: JSON.stringify([{ key: "name", type: "FULL_NAME", label: "Your name", required: true }]) },
@@ -116,6 +125,13 @@ async function main() {
       const creative = asked.find((a) => a.method === "POST" && a.path.endsWith("/adcreatives"))!;
       const story = JSON.parse((creative.body ?? creative.params).get("object_story_spec") ?? "{}");
       assert.equal(story.link_data?.link, `https://www.mairo.io/f/${form.slug}?c=${campaign.id}`, "the ad opens MAIRO's form, tagged with the campaign");
+      // MAIRO sends each form lead to the pixel itself, so the ad set looks for leads, not clicks —
+      // with a pixel set up at launch when the business had none.
+      const adset = asked.find((a) => a.method === "POST" && a.path.endsWith("/adsets"))!;
+      const p = adset.body ?? adset.params;
+      assert.equal(p.get("optimization_goal"), "OFFSITE_CONVERSIONS", `optimises for leads (got ${p.get("optimization_goal")})`);
+      assert.deepEqual(JSON.parse(p.get("promoted_object") ?? "{}"), { pixel_id: "PIXEL-NEW", custom_event_type: "LEAD" });
+      assert.ok(asked.some((a) => a.method === "POST" && a.path.endsWith("/adspixels")), "a pixel was created for the form's leads");
     });
 
     // The campaign is live now, with two ads, for the daily review.
@@ -153,7 +169,19 @@ async function main() {
       const input = await viaMeta(() => gatherDecisionInput(ORG, now));
       assert.equal(input.campaigns[0].week?.formLeads ?? null, null);
     });
+    await check("an urgent problem alerts the owner once — and a decided one doesn't", async () => {
+      const base = { organizationId: ORG, category: "NEEDS_ATTENTION" as const, urgent: true, mairoCampaignId: campaign.id, platform: "META" as const, noticed: "n", noticedAdvanced: "n", whyItMatters: "w", recommendation: "r", impact: "i", risk: "LOW" as const, confidence: "HIGH" as const, evidenceJson: "[]", changesJson: "[]", source: "daily" };
+      const stopped = await db.mairoDecision.create({ data: { ...base, kind: "results-stopped", dedupeKey: `results-stopped:${TAG}`, title: "Leads from \"X\" have stopped arriving" } });
+      const idea = await db.mairoDecision.create({ data: { ...base, kind: "test-variation", category: "CREATIVE", urgent: false, dedupeKey: `test-variation:${TAG}`, title: "Try a new headline" } });
+      const done = await db.mairoDecision.create({ data: { ...base, kind: "over-break-even", dedupeKey: `over-break-even:${TAG}`, title: "Too expensive", status: "APPLIED" } });
+      assert.equal(await alertOwner(ORG, [stopped.id, idea.id, done.id]), 1, "only the pending urgent one");
+      const n = await db.notification.findFirst({ where: { organizationId: ORG, dedupeKey: `alert:results-stopped:${TAG}` } });
+      assert.equal(n?.kind, "NEEDS_ATTENTION");
+      assert.equal(n?.actionHref, "/dashboard/decisions");
+      assert.equal(await alertOwner(ORG, [stopped.id]), 0, "not twice for the same situation");
+    });
   } finally {
+    await db.user.deleteMany({ where: { email: `${TAG}@example.test` } });
     await db.organization.deleteMany({ where: { id: ORG } });
   }
   console.log(`\nLead campaigns: ${passed} checks passed. Simulated Meta only — nothing sent to Meta, built or spent.`);

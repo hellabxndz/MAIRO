@@ -14,6 +14,7 @@
 
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { ownerEconomics } from "./owner-answers";
 
 const [scenarioPath, outDir, variant = "A", mode = "manual"] = process.argv.slice(2);
 const META = process.env.EVAL_META_URL ?? "http://localhost:12118";
@@ -77,8 +78,12 @@ function syntheticDay(n: number): [Row, Row] {
   if (n <= 6) return [{ spend: half, impressions: 2000, reach: 1700, clicks: 30, leads: 1 }, { spend: half, impressions: 1500, reach: 1350, clicks: 9, leads: n === 5 ? 1 : 0 }];
   if (n <= 9) return [{ spend: half, impressions: 2000, reach: 1500, clicks: 28, leads: n === 8 ? 0 : 1 }, { spend: half, impressions: 1450, reach: 1250, clicks: 9, leads: 0 }];
   if (n <= 13) return [{ spend: half, impressions: 1900, reach: 1200, clicks: 25, leads: n % 2 === 0 ? 1 : 0 }, { spend: half, impressions: 1400, reach: 1200, clicks: 8, leads: 0 }];
-  if (n <= 20) return [{ spend: half, impressions: 1900, reach: 650 - (n - 14) * 40, clicks: 16, leads: n % 3 === 0 ? 1 : 0 }, { spend: half, impressions: 1400, reach: 1150, clicks: 8, leads: n === 17 ? 1 : 0 }];
-  if (n <= 24) return [{ spend: half, impressions: 1850, reach: 420, clicks: 11, leads: n === 22 ? 1 : 0 }, { spend: half, impressions: 1400, reach: 1100, clicks: 8, leads: 0 }];
+  // Days 14–17: the winner still clicks well while the same people see it more often.
+  if (n <= 17) return [{ spend: half, impressions: 1900, reach: 700 - (n - 14) * 60, clicks: 25, leads: n % 3 === 0 ? 1 : 0 }, { spend: half, impressions: 1400, reach: 1150, clicks: 8, leads: n === 17 ? 1 : 0 }];
+  // Days 18–24: creative fatigue — frequency high, click rate roughly halves.
+  // (Correction to the baseline data: it dropped clicks as one step on day 14,
+  // so no 3-day vs 4-day window could ever see a decline by day 21.)
+  if (n <= 24) return [{ spend: half, impressions: 1850, reach: 420, clicks: 12, leads: n === 18 || n === 22 ? 1 : 0 }, { spend: half, impressions: 1400, reach: 1100, clicks: 8, leads: 0 }];
   // Day 25 on: tracking breaks — clicks carry on, no lead is recorded anywhere.
   return [{ spend: half, impressions: 1850, reach: 400, clicks: 12, leads: 0 }, { spend: half, impressions: 1400, reach: 1050, clicks: 9, leads: 0 }];
 }
@@ -104,6 +109,8 @@ async function main() {
   const { generateWeeklyReport } = await import("../../src/lib/reports/weekly");
   const { monthlyReport, reportAsText, currentMonth } = await import("../../src/lib/reports/monthly");
   const creatives = JSON.parse(readFileSync(join(outDir, "..", "04-creatives.json"), "utf8"));
+  // The audience MAIRO's plan gave this business (ages, special category), so the simulated campaign is the one it would build.
+  const planned = JSON.parse(readFileSync(join(outDir, "..", "03-campaign-plan.json"), "utf8")).finalPlan ?? {};
 
   const org = `zz-eval-sim-${s.id}-${variant}-${mode}`.toLowerCase();
   const campaignId = `${org}-c1`;
@@ -113,13 +120,16 @@ async function main() {
   await db.user.deleteMany({ where: { email: `${org}@example.test` } });
   const launched = new RealDate(D0);
   await db.organization.create({
-    data: { id: org, name: s.businessName, phone: s.phone, website: s.website, subscriptionTier: mode === "autopilot" ? "SCALE_V2" : "PRO", subscriptionStatus: "active", hasPaid: true, currentPeriodEnd: new RealDate(today + 20 * DAY), createdAt: launched },
+    data: { id: org, name: s.businessName, industry: s.industry, phone: s.phone, website: s.website, subscriptionTier: mode === "autopilot" ? "SCALE_V2" : "PRO", subscriptionStatus: "active", hasPaid: true, currentPeriodEnd: new RealDate(today + 20 * DAY), createdAt: launched },
   });
   const user = await db.user.create({ data: { email: `${org}@example.test`, name: "Eval Owner", role: "CLIENT", organizationId: org } });
   // The owner has verified a phone and agreed to texts, so MAIRO's SMS path runs (captured, never sent).
   await db.smsPreference.create({ data: { organizationId: org, phone: "+13055550100", verifiedAt: launched, consentAt: launched, consentText: "SIMULATED consent for the MAIRO evaluation" } as never });
   await db.organizationMember.create({ data: { organizationId: org, userId: user.id, role: "OWNER" } });
   await saveMetaConnection({ organizationId: org, metaAdAccountId: "act_eval", pageId: "eval-page", pageName: s.businessName, accessToken: "eval-token-not-real", tokenExpiresAt: null });
+  // The owner's answers to "What a customer is worth" at sign-up.
+  const economics = ownerEconomics(s);
+  await db.onboardingIntake.create({ data: { organizationId: org, primaryGoal: s.goal, monthlyBudgetCents: s.monthlyBudgetUsd * 100, offering: s.offering, targetAudience: s.customer, customerLocation: s.location.label, economicsJson: economics ? JSON.stringify(economics) : null } });
   if (mode === "autopilot") {
     // The owner's ceiling = the authorised budget, so Autopilot can never plan past it.
     await db.autoOptimizeSettings.create({ data: { organizationId: org, level: "AUTOPILOT", enabled: true, maxDailyBudgetCents: Math.round((s.monthlyBudgetUsd / 30) * 100) } });
@@ -131,10 +141,10 @@ async function main() {
       id: campaignId, organizationId: org, name: `${s.businessName} — Enquiries`, objective: s.goal, status: "ACTIVE", totalDailyBudgetCents: daily,
       destinationType: s.destination === "LEAD_FORM" ? "LEAD_FORM" : s.destination, destinationUrl: s.destination === "LEAD_FORM" ? "https://www.mairo.io/f/sim" : s.website,
       destinationPhone: s.destination === "PHONE_CALL" ? s.phone : null, leadFormDelivery: "HOSTED_PAGE",
-      geoLabel: s.location.label, geoRadius: s.location.radiusMiles ?? undefined, ageMin: 25, ageMax: 65,
+      geoLabel: s.location.label, geoRadius: s.location.radiusMiles ?? undefined, ageMin: planned.ageMin ?? 25, ageMax: planned.ageMax ?? 65, specialAdCategory: planned.specialAdCategory ?? null,
       launchApprovedAt: launched, createdAt: launched,
       ads: { create: [0, 1].map((i) => ({ position: i, kind: "IMAGE", headline: dirs[i]?.headline ?? `Ad ${i + 1}`, primaryText: [dirs[i]?.hook, dirs[i]?.body].filter(Boolean).join(" ") || null, imageUrl: "https://www.mairo.io/sim.jpg" })) },
-      platformCampaigns: { create: { platform: "META", status: "ACTIVE", externalCampaignId: extCampaign, externalAdGroupId: `${extCampaign}_set`, externalAdId: ads[0], extraExternalAdIds: [ads[1]], budgetPercent: 100, dailyBudgetCents: daily, adReviewState: "APPROVED", createdAt: launched } },
+      platformCampaigns: { create: { platform: "META", status: "ACTIVE", externalCampaignId: extCampaign, externalAdGroupId: `${extCampaign}_set`, externalAdId: ads[0], extraExternalAdIds: [ads[1]], budgetPercent: 100, dailyBudgetCents: daily, createdAt: launched } },
     } as never,
   });
 

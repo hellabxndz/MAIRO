@@ -68,6 +68,7 @@ check("never reports the current month", latestDate < new Date(now.getFullYear()
 
 console.log("\n— nulls print as absences, never as zeroes —");
 const blank: MonthlyReport = {
+  profitEstimate: null,
   label: "August 2026",
   range: aug,
   spendCents: null,

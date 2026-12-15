@@ -4,6 +4,7 @@ import { newPlan, type CampaignPlan } from "@/lib/campaigns/plan";
 import { supportsDestination } from "@/lib/campaigns/objectives";
 import { approvedPlanOf } from "./store";
 import { campaignTypeInfo, type StrategyContent } from "./plan-logic";
+import { specialCategoryFor } from "./playbooks";
 
 // The approved plan as the first campaign's starting point.
 //
@@ -14,7 +15,7 @@ import { campaignTypeInfo, type StrategyContent } from "./plan-logic";
 
 export function campaignPlanFromStrategy(
   plan: StrategyContent,
-  org: { name: string; website: string | null; phone: string | null; defaultMessageChannel: CampaignPlan["messageChannel"] },
+  org: { name: string; website: string | null; phone: string | null; defaultMessageChannel: CampaignPlan["messageChannel"]; industry?: string | null },
   extra: { differentiator: string | null },
 ): CampaignPlan {
   const base = newPlan({
@@ -34,6 +35,8 @@ export function campaignPlanFromStrategy(
   const fits = supportsDestination(plan.goal, destination);
   const destinationValue = !fits ? "" : destination === "WEBSITE" ? (org.website ?? "") : destination === "PHONE_CALL" ? (org.phone ?? "") : "";
 
+  const special = specialCategoryFor(org.industry ?? null);
+
   const placements: MetaPlacement[] =
     plan.platforms.length === 2 ? [] : plan.platforms[0] === "FACEBOOK" ? ["FACEBOOK_FEED"] : ["INSTAGRAM_FEED"];
 
@@ -48,8 +51,11 @@ export function campaignPlanFromStrategy(
     audienceMode: "manual",
     geoLabel: null,
     geoKey: null,
-    ageMin: plan.audience.ageMin,
-    ageMax: plan.audience.ageMax,
+    ageMin: special ? 18 : plan.audience.ageMin,
+    ageMax: special ? 65 : plan.audience.ageMax,
+    // Meta requires housing, jobs and credit ads to declare their category;
+    // the launch then widens the audience to what that category allows.
+    specialAdCategory: special,
     choosingPlacements: placements.length > 0,
     placements,
     budgetType: "DAILY",
@@ -69,7 +75,7 @@ export async function draftFromApprovedPlan(organizationId: string, userId: stri
   }
 
   const [org, intake] = await Promise.all([
-    db.organization.findUnique({ where: { id: organizationId }, select: { name: true, website: true, phone: true, defaultMessageChannel: true } }),
+    db.organization.findUnique({ where: { id: organizationId }, select: { name: true, website: true, phone: true, defaultMessageChannel: true, industry: true } }),
     db.onboardingIntake.findUnique({ where: { organizationId }, select: { differentiator: true } }),
   ]);
   if (!org) return null;

@@ -86,6 +86,10 @@ export type Guardrails = {
   maxCpaCents: number | null;
   /** The business's own rule (Business Brain → maxRadiusMiles): no audience change beyond it. */
   maxRadiusMiles?: number | null;
+  /** Where maxCpaCents came from: a limit set in Automation, or the owner's own break-even. */
+  maxCpaFrom?: "settings" | "economics" | null;
+  /** The owner's confirmed numbers behind an economics limit, to explain it in their terms. */
+  economics?: { basis: "lead" | "sale"; valueCents: number; leadToSale: number | null; breakEvenCents: number } | null;
 };
 
 export type DecisionInput = {

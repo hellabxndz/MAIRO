@@ -13,6 +13,8 @@ import { notify } from "@/lib/notifications/notify";
 
 const RECHECK_MS = 10 * 60 * 1000;
 
+const money = (cents: number) => `$${(cents / 100).toLocaleString("en-US", { maximumFractionDigits: cents % 100 === 0 ? 0 : 2, minimumFractionDigits: cents % 100 === 0 ? 0 : 2 })}`;
+
 /** The most important state among a campaign's ads. */
 const RANK: Record<AdReviewState, number> = { REJECTED: 4, WITH_ISSUES: 3, PENDING: 2, APPROVED: 1, OFF: 0 };
 
@@ -32,7 +34,8 @@ export async function syncAdReviews(organizationId: string, opts: { force?: bool
       externalAdId: true,
       extraExternalAdIds: true,
       adReviewState: true,
-      mairoCampaign: { select: { id: true, name: true } },
+      status: true,
+      mairoCampaign: { select: { id: true, name: true, status: true, totalDailyBudgetCents: true } },
     },
     take: 25,
   });
@@ -77,6 +80,24 @@ export async function syncAdReviews(organizationId: string, opts: { force?: bool
         adReviewCheckedAt: new Date(),
       },
     });
+
+    // Approved and running: the moment the owner has been waiting for since
+    // they pressed Launch. Said once per campaign.
+    if (worst.review.state === "APPROVED" && child.adReviewState !== "APPROVED" && child.mairoCampaign.status === "ACTIVE") {
+      const daily = child.mairoCampaign.totalDailyBudgetCents;
+      await notify({
+        organizationId,
+        kind: "CAMPAIGN_LIVE",
+        dedupeKey: `live:${child.mairoCampaign.id}`,
+        title: `“${child.mairoCampaign.name}” is approved and running`,
+        body: `Meta approved your ad, so it's now being shown${daily ? ` on a budget of ${money(daily)} a day` : ""}. The first few days are Meta's learning period — results move around while it finds the right people, so MAIRO won't change anything on early numbers. Leads appear on the Leads page as they come in, and MAIRO will tell you if anything needs you.`,
+        actionLabel: "Watch your campaign",
+        actionHref: `/dashboard/campaigns/${child.mairoCampaign.id}`,
+        mairoCampaignId: child.mairoCampaign.id,
+        evidence: { adIds: ids, state: "APPROVED" },
+        smsBody: `MAIRO: Meta approved "${child.mairoCampaign.name}" and it's running now. We'll text you if anything needs you.`,
+      });
+    }
 
     if (bad.length > 0) {
       rejected += 1;

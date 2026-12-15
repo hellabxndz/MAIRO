@@ -1,4 +1,5 @@
 import { fromAds } from "@/lib/leads/outcomes";
+import { parseEconomics } from "@/lib/calc/assumptions";
 import { leadFunnel, type LeadFunnel } from "@/lib/leads/outcomes";
 import { stageLabels } from "@/lib/leads/details";
 import { db } from "@/lib/db";
@@ -78,6 +79,8 @@ export type MonthlyReport = {
   bestPlatform: { platform: AdPlatform; name: string; costPerPurchaseCents: number } | null;
 
   /** A suggestion, never a total. Null when the month cannot support one. */
+  /** From the owner's own numbers; an estimate, never a confirmed sale. Null without numbers, leads or spend. */
+  profitEstimate: { leads: number; customers: number; revenueCents: number; profitAfterAdsCents: number; costPerLeadCents: number; breakEvenCplCents: number; roas: number } | null;
   recommendedNextCents: number | null;
   recommendationWhy: string;
 
@@ -149,14 +152,17 @@ function money(cents: number | null): string {
 export function recommendNext(
   spendCents: number | null,
   roas: number | null,
-  opts: { basis?: "verified" | "meta"; hold?: string | null } = {},
+  opts: { basis?: "verified" | "meta" | "estimate"; hold?: string | null } = {},
 ): { cents: number | null; why: string } {
   if (spendCents === null || spendCents <= 0) {
     return { cents: null, why: "There is no spend to base a recommendation on yet." };
   }
   // An open question about the leads themselves comes before more money.
   if (opts.hold) return { cents: spendCents, why: opts.hold };
-  const said = opts.basis === "meta" ? "Meta reports that your advertising" : "Your advertising";
+  const said =
+    opts.basis === "meta" ? "Meta reports that your advertising"
+    : opts.basis === "estimate" ? "By your own numbers (an estimate: what a customer is worth × how many enquiries become one — no sales were confirmed), your advertising"
+    : "Your advertising";
   if (roas === null) {
     return {
       cents: spendCents,
@@ -349,10 +355,33 @@ export async function monthlyReport(
     salesTracked: pixel?.status === "ACTIVE",
   });
 
-  // A confirmed return beats Meta's estimate of one.
+  // What the month likely made, from the owner's own numbers (what a
+  // customer is worth and how many enquiries become one) — an estimate, shown
+  // as one, and only when there are leads and spend to base it on.
+  const econ = parseEconomics((await db.onboardingIntake.findUnique({ where: { organizationId }, select: { economicsJson: true } }))?.economicsJson ?? null);
+  const inboxLeads = monthLeads.filter((l) => Boolean(l.mairoCampaignId) || l.source === "META_INSTANT").length;
+  const leadCount = Math.max(leads ?? 0, inboxLeads);
+  const profitEstimate =
+    econ?.basis === "lead" && spendCents && spendCents > 0 && leadCount > 0
+      ? (() => {
+          const customers = leadCount * econ.leadToSale;
+          const revenueCents = Math.round(customers * econ.jobValue * 100);
+          return {
+            leads: leadCount,
+            customers: Math.round(customers * 10) / 10,
+            revenueCents,
+            profitAfterAdsCents: Math.round(customers * econ.contributionPerJob * 100) - spendCents,
+            costPerLeadCents: Math.round(spendCents / leadCount),
+            breakEvenCplCents: Math.round(econ.breakEvenCpl * 100),
+            roas: revenueCents / spendCents,
+          };
+        })()
+      : null;
+
+  // A confirmed return beats Meta's estimate of one, and both beat the owner's arithmetic.
   const verifiedRoas = outcomes.verifiedRoas;
-  const recommendation = recommendNext(spendCents, verifiedRoas ?? roas, {
-    basis: verifiedRoas !== null ? "verified" : "meta",
+  const recommendation = recommendNext(spendCents, verifiedRoas ?? roas ?? profitEstimate?.roas ?? null, {
+    basis: verifiedRoas !== null ? "verified" : roas !== null ? "meta" : profitEstimate ? "estimate" : "meta",
     hold: qualityFinding
       ? `Your Performance Coach is looking into lead quality ("${qualityFinding.title.toLowerCase()}"), so MAIRO suggests holding the budget steady until that's understood — more budget would mostly buy more of the same leads.`
       : null,
@@ -392,6 +421,7 @@ export async function monthlyReport(
           costPerPurchaseCents: best.metrics.costPerPurchaseCents!,
         }
       : null,
+    profitEstimate,
     recommendedNextCents: recommendation.cents,
     recommendationWhy: recommendation.why,
     summary: writeSummary({
@@ -437,6 +467,17 @@ export function reportAsText(report: MonthlyReport, businessName: string): strin
     ...report.outcomes.metrics.map(figure),
     ...(report.outcomes.extra ? ["", report.outcomes.extra.title, ...report.outcomes.extra.metrics.map(figure)] : []),
     ...(report.metaProblem ? [`Meta couldn't be read: ${report.metaProblem}`] : []),
+    ...(report.profitEstimate
+      ? [
+          "",
+          "Did it make money? (ESTIMATE from your own numbers — no sales confirmed)",
+          line("Cost per lead", money(report.profitEstimate.costPerLeadCents)),
+          line("Most a lead can cost (break-even)", money(report.profitEstimate.breakEvenCplCents)),
+          line("Likely customers", String(report.profitEstimate.customers)),
+          line("Likely revenue", money(report.profitEstimate.revenueCents)),
+          line("Likely profit after advertising", money(report.profitEstimate.profitAfterAdsCents)),
+        ]
+      : []),
     "",
     "What MAIRO did",
     line("Ads running this month", String(report.creativesTested)),

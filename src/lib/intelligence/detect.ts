@@ -342,7 +342,9 @@ const nearTargetCpa: Detector = (c, { now, guardrails }) => {
       happenedAdvanced: `CPA ${usd(cpa)} (7d) vs max CPA ${usd(target)} (${Math.round((cpa / target) * 100)}% of target).`,
       whyItMatters: over ? `Every ${word} this campaign brings now costs more than you said one is worth.` : "One more expensive day would put it over.",
       recommendation: over ? "Hold the budget, and look at which ad is driving the cost before spending more." : "Watch this campaign closely before increasing its budget.",
-      reason: "It's your own limit, set in Automation — MAIRO compares against it rather than an industry average.",
+      reason: guardrails.maxCpaFrom === "economics"
+        ? "It's your own break-even, worked out from the numbers you gave MAIRO (what a customer is worth and how many leads become one) — not an industry average."
+        : "It's your own limit, set in Automation — MAIRO compares against it rather than an industry average.",
       ifApproved: "Nothing changes automatically. MAIRO won't raise this campaign's budget while it's over target.",
       evidence: [
         { label: `Cost per ${word}, this week`, value: usd(cpa), advancedLabel: "CPA (7d)" },

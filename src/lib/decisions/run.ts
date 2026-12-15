@@ -8,6 +8,7 @@ import { campaignsUnderTest } from "@/lib/experiments/store";
 import { limitProblem, mayAutoApply } from "./guardrails";
 import { ruleProblem } from "@/lib/brain/customer-rules";
 import { applyDecision } from "./apply";
+import { alertOwner } from "./alerts";
 import type { DataStatus } from "./types";
 import { purchaseDataFrom, withDataBasis } from "./data-basis";
 import { runIntelligence } from "@/lib/intelligence/run";
@@ -174,6 +175,9 @@ export async function refreshDecisions(
       }
     }
   }
+
+  // The few that are worth interrupting the owner for, if still waiting.
+  await alertOwner(organizationId, ids).catch((error) => console.error(`Owner alerts failed for ${organizationId}:`, error));
 
   // MAIRO Intelligence reads the same snapshot: every finding (not only the
   // few kept as decisions), health, the radar and the Morning Brief.

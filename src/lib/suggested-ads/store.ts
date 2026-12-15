@@ -393,7 +393,7 @@ export async function listSuggestions(organizationId: string) {
       testReason: TEST_REASON[a.angleKind as HookAngle] ?? null,
       style: STYLE_LABEL[styleFor(a.angleKind ?? "")],
       visual: visualFor(a.angleKind ?? ""),
-      headline: latest ? headlineFor(latest.hook, factsView.facts.offering) : null,
+      headline: latest ? headlineFor(latest.hook, factsView.facts.offering, { kind: a.angleKind, facts: factsView.facts }) : null,
       rank: a.rank,
       recommended: a.recommended,
       recommendedWhy: a.recommendedWhy,
@@ -564,7 +564,7 @@ export async function planFromApproval(
 
   const w = view.words;
   const base = newPlan({ service: "meta", businessName: org.name, website: org.website, offering: facts.offering || null, targetAudience: facts.customer || null, differentiator: facts.proof || null, messageChannel: org.defaultMessageChannel, timeZone: "", metaPercent: 100 });
-  const headline = headlineFor(w.hook, facts.offering);
+  const headline = headlineFor(w.hook, facts.offering, { kind: view.kind, facts });
   const plan: CampaignPlan & { suggestedApprovalId: string } = {
     ...base,
     ...visual,

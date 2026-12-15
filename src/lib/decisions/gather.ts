@@ -1,4 +1,5 @@
 import { fromAds } from "@/lib/leads/outcomes";
+import { parseEconomics } from "@/lib/calc/assumptions";
 import { db } from "@/lib/db";
 import { getAdapter } from "@/lib/ad-platforms/registry";
 import type { DateRange, PlatformMetrics } from "@/lib/ad-platforms/types";
@@ -51,21 +52,35 @@ export const DEFAULT_GUARDRAILS: Guardrails = {
 };
 
 export async function guardrailsFor(organizationId: string): Promise<Guardrails> {
-  const [s, brain] = await Promise.all([
+  const [s, brain, intake] = await Promise.all([
     db.autoOptimizeSettings.findUnique({ where: { organizationId } }),
     db.businessBrain.findUnique({ where: { organizationId }, select: { profileJson: true } }),
+    db.onboardingIntake.findUnique({ where: { organizationId }, select: { economicsJson: true } }),
   ]);
   // The business's own rules hold whatever its automation settings are.
   const { maxRadiusMiles } = customerRulesFrom(parseProfileJson(brain?.profileJson));
-  if (!s) return { ...DEFAULT_GUARDRAILS, maxRadiusMiles };
+  // The owner's own break-even (what a lead or a sale is worth to them),
+  // when they gave MAIRO their numbers: the cost ceiling the rules judge
+  // against when no limit was set in Automation. Without it MAIRO could only
+  // compare a campaign with itself, never with whether it makes money.
+  const e = parseEconomics(intake?.economicsJson ?? null);
+  const economics = e
+    ? e.basis === "lead"
+      ? { basis: "lead" as const, valueCents: Math.round(e.contributionPerJob * 100), leadToSale: e.leadToSale, breakEvenCents: Math.round(e.breakEvenCpl * 100) }
+      : { basis: "sale" as const, valueCents: Math.round(e.contribution * 100), leadToSale: null, breakEvenCents: Math.round(e.breakEvenCpa * 100) }
+    : null;
+  const fromEconomics = (max: number | null | undefined) =>
+    max ? { maxCpaCents: max, maxCpaFrom: "settings" as const } : economics ? { maxCpaCents: economics.breakEvenCents, maxCpaFrom: "economics" as const } : { maxCpaCents: null, maxCpaFrom: null };
+  if (!s) return { ...DEFAULT_GUARDRAILS, maxRadiusMiles, economics, ...fromEconomics(null) };
   return {
+    economics,
     maxRadiusMiles,
     maxDailyBudgetCents: s.maxDailyBudgetCents,
     maxDailyIncreasePercent: s.maxDailyIncreasePercent,
     maxDailyDecreasePercent: s.maxDailyDecreasePercent,
     maxBudgetShiftPercent: s.maxBudgetShiftPercent,
     minRoas: s.minRoas,
-    maxCpaCents: s.maxCpaCents,
+    ...fromEconomics(s.maxCpaCents),
   };
 }
 

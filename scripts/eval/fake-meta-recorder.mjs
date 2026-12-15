@@ -107,6 +107,7 @@ createServer(async (req, res) => {
     if (/\/act_[^/]+\/advideos$/.test(path)) return reply({ id: id("sim_vid_") });
     if (/\/leadgen_forms$/.test(path)) return reply({ id: id("sim_form_") });
     if (/\/act_[^/]+\/customaudiences$/.test(path)) return reply({ id: id("sim_aud_") });
+    if (/\/act_[^/]+\/adspixels$/.test(path)) return reply({ id: id("sim_px_") });
     return reply({ success: true });
   }
 
@@ -144,6 +145,10 @@ createServer(async (req, res) => {
   }
   if (/^\/act_[^/]+$/.test(path)) {
     return reply({ id: path.slice(1), account_id: path.slice(5), name: "Eval ad account", currency: "USD", account_status: 1, disable_reason: 0, timezone_name: "America/New_York", amount_spent: "0", spend_cap: "0", balance: "0", funding_source: "sim-fs", funding_source_details: { id: "sim-fs", type: 1, display_string: "Visa ****4242" }, is_prepay_account: false, business: { id: "sim-biz", name: "Eval business" } });
+  }
+  // Batched review read (GET /?ids=a,b&fields=effective_status,…): every ad approved and delivering.
+  if ((path === "/" || path === "") && query.ids && /effective_status/.test(fields)) {
+    return reply(Object.fromEntries(String(query.ids).split(",").map((id) => [id, { id, effective_status: "ACTIVE" }])));
   }
   if (/^\/[^/]+$/.test(path) && fields.includes("access_token")) return reply({ id: path.slice(1), access_token: "sim-page-token" });
   if (/^\/[^/]+$/.test(path) && /effective_status|review_feedback|ad_review/.test(fields)) return reply({ id: path.slice(1), effective_status: "ACTIVE", status: "ACTIVE", review_feedback: {} });

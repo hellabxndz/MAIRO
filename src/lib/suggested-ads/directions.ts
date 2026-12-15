@@ -77,6 +77,8 @@ const CTA: Record<ConfirmedFacts["goal"], string> = { sales: "Shop now", leads: 
  * for jobs that are priced one by one.
  */
 export function ctaFor(f: Pick<ConfirmedFacts, "goal" | "niche">): string {
+  // Homes aren't quoted for: a buyer or seller gets in touch.
+  if (f.niche === "real_estate" && f.goal === "leads") return "Contact us";
   if (f.niche === "saas") return f.goal === "bookings" ? "Book now" : "Sign up";
   if (f.niche === "professional") return f.goal === "bookings" ? "Book now" : "Contact us";
   if (f.niche === "education" && f.goal !== "sales") return "Sign up";
@@ -130,10 +132,9 @@ export function visualFor(kind: string): string {
   return VISUAL[kind as HookAngle] ?? "Your product or service, clearly, in good light.";
 }
 
-/** Meta's headline for the ad: the opening line when it's short enough, otherwise what you offer. Shown on the card and sent with the campaign. */
-export function headlineFor(hook: string, offering: string): string {
-  if (hook.length <= 40) return hook;
-  const text = offering.replace(/[.!]+$/, "").trim();
+/** Cut to Meta's ~40 headline characters at a whole word (and a whole clause when that keeps enough). */
+function clip(textIn: string): string {
+  const text = textIn.replace(/[.!]+$/, "").trim();
   if (text.length <= 40) return text;
   // Meta shows about 40 characters: cut at the last whole word (and before a
   // trailing comma or "and"), never mid-word like "sold o".
@@ -141,8 +142,77 @@ export function headlineFor(hook: string, offering: string): string {
   // A whole clause reads better than a half one: stop at the last comma when that keeps enough.
   const clause = cut.search(/[,;:–—][^,;:–—]*$/);
   if (clause >= 16) cut = cut.slice(0, clause);
-  cut = cut.replace(/[\s,;:–—-]+$/, "").replace(/\s+(and|or|&|with|for|to|of|the|a|an)$/i, "");
+  cut = cut.replace(/[\s,;:–—-]+$/, "").replace(/\s+(and|or|&|with|for|to|of|the|a|an|in|at|on|by|from|who|that)$/i, "");
   return cut || text.slice(0, 40);
+}
+
+/**
+ * The name of what's offered, without the list an owner often adds:
+ * "Junk removal in Miami: furniture removal, garage cleanouts…" → "Junk removal in Miami".
+ */
+export function shortOffering(offering: string): string {
+  const t = offering.replace(/[.!]+$/, "").trim();
+  const head = t.split(/\s*[:;–—]\s*|\s+-\s+/)[0].trim();
+  return head.length >= 3 ? head : t;
+}
+
+/** The list after the name, when the owner gave one ("furniture removal, garage cleanouts…"). */
+export function offeringDetail(offering: string): string {
+  const m = offering.replace(/[.!]+$/, "").match(/^[^:;–—]{3,}[:;–—]\s*(.+)$/);
+  return m ? m[1].trim() : "";
+}
+
+/** The offering without a place already named in it, so a hook can add the place once. */
+export function withoutPlace(offering: string, location: string): string {
+  const city = location.split(",")[0].trim();
+  if (!city) return offering;
+  const esc = city.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const stripped = offering.replace(new RegExp(`\\s+(in|around|across|near)\\s+${esc}\\b.*$`, "i"), "").trim();
+  return stripped.length >= 3 ? stripped : offering;
+}
+
+/** The first of a list ("Botox, dermal fillers and…" → "Botox"); a phrase without commas is kept whole. */
+const firstItem = (s: string) => (s.includes(",") ? s.split(",")[0].trim() : s.trim());
+const isList = (s: string) => s.includes(",");
+/** "Women 25-45 who prefer sustainable fashion" → "Women 25-45" when the whole won't fit a headline. */
+const whoFits = (s: string) => (s.length > 36 ? s.replace(/\s+(who|that|interested|looking|thinking|within)\b.*$/i, "") : s);
+const lowerFirst = (s: string) => (s && !/^[A-Z]{2,}/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
+
+/**
+ * Meta's headline for the ad, shown under the picture and sent with the
+ * campaign. Each kind of direction gets its own — the offer, the proof, the
+ * place — so three suggested ads don't share one headline. Without a kind:
+ * the opening line when it's short enough, otherwise what you offer.
+ */
+export function headlineFor(hook: string, offering: string, opts: { kind?: string | null; facts?: Partial<Pick<ConfirmedFacts, "offer" | "proof" | "outcome" | "customer" | "location" | "presence">> } = {}): string {
+  const f = opts.facts ?? {};
+  const short = shortOffering(offering);
+  const city = f.presence !== "online" ? (f.location ?? "").split(",")[0].trim() : "";
+  const bare = city ? withoutPlace(short, city) : short;
+  const byKind = (() => {
+    switch (opts.kind) {
+      case "offer":
+        return f.offer?.trim() ? clip(cap(f.offer)) : null;
+      case "proof":
+        return f.proof?.trim() ? clip(cap(f.proof)) : null;
+      case "outcome":
+        return f.outcome?.trim() ? clip(cap(f.outcome)) : null;
+      case "callout":
+        return f.customer?.trim() ? clip(`For ${lowerFirst(whoFits(firstItem(f.customer)))}`) : null;
+      case "local":
+        if (!city) return null;
+        return isList(bare) ? clip(`${cap(firstItem(bare))} and more in ${city}`) : clip(`Local ${lowerFirst(bare)} in ${city}`);
+      case "explain": {
+        const named = `${cap(firstItem(bare))}: what to expect`;
+        return named.length <= 40 ? named : "What to expect, step by step";
+      }
+      default:
+        return null;
+    }
+  })();
+  if (byKind) return byKind;
+  if (hook.length <= 40) return hook;
+  return clip(short);
 }
 
 /** Why each kind of direction is worth a test, in one line. */
@@ -185,13 +255,47 @@ const RECOMMEND_WHY: Partial<Record<HookAngle, string>> = {
   callout: "It speaks to the one kind of customer you want most, so the right people stop.",
 };
 
-function bodyFor(kind: HookAngle, f: ConfirmedFacts): string {
-  // Only confirmed facts, in plain sentences. No figures unless the owner gave them.
+function nextStep(f: ConfirmedFacts): string {
+  if (f.niche === "saas" || f.niche === "professional") return "";
+  if (f.goal === "bookings") return "Pick a time that suits you.";
+  if (f.goal === "sales") {
+    const site = (f.website ?? "").replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "");
+    return site ? `Shop the range at ${site}.` : "";
+  }
+  if (f.niche === "real_estate") return "Tell us what you're looking for.";
+  return "Tell us what you need to get a quote.";
+}
+
+/** Same words, give or take a plural or a capital: "Free home valuation" = "free home valuations". */
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(Boolean).map((w) => w.replace(/s$/, "")).join(" ");
+
+function bodyFor(kind: HookAngle, f: ConfirmedFacts, hook: string): string {
+  // Only confirmed facts, in plain sentences. No figures unless the owner gave
+  // them — and never a sentence the opening line (or the body) already said.
   const where = f.location && f.presence !== "online" ? ` in ${f.location}` : "";
+  const said = norm(hook);
   const lines: string[] = [];
-  if (kind !== "offer" && f.offer) lines.push(`${cap(f.offer)}.`);
-  if (kind !== "proof" && f.proof) lines.push(`${cap(f.proof)}.`);
-  if (!lines.length) lines.push(`${cap(f.offering)}${where}.`);
+  const add = (line: string) => {
+    const core = line.replace(/[.!?]+$/, "").trim();
+    const n = norm(core);
+    if (!n || said.includes(n) || lines.some((l) => norm(l).includes(n) || n.includes(norm(l)))) return false;
+    lines.push(`${cap(core)}.`);
+    return true;
+  };
+  if (kind !== "offer" && f.offer) add(f.offer);
+  if (kind !== "proof" && f.proof) add(f.proof);
+  const detail = offeringDetail(f.offering);
+  const customer = f.customer && f.customer.length <= 90 && kind !== "callout" ? `For ${lowerFirst(f.customer)}` : "";
+  // Each kind leads with a different fact, so three ads don't read the same.
+  if (kind === "local") {
+    if (customer) add(customer);
+  } else if (detail) {
+    add(`${detail}${kind === "explain" && where && !said.includes(norm(f.location)) ? where : ""}`);
+  }
+  if (!lines.length && customer) add(customer);
+  if (!lines.length) add(`${withoutPlace(shortOffering(f.offering), f.location)}${where}`);
+  const next = nextStep(f);
+  if (next) add(next);
   return lines.join(" ").replace(/\.\./g, ".");
 }
 
@@ -220,7 +324,8 @@ export function recommendedWhyFor(kind: string): string {
 export function buildDirections(f: ConfirmedFacts, opts: { exclude?: string[] } = {}): { directions: Direction[]; missing: { fact: string; gives: string }[] } {
   if (!f.offering.trim()) return { directions: [], missing: [{ fact: FACT_LABELS.offering, gives: "any direction at all — MAIRO needs to know what you're advertising" }] };
   const input: HookInput = {
-    offering: f.offering,
+    // The name of what's offered, not the owner's whole list: the list goes in the body.
+    offering: shortOffering(f.offering),
     customer: f.customer,
     location: f.presence === "online" ? "" : f.location,
     problem: f.problem,
@@ -241,7 +346,7 @@ export function buildDirections(f: ConfirmedFacts, opts: { exclude?: string[] } 
   usable.sort((a, b) => order.indexOf(a.angle) - order.indexOf(b.angle));
   const factFor: Partial<Record<keyof HookInput, keyof typeof FACT_LABELS>> = { offering: "offering", customer: "customer", location: "location", problem: "problem", outcome: "outcome", offer: "offer", proof: "proof", objection: "objection" };
   const directions: Direction[] = usable.map((h, i) => {
-    const body = bodyFor(h.angle, f);
+    const body = bodyFor(h.angle, f, h.text);
     return {
       kind: h.angle,
       title: ANGLE_LABEL[h.angle],

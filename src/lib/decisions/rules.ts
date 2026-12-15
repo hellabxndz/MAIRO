@@ -642,7 +642,147 @@ function scaleWinners(input: DecisionInput): DecisionDraft[] {
   return out;
 }
 
-const PER_CAMPAIGN: Rule[] = [notSpending, pauseLoser, creativeFatigue, landingPage, widenAudience, testVariation, testFromWinner];
+/**
+ * Costing more per result than a result is worth to the business — its own
+ * break-even (the numbers it gave MAIRO) or the ceiling it set. The one thing
+ * an advertising manager is paid to notice: a campaign that brings leads and
+ * still loses money. Proposes a smaller daily budget, within the guardrails,
+ * while the ads are fixed; never more spend.
+ */
+const overBreakEven: Rule = (c, { now, guardrails: g }) => {
+  const max = g.maxCpaCents;
+  if (!max || !pastLearning(c, now) || c.status !== "ACTIVE") return [];
+  if (c.objective !== "LEADS" && c.objective !== "SALES") return [];
+  const spend = c.week?.spendCents ?? 0;
+  const r = results(c.objective, c.week);
+  if (r === null) return [];
+  const cpr = r > 0 ? Math.round(spend / r) : null;
+  const losing = r >= 2 ? (cpr ?? 0) > max * 1.1 : r === 0 && spend >= max * 3;
+  if (!losing) return [];
+  const word = resultWord(c.objective);
+  const cut = Math.min(g.maxDailyDecreasePercent || 30, 30) / 100;
+  const to = Math.max(MIN_CAMPAIGN_DAILY_CENTS, roundDollars(c.dailyBudgetCents * (1 - cut)));
+  const canCut = c.dailyBudgetCents > 0 && to < c.dailyBudgetCents;
+  const e = g.maxCpaFrom === "economics" ? g.economics : null;
+  const worth = e
+    ? e.basis === "lead" && e.leadToSale
+      ? `A ${word} is worth about ${usd(max)} to you: ${Math.round(e.leadToSale * 100)}% of ${word}s become customers, and each customer leaves ${usd(e.valueCents)} before advertising.`
+      : `A sale leaves you ${usd(e.valueCents)} before advertising, so that's the most one can cost.`
+    : `You set ${usd(max)} as the most a ${word} may cost.`;
+  return [
+    {
+      kind: "over-break-even",
+      category: "BUDGET",
+      urgent: true,
+      mairoCampaignId: c.mairoCampaignId,
+      platform: c.platform,
+      title: `"${c.name}" is costing more per ${word} than a ${word} is worth`,
+      noticed: r > 0 ? `This week each ${word} cost ${usd(cpr!)} — the most one can cost without losing money is ${usd(max)}.` : `It spent ${usd(spend)} this week without a single ${word}; one ${word} is worth about ${usd(max)} to you.`,
+      noticedAdvanced: `CPA ${r > 0 ? usd(cpr!) : "n/a"} (7d, ${r} ${word}s, ${usd(spend)}) vs break-even ${usd(max)}${e ? " from your numbers" : " (your limit)"}.`,
+      whyItMatters: `${worth} Above that, every ${word} loses money, however good the campaign looks on Meta.`,
+      recommendation: canCut
+        ? `Lower the daily budget from ${usd(c.dailyBudgetCents)} to ${usd(to)} while the weaker ads are replaced and the form is tightened — then raise it again once ${word}s cost under ${usd(max)}.`
+        : `Hold the budget where it is and replace the weakest ad before spending more.`,
+      impact: canCut ? `About ${usd((c.dailyBudgetCents - to) * 7)} a week less spent at a loss.` : "Stops adding spend at a loss.",
+      risk: "LOW",
+      confidence: confidenceFrom(r, spend, 7),
+      evidence: [
+        { label: `Cost per ${word} (7 days)`, value: cpr !== null ? usd(cpr) : "no results", advancedLabel: "CPA (7d)" },
+        { label: `Most a ${word} can cost`, value: usd(max), advancedLabel: e ? "Break-even CPA (your numbers)" : "Max CPA (your limit)" },
+        { label: "Spent this week", value: usd(spend), advancedLabel: "Spend (7d)" },
+      ],
+      changes: canCut
+        ? [{ type: "set-budget", platform: c.platform, mairoCampaignId: c.mairoCampaignId, platformCampaignId: c.platformCampaignId, externalCampaignId: c.externalCampaignId, campaignName: c.name, fromCents: c.dailyBudgetCents, toCents: to }]
+        : [{ type: "guide", label: "Open the campaign", href: `/dashboard/campaigns/${c.mairoCampaignId}` }],
+      dedupeKey: `over-break-even:${c.platformCampaignId}:${weekKey(now)}`,
+      priority: 95,
+    },
+  ];
+};
+
+/**
+ * Most of the leads the business marked lately weren't a fit. Meta's count
+ * can't see that; the owner can. A human manager's first move: ask the form
+ * to do the filtering (a couple of qualifying questions), and stop pushing
+ * spend until the leads improve. One per account — a lead belongs to a form,
+ * not to an ad.
+ */
+const leadsNotQualified: Rule = (c, input) => {
+  if (c.objective !== "LEADS" || c.status !== "ACTIVE") return [];
+  if (leadQualityCheck(input.leadQuality) !== "poor") return [];
+  const first = input.campaigns.find((x) => x.objective === "LEADS" && x.status === "ACTIVE");
+  if (first?.mairoCampaignId !== c.mairoCampaignId) return [];
+  const q = input.leadQuality!;
+  return [
+    {
+      kind: "leads-not-qualified",
+      category: "NEEDS_ATTENTION",
+      urgent: true,
+      mairoCampaignId: c.mairoCampaignId,
+      platform: c.platform,
+      title: "Most of your recent leads weren't a fit",
+      noticed: `You marked ${q.junk} of your last ${q.marked} leads as not a fit or spam.`,
+      noticedAdvanced: `${q.junk}/${q.marked} marked leads LOST or SPAM (30 days); ${q.good} good.`,
+      whyItMatters: "A lead that can't become a customer costs the same as one that can. Cheap leads that go nowhere are the most expensive kind.",
+      recommendation: "Add two qualifying questions to your form — what the job is and when they need it — so people who aren't ready filter themselves out, and say your service area and starting price in the ad. MAIRO won't raise spend until more of your leads are good.",
+      impact: "Fewer, better leads for the same budget, and a cost per good lead you can trust.",
+      risk: "LOW",
+      confidence: q.marked >= 10 ? "HIGH" : "MEDIUM",
+      evidence: [
+        { label: "Leads you marked", value: String(q.marked) },
+        { label: "Not a fit or spam", value: String(q.junk) },
+        { label: "Good, booked or won", value: String(q.good) },
+      ],
+      changes: [{ type: "guide", label: "Edit your form's questions", href: "/dashboard/leads" }],
+      dedupeKey: `leads-not-qualified:${weekKey(input.now)}`,
+      priority: 90,
+    },
+  ];
+};
+
+/**
+ * People keep clicking, and the leads (or sales) that were arriving have
+ * stopped. Almost always something broken — the form, the page, the pixel
+ * connection — rather than the audience changing overnight. Urgent, because
+ * every day it lasts is a day's budget spent without being able to see what
+ * it bought.
+ */
+const resultsStopped: Rule = (c, { now }) => {
+  if (c.status !== "ACTIVE" || !pastLearning(c, now)) return [];
+  if (c.objective !== "LEADS" && c.objective !== "SALES") return [];
+  const before = results(c.objective, c.prior) ?? 0;
+  const lately = results(c.objective, c.recent);
+  const clicks = c.recent?.clicks ?? 0;
+  if (before < 2 || lately !== 0 || clicks < 20) return [];
+  const word = resultWord(c.objective);
+  return [
+    {
+      kind: "results-stopped",
+      category: "NEEDS_ATTENTION",
+      urgent: true,
+      mairoCampaignId: c.mairoCampaignId,
+      platform: c.platform,
+      title: `${word[0].toUpperCase()}${word.slice(1)}s from "${c.name}" have stopped arriving`,
+      noticed: `${clicks} people clicked in the last 3 days and no ${word} was recorded. The 4 days before brought ${before}.`,
+      noticedAdvanced: `0 ${word}s on ${clicks} clicks (3d) vs ${before} ${word}s (prior 4d).`,
+      whyItMatters: `When clicks carry on and ${word}s stop at once, something is usually broken — the form, the page, or the connection that reports ${word}s — and the budget is being spent without being able to see what it buys.`,
+      recommendation: `Fill in your ${c.objective === "LEADS" ? "form" : "checkout"} yourself from the ad link now. If it works, check Tracking for the connection to Meta. MAIRO won't raise spend on this campaign until ${word}s show again.`,
+      impact: "Finding a broken form or connection the same day saves the rest of the week's budget.",
+      risk: "LOW",
+      confidence: clicks >= 40 ? "HIGH" : "MEDIUM",
+      evidence: [
+        { label: "Clicks, last 3 days", value: String(clicks) },
+        { label: `${word[0].toUpperCase()}${word.slice(1)}s, last 3 days`, value: "0" },
+        { label: `${word[0].toUpperCase()}${word.slice(1)}s, 4 days before`, value: String(before) },
+      ],
+      changes: [{ type: "guide", label: c.objective === "LEADS" ? "Check your form and leads" : "Check your tracking", href: c.objective === "LEADS" ? "/dashboard/leads" : "/dashboard/tracking" }],
+      dedupeKey: `results-stopped:${c.platformCampaignId}:${weekKey(now)}`,
+      priority: 98,
+    },
+  ];
+};
+
+const PER_CAMPAIGN: Rule[] = [notSpending, resultsStopped, overBreakEven, leadsNotQualified, pauseLoser, creativeFatigue, landingPage, widenAudience, testVariation, testFromWinner];
 
 export function dataStatusOf(input: DecisionInput): DataStatus {
   const live = input.campaigns.filter((c) => c.status === "ACTIVE" || c.status === "PAUSED");

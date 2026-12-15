@@ -1,4 +1,6 @@
 import { generateObject } from "ai";
+import { playbookFor } from "@/lib/strategy/playbooks";
+import type { ConfirmedEconomics } from "@/lib/calc/assumptions";
 import { z } from "zod";
 import { agentModel } from "@/lib/ai/model";
 import {
@@ -48,7 +50,34 @@ export type StrategyInput = {
   /** Problems the analyzer found on the website, with its suggested fixes. */
   siteIssues: { issue: string; fix: string }[];
   purchaseTracking: boolean;
+  /** The owner's own numbers (setup answers or a calculator): what a lead or a sale is worth. */
+  economics?: ConfirmedEconomics | null;
 };
+
+/**
+ * What the owner's numbers mean for this plan, in their words — calculated
+ * here, never left to the model, so the figures always add up.
+ */
+export function economicsLine(i: Pick<StrategyInput, "economics" | "monthlyBudgetCents">): string | null {
+  const e = i.economics;
+  if (!e) return null;
+  const daily = dailyFromMonthly(i.monthlyBudgetCents);
+  const money = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
+  if (e.basis === "lead") {
+    const perDay = Math.round((daily / e.breakEvenCpl) * 10) / 10;
+    return `A lead is worth about ${money(e.breakEvenCpl)} to you — a ${money(e.jobValue)} job leaves ${money(e.contributionPerJob)} before ads, and about ${Math.round(e.leadToSale * 100)}% of enquiries become customers. MAIRO keeps the cost per lead under that; at ${money(daily)} a day the campaign needs about ${perDay} lead${perDay === 1 ? "" : "s"} a day to pay for itself.`;
+  }
+  return `A sale leaves you about ${money(e.contribution)} before ads, so that's the most one can cost (a return of ${e.breakEvenRoas.toFixed(2)}× breaks even). MAIRO judges the campaign against it.`;
+}
+
+/** The plan with the owner's economics written into its budget reasoning. */
+export function withEconomics(plan: StrategyContent, i: Pick<StrategyInput, "economics" | "monthlyBudgetCents">): StrategyContent {
+  const line = economicsLine(i);
+  if (!line) return plan;
+  // The plan's budget reasoning holds 400 characters; the owner's own numbers win over the general line.
+  const both = `${plan.budgetWhy} ${line}`.trim();
+  return { ...plan, budgetWhy: both.length <= 400 ? both : line.slice(0, 400) };
+}
 
 export function aiAvailable(): boolean {
   return Boolean(process.env.ANTHROPIC_API_KEY?.trim());
@@ -98,6 +127,10 @@ export function strategyFacts(i: StrategyInput): string {
   return [
     `Business: ${i.businessName}`,
     `Industry: ${i.industry || "not given"}`,
+    ...(() => {
+      const pb = playbookFor(i.industry, i.goal);
+      return pb ? [`Industry guidance (MAIRO): ${pb.audienceWhy} ${pb.creativeStrategy}${pb.policy ? ` Meta policy: ${pb.policy}` : ""}`] : [];
+    })(),
     `Goal chosen at setup: ${i.goal}`,
     `How customers respond: ${i.destination || "not given"}`,
     `Budget: about ${usd(budget)}/day (${usd(Math.round(i.monthlyBudgetCents / 100))}/month)`,
@@ -110,6 +143,7 @@ export function strategyFacts(i: StrategyInput): string {
     `Competitors: ${i.competitors || "none given"}`,
     `Notes: ${i.notes || "none"}`,
     `Purchase tracking (Meta Pixel) set up: ${i.purchaseTracking ? "yes" : "no"}`,
+    economicsLine(i) ? `The owner's economics (calculated by MAIRO, use as given): ${economicsLine(i)}` : "The owner hasn't said what a customer is worth.",
     i.brainBrief ? `What the website showed:\n${i.brainBrief}` : "The website has not been read.",
     i.siteIssues.length ? `Website problems found:\n${i.siteIssues.map((s) => `- ${s.issue} → ${s.fix}`).join("\n")}` : "",
   ].filter(Boolean).join("\n");
@@ -131,7 +165,32 @@ function goalFor(input: StrategyInput): PlanGoal {
 }
 
 /** The plan from the business's own answers, with no AI. */
+/**
+ * The plan MAIRO writes without its AI: the general plan, with the industry's
+ * playbook (lib/strategy/playbooks.ts) — its usual buyers, angles and hooks,
+ * and Meta's rules for it — when MAIRO has one for this kind of business.
+ */
 export function plainStrategy(i: StrategyInput): StrategyContent {
+  const plan = generalStrategy(i);
+  const pb = playbookFor(i.industry, i.goal);
+  if (!pb) return plan;
+  const facts = { businessName: i.businessName, offering: (i.offering || i.industry || i.businessName).slice(0, 200), location: i.location, offer: i.offer };
+  const cap = (t: string, n: number) => (t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t);
+  return {
+    ...plan,
+    audience: {
+      ...plan.audience,
+      ageMin: pb.ageMin,
+      ageMax: pb.ageMax,
+      summary: cap([i.targetAudience, pb.audienceWhy].filter(Boolean).join(". "), 400),
+    },
+    creativeStrategy: cap([pb.creativeStrategy, pb.policy].filter(Boolean).join(" "), 900),
+    concepts: pb.concepts(facts).map((c) => ({ ...c, title: cap(c.title, 80), description: cap(c.description, 300) })),
+    hooks: pb.hooks(facts).filter(Boolean).map((h) => cap(h, 160)).slice(0, 5),
+  };
+}
+
+function generalStrategy(i: StrategyInput): StrategyContent {
   const goal = goalFor(i);
   const product = (i.offering || i.industry || i.businessName).slice(0, 200);
   const type = defaultCampaignType(goal, i.destination);
@@ -188,7 +247,7 @@ function goalLabelLower(goal: PlanGoal): string {
 }
 
 export async function generateStrategy(i: StrategyInput): Promise<{ plan: StrategyContent; ai: boolean }> {
-  if (!aiAvailable()) return { plan: plainStrategy(i), ai: false };
+  if (!aiAvailable()) return { plan: withEconomics(plainStrategy(i), i), ai: false };
   try {
     const { object } = await generateObject({
       model: agentModel,
@@ -207,10 +266,10 @@ export async function generateStrategy(i: StrategyInput): Promise<{ plan: Strate
       audience: { ...object.audience, location: i.location || object.audience.location, interests: object.audience.interests.slice(0, 8) },
       offer: i.offer || object.offer,
     });
-    return { plan, ai: true };
+    return { plan: withEconomics(plan, i), ai: true };
   } catch (error) {
     console.error("Strategy AI failed:", error);
-    return { plan: plainStrategy(i), ai: false };
+    return { plan: withEconomics(plainStrategy(i), i), ai: false };
   }
 }
 

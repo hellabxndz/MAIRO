@@ -42,6 +42,8 @@ export type PlanCreative = {
   picture: { assetId: string; url: string } | null;
   /** A picture for this direction is being made right now. */
   making: boolean;
+  /** Meta's headline for this ad — each suggested ad has its own. */
+  headline: string;
 };
 
 export type PlanCreatives =
@@ -72,6 +74,7 @@ async function view(organizationId: string): Promise<PlanCreative[]> {
       cta: d.words?.cta ?? "",
       picture: ready ? { assetId: ready.assetId, url: ready.url! } : null,
       making: d.images.some((i) => i.state === "making"),
+      headline: d.headline ?? "",
     };
   });
 }
@@ -171,7 +174,7 @@ export async function choosePlanCreativeAction(angleId: string): Promise<UsedCre
     assetId: creative.picture.assetId,
     imageUrl: creative.picture.url,
     primaryText: [creative.hook, creative.body].filter(Boolean).join("\n\n"),
-    headline: headlineFor(creative.hook, facts.offering),
+    headline: creative.headline || headlineFor(creative.hook, facts.offering),
     cta: ctaTypeFor(creative.cta),
     angle: creative.title,
   };

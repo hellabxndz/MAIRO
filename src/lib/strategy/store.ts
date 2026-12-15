@@ -112,6 +112,7 @@ export async function strategyInputFor(organizationId: string): Promise<Strategy
     competitors: intake.competitors,
     // The owner's own break-even, when they chose to use one, so the plan's budget reasoning can respect it.
     notes: [intake.notes, economicsNote(intake.economicsJson)].filter(Boolean).join("\n\n") || null,
+    economics: parseEconomics(intake.economicsJson),
     offering: intake.offering,
     offer: intake.currentOffer,
     // The service area with how far they travel, when they said; "Not sure"

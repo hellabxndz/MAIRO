@@ -151,6 +151,22 @@ async function main() {
       assert.ok(STYLE_LABEL[styleFor(d.kind)]);
     }
   });
+  await check("each suggested ad has its own headline, and the body never repeats the opening line", () => {
+    const junk: ConfirmedFacts = { ...FULL, offering: "Junk removal in Miami: furniture removal, appliance removal and garage cleanouts", location: "Miami, Florida", presence: "local", offer: "", proof: "", outcome: "", objection: "", customer: "Homeowners and landlords", problem: "Old furniture that's hard to get rid of", avoid: [] };
+    const { directions } = buildDirections(junk);
+    assert.equal(directions.length, 3);
+    const heads = directions.map((d) => headlineFor(d.hook, junk.offering, { kind: d.kind, facts: junk }));
+    assert.equal(new Set(heads).size, 3, heads.join(" | "));
+    for (const h of heads) assert.ok(h.length <= 40 && !/\s(in|and|of)$/.test(h), h);
+    for (const d of directions) {
+      assert.ok(d.body.trim().length > 0, `${d.kind} has a body`);
+      assert.ok(!d.body.includes(d.hook.replace(/[.?!]+$/, "")), `${d.kind}: body repeats the hook`);
+      assert.ok(!/Miami.*Miami, Florida|in Miami in Miami/.test(d.hook), `place said once: ${d.hook}`);
+    }
+    assert.equal(new Set(directions.map((d) => d.body)).size, 3, "three different bodies");
+    // A homes business is contacted, not quoted.
+    assert.equal(buildDirections({ ...junk, niche: "real_estate" }).directions[0].cta, "Contact us");
+  });
   await check("the headline is the opening line when it fits, otherwise what you offer — the same one the campaign gets", () => {
     assert.equal(headlineFor("Leak under the sink?", "Plumbing"), "Leak under the sink?");
     assert.equal(headlineFor("A".repeat(41), "Emergency plumbing repairs."), "Emergency plumbing repairs");

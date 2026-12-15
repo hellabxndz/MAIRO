@@ -5,6 +5,7 @@ import { supportsDestination } from "@/lib/campaigns/objectives";
 import type { LandingProbe } from "@/lib/campaigns/landing-probe";
 import { checkCopy, maxTestAds, unsupportedNumbers } from "@/lib/campaigns/ad-copy";
 import { hasOwnWords, runningCopy } from "@/lib/campaigns/plan";
+import { playbookFor, specialCategoryFor } from "@/lib/strategy/playbooks";
 
 // The checks run before a campaign is built. Each one is a rule MAIRO can
 // actually verify from the plan and the account, not a score. Blocking issues
@@ -37,6 +38,8 @@ export type ReviewFacts = {
   /** An approved picture exists to build a generated ad from. */
   hasApprovedCreative: boolean;
   landing: LandingProbe | null;
+  /** What the business does, as the account records it — picks the industry rules. */
+  industry?: string | null;
 };
 
 export function reviewStatus(findings: Finding[]): ReviewStatus {
@@ -116,6 +119,14 @@ export function reviewFindings(plan: CampaignPlan, facts: ReviewFacts, now: Date
     add({ id: "political", severity: "blocking", area: "Audience", title: "Political ads need Meta's authorization", detail: "Ads about social issues, elections or politics require Meta's ad authorization and a \"Paid for by\" disclaimer, which MAIRO doesn't set up yet.", fix: "audience" });
   } else if (plan.specialAdCategory) {
     add({ id: "special-category", severity: "recommendation", area: "Audience", title: "Special category rules applied", detail: "Meta doesn't allow ads about housing, jobs or credit to target by age or gender, or within less than 15 miles, so MAIRO has widened the audience to match.", fix: "audience" });
+  }
+  const required = specialCategoryFor(facts.industry ?? null);
+  if (usesMeta && required && plan.specialAdCategory !== required) {
+    add({ id: "special-category-missing", severity: "blocking", area: "Audience", title: `Meta requires ${required === "HOUSING" ? "housing" : required.toLowerCase()} ads to be declared`, detail: `${required === "HOUSING" ? "Ads for homes, rentals and real estate services" : "Ads like this"} must run in Meta's special ad category, which limits targeting (no age or gender, at least a 15-mile area). Meta rejects ads that skip it and can restrict the ad account. Choose it under Audience → special category; MAIRO then widens the audience to match.`, fix: "audience" });
+  }
+  const pb = playbookFor(facts.industry ?? null);
+  if (usesMeta && pb?.policy && !required) {
+    add({ id: "industry-policy", severity: "recommendation", area: "Advertisement", title: "Meta has extra rules for this kind of business", detail: pb.policy, fix: "ad" });
   }
   const local = plan.promotes === "SERVICE" || plan.destinationType === "PHONE_CALL";
   if (plan.audienceMode === "manual" && local && !plan.geoKey) {

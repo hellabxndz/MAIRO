@@ -1,5 +1,6 @@
 "use server";
 
+import { readStartEconomics, startEconomics } from "@/lib/onboarding/start-economics";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
@@ -68,7 +69,10 @@ export async function startFromPlanAction(_prev: StartState, formData: FormData)
       customerLocation: plan.facts.location.slice(0, 120) || undefined,
     });
     if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check your answers." };
-    const r = await writeIntake(organizationId, parsed.data);
+    // The owner's own numbers, when they gave them: what a customer (or a
+    // sale) is worth, so every later check can ask "does this make money?".
+    const economics = startEconomics(readStartEconomics(formData, goal === "SALES" ? "sale" : "lead"));
+    const r = await writeIntake(organizationId, parsed.data, economics);
     if (!r.ok) return { error: r.error };
     // From here this business needs a subscription before MAIRO executes anything paid.
     if (!r.parentId) await db.organization.update({ where: { id: organizationId }, data: { paymentRequired: true } });

@@ -45,7 +45,7 @@ export type CampaignReview = {
 export async function reviewCampaign(organizationId: string, plan: CampaignPlan): Promise<CampaignReview> {
   const url = plan.destinationType === "WEBSITE" ? normalizeUrl(plan.destinationValue) : null;
 
-  const [connections, metaAccount, pixel, creative, billing, landing] = await Promise.all([
+  const [connections, metaAccount, pixel, creative, billing, landing, org] = await Promise.all([
     connectionSummaries(organizationId),
     db.metaAdAccount.findUnique({ where: { organizationId }, select: { pageId: true } }),
     db.trackingPixel.findUnique({
@@ -57,6 +57,7 @@ export async function reviewCampaign(organizationId: string, plan: CampaignPlan)
     }),
     fetchMetaBillingStatus(organizationId),
     url ? probeLandingPage(url) : Promise.resolve(null),
+    db.organization.findUnique({ where: { id: organizationId }, select: { industry: true } }),
   ]);
 
   const facts: ReviewFacts = {
@@ -67,6 +68,7 @@ export async function reviewCampaign(organizationId: string, plan: CampaignPlan)
     metaPixelActive: pixel ? canOptimizeTowards(pixel.status) : false,
     hasApprovedCreative: creative > 0,
     landing,
+    industry: org?.industry ?? null,
   };
 
   const findings = reviewFindings(plan, facts);

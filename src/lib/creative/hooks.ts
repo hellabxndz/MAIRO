@@ -115,7 +115,7 @@ const TEMPLATES: Record<HookAngle, Template[]> = {
     { needs: ["moment"], make: (i) => `${cap(i.moment)} is when people call us. ${cap(i.offering)}${i.location ? ` in ${i.location}` : ""}.` },
   ],
   explain: [
-    { needs: [], make: (i) => `How ${lower(i.offering)} works — in plain words.` },
+    { needs: [], make: (i) => `What to expect from ${lower(i.offering)} — in plain words.` },
     { needs: [], make: (i) => `What actually happens when you book ${lower(i.offering)}.` },
   ],
 };
@@ -137,6 +137,13 @@ export function generateHooks(input: HookInput, variant = 0): HookSet {
     objection: t(input.objection),
     moment: t(input.moment),
   };
+  // "Junk removal in Miami" with location "Miami, Florida": the templates add
+  // the place, so it isn't said twice ("…in Miami in Miami, Florida").
+  if (i.location && i.offering) {
+    const city = i.location.split(",")[0].trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const stripped = city ? i.offering.replace(new RegExp(`\\s+(in|around|across|near)\\s+${city}\\b.*$`, "i"), "").trim() : i.offering;
+    if (stripped.length >= 3) i.offering = stripped;
+  }
   const hooks: Hook[] = [];
   const skipped: HookSet["skipped"] = [];
   if (!i.offering) return { hooks, skipped: ANGLES.map((angle) => ({ angle, missing: ["offering"] })) };

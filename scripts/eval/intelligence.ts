@@ -12,6 +12,7 @@
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { ownerEconomics } from "./owner-answers";
 
 type Scenario = {
   id: string; businessName: string; industry: string; businessType: string;
@@ -76,20 +77,22 @@ async function main() {
   save("01-free-plan", { label: "Free plan: MAIRO's deterministic preview (buildPreview) and the AI plan route (/api/tools/ad-plan) exactly as returned", input: facts, questionsMairoAsks: questions, preview, freePlanRoute: freePlan, aiCalls: await aiLog() });
 
   // --- 2. The strategy MAIRO writes after sign-up (generateStrategy) ---
-  // Only what MAIRO's onboarding collects: it has no question for the average
-  // sale or the margin, so they are NOT passed (that gap is itself a finding).
+  // Only what MAIRO's onboarding collects — now including the owner's answers
+  // to "What a customer is worth" (job value, margin, how many enquiries pay),
+  // turned into economics by MAIRO's own calculator.
   await aiReset();
+  const economics = ownerEconomics(s);
   const strategyInput = {
     businessName: s.businessName, industry: s.industry, goal: s.goal, monthlyBudgetCents: s.monthlyBudgetUsd * 100,
     destination: s.destination, website: s.website, targetAudience: s.customer, brandVoice: null, competitors: null,
     notes: null, offering: s.offering, offer: s.offer || null, location: s.location.label, brainBrief: null, siteIssues: [],
-    purchaseTracking: false,
+    purchaseTracking: false, economics,
   };
   const strategy = await generateStrategy(strategyInput);
-  save("02-strategy", { label: strategy.ai ? "Strategy written by MAIRO's AI (real model output)" : "AI unavailable → MAIRO's production fallback (plainStrategy) — this is what a customer sees when the AI is down", input: strategyInput, inputsNotCollectedByOnboarding: { averageTransactionUsd: s.averageTransactionUsd, marginPercent: s.marginPercent, services: s.services, contactMethods: s.contactMethods }, output: strategy, aiCalls: await aiLog() });
+  save("02-strategy", { label: strategy.ai ? "Strategy written by MAIRO's AI (real model output)" : "AI unavailable → MAIRO's production fallback (plainStrategy) — this is what a customer sees when the AI is down", input: strategyInput, ownerAnswers: { averageTransactionUsd: s.averageTransactionUsd, marginPercent: s.marginPercent, economics }, inputsNotCollectedByOnboarding: { services: s.services, contactMethods: s.contactMethods }, output: strategy, aiCalls: await aiLog() });
 
   // --- 3. The campaign it becomes (campaignPlanFromStrategy) + the customer's own audience answers ---
-  const fromStrategy = campaignPlanFromStrategy(strategy.plan, { name: s.businessName, website: s.website, phone: s.phone, defaultMessageChannel: "MESSENGER" }, { differentiator: null });
+  const fromStrategy = campaignPlanFromStrategy(strategy.plan, { name: s.businessName, website: s.website, phone: s.phone, defaultMessageChannel: "MESSENGER", industry: s.industry }, { differentiator: null });
   const customerAnswers = {
     geoLabel: s.location.city ? `${s.location.city}, ${s.location.region}` : "United States",
     geoKey: s.location.city ? "2421836" : "US", // SIMULATED location key: not looked up on Meta
@@ -99,7 +102,7 @@ async function main() {
     adChoice: "later" as const,
   };
   const plan = { ...fromStrategy, ...customerAnswers } as typeof fromStrategy;
-  const reviewFacts = { metaConnected: true, pageChosen: true, funding: "funded" as const, currency: "USD", metaPixelActive: s.destination === "WEBSITE" && s.goal === "SALES", hasApprovedCreative: false, landing: null };
+  const reviewFacts = { metaConnected: true, pageChosen: true, funding: "funded" as const, currency: "USD", metaPixelActive: s.destination === "WEBSITE" && s.goal === "SALES", hasApprovedCreative: false, landing: null, industry: s.industry };
   const findings = reviewFindings(plan, reviewFacts);
   const form = planFormEntries(plan, { draftId: null });
   save("03-campaign-plan", {

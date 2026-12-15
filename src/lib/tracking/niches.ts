@@ -223,6 +223,9 @@ export const NICHES: Niche[] = [
       "roofing", "roofer", "builder", "construction", "landscaping", "gardening",
       "cleaning", "pest control", "locksmith", "handyman", "painter",
       "decorator", "removals", "flooring", "glazing", "driveway",
+      "junk removal", "junk", "hauling", "rubbish removal", "removal", "moving", "movers", "lawn", "lawn care",
+      "landscape", "roof", "gutter", "pressure washing", "power washing", "pool", "garage door", "solar",
+      "pest", "tree service", "fencing", "remodel", "renovation", "carpet cleaning", "window cleaning", "air conditioning",
     ],
     summary:
       "The job is won on the phone. Tapping the number is the conversion — there is nothing else to measure.",
@@ -251,7 +254,7 @@ export const NICHES: Niche[] = [
     id: "beauty",
     label: "Salon, barber or spa",
     keywords: [
-      "salon", "barber", "hair", "beauty", "spa", "nails", "nail", "lashes",
+      "salon", "barber", "hair", "beauty", "spa", "med spa", "medspa", "medical spa", "botox", "fillers", "laser hair", "nails", "nail", "lashes",
       "brows", "massage", "tattoo", "waxing", "tanning",
     ],
     summary: "Bookings, and the walk-ins that start as a phone call.",
@@ -496,9 +499,20 @@ export function classifyNiche(industry: string | null | undefined, goal?: AdGoal
   const text = (industry ?? "").toLowerCase().trim();
 
   if (text.length > 0) {
+    // A niche's own id or label, as stored by the signup's business-type
+    // choice ("home_services", "Trades and home services").
+    const direct = NICHES.find((n) => n.id === text || n.label.toLowerCase() === text);
+    if (direct) return direct;
+    // The most specific keyword wins, not the first niche listed: "real
+    // estate agency" is property ("real estate"), not professional services
+    // ("agency"); "med spa" is a spa treatment, not a medical practice.
+    let best: { niche: Niche; length: number } | null = null;
     for (const niche of NICHES) {
-      if (niche.keywords.some((k) => mentions(text, k))) return niche;
+      for (const k of niche.keywords) {
+        if (mentions(text, k) && (!best || k.length > best.length)) best = { niche, length: k.length };
+      }
     }
+    if (best) return best.niche;
   }
 
   // Nothing matched. The advertising goal is a weaker signal than the industry

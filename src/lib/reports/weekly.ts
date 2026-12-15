@@ -390,11 +390,23 @@ export function newShareToken(): string {
   return randomBytes(18).toString("base64url");
 }
 
+/**
+ * The week in one line, in the business's own result: tracked sales when
+ * there were any, otherwise what the money bought — leads and their cost for a
+ * business that runs on enquiries (where "$0 in tracked sales" says nothing).
+ */
+export function weeklyHeadline(c: WeeklyReportData["glance"]["current"], word: string): string {
+  if (c.revenueCents) return `${usd(c.revenueCents, true)} in tracked sales${c.roas !== null ? `, ${c.roas.toFixed(1)}x ROAS` : ""}.`;
+  const spent = c.spendCents ? usd(c.spendCents, true) : null;
+  if (c.results !== null && spent) return `${c.results} ${word}${c.results === 1 ? "" : "s"} from ${spent} spent${c.costPerResultCents !== null && c.results > 0 ? ` (${usd(c.costPerResultCents, true)} each)` : ""}.`;
+  return spent ? `${spent} spent.` : "Nothing spent this week.";
+}
+
 /** Tells the business the report is ready, the ways it asked to be told. */
 async function deliver(organizationId: string, reportId: string, data: WeeklyReportData, inApp: boolean): Promise<void> {
   const c = data.glance.current;
   const actions = data.attention.length;
-  const body = `${data.period.label}: ${usd(c.revenueCents, true)} in tracked sales${c.roas !== null ? `, ${c.roas.toFixed(1)}x ROAS` : ""}. ${actions ? `${actions} thing${actions === 1 ? "" : "s"} need${actions === 1 ? "s" : ""} your attention.` : "No major issues this week."}`;
+  const body = `${data.period.label}: ${weeklyHeadline(c, data.resultWord)} ${actions ? `${actions} thing${actions === 1 ? "" : "s"} need${actions === 1 ? "s" : ""} your attention.` : "No major issues this week."}`;
   const smsBody = `Your MAIRO weekly report is ready. ${body}`;
   if (inApp) {
     await notify({

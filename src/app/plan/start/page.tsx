@@ -162,7 +162,7 @@ export default async function StartPage() {
               </div>
             ))}
           </dl>
-          <ConfirmSetupForm options={destinationsForStart(goal)} suggested={suggestedDestination(plan)} hasWebsite={Boolean(plan.inputs.website)} />
+          <ConfirmSetupForm options={destinationsForStart(goal)} suggested={suggestedDestination(plan)} hasWebsite={Boolean(plan.inputs.website)} basis={goal === "SALES" ? "sale" : "lead"} />
           <p className="mt-5 text-[12.5px] text-white/50">
             Something wrong? <Link href="/onboarding?full=1" className="text-white/75 underline underline-offset-4 hover:text-white">Answer the full setup instead</Link>.
           </p>

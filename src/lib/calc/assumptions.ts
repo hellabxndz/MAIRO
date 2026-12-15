@@ -131,6 +131,7 @@ export function economicsFacts(e: ConfirmedEconomics): { label: string; value: s
 export const TOOL_NAME: Record<string, string> = {
   "break-even-roas": "break-even ROAS calculator",
   "service-lead-economics": "cost-per-lead calculator",
+  "setup-answers": "setup answers",
 };
 
 /** Whether the numbers fit the plan's goal: sales numbers for a sales plan, lead numbers for a leads plan. */

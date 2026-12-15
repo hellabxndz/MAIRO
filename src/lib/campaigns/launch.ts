@@ -192,7 +192,11 @@ export async function createMairoCampaign(
   const metaFeatures = input.allocations.some((a) => a.platform === "META")
     ? featuresForCampaign({
         goal: input.objective,
-        hasConversionTracking: Boolean(await conversionTargetFor(input.organizationId, "META").catch(() => null)),
+        hasConversionTracking: Boolean(
+          await conversionTargetFor(input.organizationId, "META", {
+            hostedLeadForm: input.objective === "LEADS" && input.destination?.type === "LEAD_FORM" && input.destination?.delivery !== "META_NATIVE",
+          }).catch(() => null),
+        ),
         instantForm: input.destination?.type === "LEAD_FORM" && input.destination?.delivery === "META_NATIVE",
         destination: input.destination?.type ?? null,
         channel: input.destination?.channel ?? null,
@@ -344,7 +348,7 @@ export async function launchOne(input: {
   // Looked up before the campaign is created, not after. The objective sent to
   // the network depends on whether there is anything to optimize towards, and
   // an objective cannot be changed once the campaign exists.
-  const conversion = await conversionTargetFor(input.organizationId, input.platform);
+  const conversion = await conversionTargetFor(input.organizationId, input.platform, { mairoCampaignId: input.mairoCampaignId });
 
   // Resolved before the campaign, not only before the ad set. An instant form
   // is a lead objective whatever the customer's goal said, and an objective
@@ -535,7 +539,7 @@ async function buildDeliverable(input: {
   // What this business can honestly optimize towards. A pixel is what makes
   // "optimize for purchases" mean anything; without one the adapter falls back
   // to clicks and says so here rather than silently under-delivering.
-  const conversion = await conversionTargetFor(input.organizationId, input.platform);
+  const conversion = await conversionTargetFor(input.organizationId, input.platform, { mairoCampaignId: input.mairoCampaignId });
 
   // Asked for, not inferred — and resolved before the ad set rather than just
   // before the ad, because a click-to-message ad is a property of the ad set
@@ -878,12 +882,26 @@ async function adInputFor(
  */
 async function conversionTargetFor(
   organizationId: string,
-  platform: AdPlatform
+  platform: AdPlatform,
+  campaign: { mairoCampaignId?: string | null; hostedLeadForm?: boolean } = {}
 ): Promise<{ pixelId: string; event: string } | null> {
-  const pixel = await db.trackingPixel.findUnique({
+  // A lead campaign on MAIRO's own hosted form is the one case where MAIRO
+  // itself is the event source: every submission is sent to the business's
+  // pixel as a "Lead" through the Conversions API, with the ad's click id
+  // (lib/leads/report.ts). So it optimizes for leads from the first day — it
+  // needs a pixel to send them to, not a website that has already fired one.
+  // Without this, every lead business without a website pixel (the usual
+  // small business) ran a traffic campaign buying clicks.
+  const hosted = platform === "META" && (campaign.hostedLeadForm ?? (await isHostedLeadCampaign(campaign.mairoCampaignId)));
+  let pixel = await db.trackingPixel.findUnique({
     where: { organizationId_platform: { organizationId, platform } },
   });
+  if (!pixel && hosted) {
+    await ensureLeadPixel(organizationId);
+    pixel = await db.trackingPixel.findUnique({ where: { organizationId_platform: { organizationId, platform } } });
+  }
   if (!pixel) return null;
+  if (hosted && pixel.status !== "ERROR") return { pixelId: pixel.externalPixelId, event: "Lead" };
 
   // Existing is not the same as working, and the difference decides whether
   // the campaign delivers. A pixel row means MAIRO created one on the ad
@@ -910,6 +928,31 @@ async function conversionTargetFor(
     pixelId: pixel.externalPixelId,
     event: action.metaEvent,
   };
+}
+
+/** A LEADS campaign that sends people to MAIRO's hosted form (not Meta's instant form). */
+async function isHostedLeadCampaign(mairoCampaignId: string | null | undefined): Promise<boolean> {
+  if (!mairoCampaignId) return false;
+  const c = await db.mairoCampaign.findUnique({ where: { id: mairoCampaignId }, select: { objective: true, destinationType: true, leadFormDelivery: true } });
+  return c?.objective === "LEADS" && c.destinationType === "LEAD_FORM" && c.leadFormDelivery !== "META_NATIVE";
+}
+
+/**
+ * The business's pixel for its form's leads: its best existing one (keeping
+ * its history), else a new one in its ad account — the same as "Set up my
+ * pixel" on the Tracking page, done at launch because the hosted form can't
+ * report a lead anywhere without one. Never throws; no pixel means the
+ * campaign falls back to traffic and the review has already said so.
+ */
+async function ensureLeadPixel(organizationId: string): Promise<void> {
+  try {
+    const owner = await db.organizationMember.findFirst({ where: { organizationId, role: "OWNER" }, select: { userId: true } });
+    if (!owner) return;
+    const { quickSetupPixel } = await import("@/lib/tracking/setup");
+    await quickSetupPixel(organizationId, owner.userId);
+  } catch (error) {
+    console.error("Setting up the lead pixel failed:", error instanceof Error ? error.message : "unknown");
+  }
 }
 
 /**
