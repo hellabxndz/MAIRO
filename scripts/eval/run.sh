@@ -39,7 +39,10 @@ start() { # name port command...
 start ai 12117 node scripts/eval/ai-recorder.mjs 12117
 start meta 12118 node scripts/eval/fake-meta-recorder.mjs 12118
 start blob 12113 node scripts/e2e/fake-blob.mjs 12113
-if ! up http://localhost:3200/; then
+if up http://localhost:3200/; then
+  # Reusing a server started earlier: it serves whatever was built then.
+  echo "Note: reusing the app already running on :3200 — stop it first if you rebuilt since (pkill -f next-server)." >&2
+else
   [ -d .next ] || npx next build > "$LOGS/build.log" 2>&1
   AUTH_TRUST_HOST=true ANTHROPIC_BASE_URL=http://localhost:12117/v1 META_FAKE_GRAPH=http://localhost:12118 META_APP_ID=123456 META_APP_SECRET=eval \
   BLOB_READ_WRITE_TOKEN=vercel_blob_rw_fakestore_e2e VERCEL_BLOB_API_URL=http://localhost:12113 \

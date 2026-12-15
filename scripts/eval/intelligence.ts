@@ -124,7 +124,7 @@ async function main() {
   const built = buildDirections(confirmed);
   const directions = built.directions.map((d) => ({
     ...d,
-    headline: headlineFor(d.hook, s.offering),
+    headline: headlineFor(d.hook, s.offering, { kind: d.kind, facts: confirmed }), // as the Suggested Ads page computes it
     ctaType: ctaTypeFor(d.cta),
     imagePrompt: imagePromptFor({ kind: d.kind, hook: d.hook }, confirmed),
   }));
