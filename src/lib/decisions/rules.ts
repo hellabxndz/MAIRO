@@ -794,8 +794,12 @@ const resultsStopped: Rule = (c, { now }) => {
       noticedAdvanced: sudden
         ? `0 ${word}s on ${clicks} clicks (3d) vs ${before} ${word}s (prior 4d).`
         : `0 ${word}s on ${clicks} clicks (7d); baseline ${baseResults}/${baseClicks} clicks (21d) → ${expected.toFixed(1)} expected.`,
-      whyItMatters: `When clicks carry on and ${word}s stop at once, something is usually broken — the form, the page, or the connection that reports ${word}s — and the budget is being spent without being able to see what it buys.`,
-      recommendation: `Fill in your ${c.objective === "LEADS" ? "form" : "checkout"} yourself from the ad link now. If it works, check Tracking for the connection to Meta. MAIRO won't raise spend on this campaign until ${word}s show again.`,
+      whyItMatters: c.destinationType === "PHONE_CALL"
+        ? "When people keep tapping and the calls stop, the number, the line or the Page's call settings are usually the problem — and the budget keeps paying for taps that can't reach you."
+        : `When clicks carry on and ${word}s stop at once, something is usually broken — the form, the page, or the connection that reports ${word}s — and the budget is being spent without being able to see what it buys.`,
+      recommendation: c.destinationType === "PHONE_CALL"
+        ? `Ring the number on your ad yourself now and check it gets through — and that your Facebook Page's opening hours are right, since Meta shows call ads when you say you answer. MAIRO won't raise spend on this campaign until calls come in again.`
+        : `Fill in your ${c.objective === "LEADS" ? "form" : "checkout"} yourself from the ad link now. If it works, check Tracking for the connection to Meta. MAIRO won't raise spend on this campaign until ${word}s show again.`,
       impact: "Finding a broken form or connection the same day saves the rest of the week's budget.",
       risk: "LOW",
       confidence: sudden ? (clicks >= 40 ? "HIGH" : "MEDIUM") : expected >= 4 ? "HIGH" : "MEDIUM",
@@ -810,7 +814,11 @@ const resultsStopped: Rule = (c, { now }) => {
             { label: `${cap}, last 7 days`, value: "0" },
             { label: `${cap} expected at the usual rate`, value: String(Math.round(expected)) },
           ],
-      changes: [{ type: "guide", label: c.objective === "LEADS" ? "Check your form and leads" : "Check your tracking", href: c.objective === "LEADS" ? "/dashboard/leads" : "/dashboard/tracking" }],
+      changes: [
+        c.destinationType === "PHONE_CALL"
+          ? { type: "guide", label: "Open the campaign", href: `/dashboard/campaigns/${c.mairoCampaignId}` }
+          : { type: "guide", label: c.objective === "LEADS" ? "Check your form and leads" : "Check your tracking", href: c.objective === "LEADS" ? "/dashboard/leads" : "/dashboard/tracking" },
+      ],
       dedupeKey: `results-stopped:${c.platformCampaignId}:${weekKey(now)}`,
       priority: 98,
     },

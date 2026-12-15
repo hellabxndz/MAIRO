@@ -46,12 +46,22 @@ const campaignObjectives: Record<AdGoal, Capability<string>> = {
  */
 const objectiveRules = {
   instantFormGoal: "LEADS" as AdGoal,
+  /**
+   * A call ad on a leads goal stays a leads campaign whatever the pixel says:
+   * the call is the result, Meta counts it itself, and nothing offsite is
+   * tracked. Meta's objective mapping: OUTCOME_LEADS + PHONE_CALL +
+   * QUALITY_CALL, promoted object page_id
+   * (developers.facebook.com/docs/marketing-api/reference/ad-campaign-group#odax-mapping).
+   */
+  callGoals: ["LEADS"] as AdGoal[],
   withoutTracking: { SALES: "TRAFFIC", LEADS: "TRAFFIC" } as Partial<Record<AdGoal, AdGoal>>,
 };
 
 /** Ad set optimization goals by MAIRO goal, and the condition that picks each. */
 const optimizationGoals = {
   instantForm: { value: "LEAD_GENERATION", featureKey: "optimization.lead_generation" },
+  /** "Optimize for people who are likely to call the advertiser" (Meta's call ads guide). */
+  call: { value: "QUALITY_CALL", featureKey: "optimization.quality_call" },
   byGoal: {
     ENGAGEMENT: {
       message: { value: "CONVERSATIONS", featureKey: "optimization.conversations" },
@@ -93,6 +103,8 @@ const messageChannels: Record<MessageChannel, { destinationType: string; cta: st
 const destinationTypes = {
   onPost: { value: "ON_POST", featureKey: "destination.on_post" },
   instantForm: { value: "ON_AD", featureKey: "lead_forms.instant_forms" },
+  /** A call ad: the button phones the business (Meta's call ads guide, Step 2). */
+  phoneCall: { value: "PHONE_CALL", featureKey: "destination.phone_call" },
 };
 
 /** Targeting rules Meta enforces that MAIRO must state rather than inherit. */
@@ -154,6 +166,12 @@ const insightActions = {
   leads: ["lead", "onsite_conversion.lead_grouped", "offsite_conversion.fb_pixel_lead"],
   bookings: ["schedule_total", "omni_schedule", "offsite_conversion.fb_pixel_schedule"],
   contacts: ["contact_total", "onsite_conversion.messaging_conversation_started_7d", "click_to_call_native_call_placed"],
+  /**
+   * Calls from a call ad, most certain first: calls placed (select countries),
+   * else Meta's estimate of confirmed call clicks
+   * (developers.facebook.com/docs/marketing-api/reference/ads-action-stats).
+   */
+  calls: ["click_to_call_native_call_placed", "click_to_call_call_confirm"],
   landingPageViews: ["landing_page_view", "omni_landing_page_view"],
   videoViews: ["video_view"],
   engagement: ["post_engagement"],
@@ -178,15 +196,22 @@ export const metaCapabilities = {
 // --- Reading it --------------------------------------------------------------------
 
 /** The Meta objective for a goal, degraded to what the account can measure. */
-export function objectiveCapability(goal: AdGoal, hasConversionTracking = true, usesInstantForm = false): Capability<string> {
+export function objectiveCapability(goal: AdGoal, hasConversionTracking = true, usesInstantForm = false, usesCalls = false): Capability<string> {
   if (usesInstantForm) return campaignObjectives[objectiveRules.instantFormGoal];
+  if (usesCalls && objectiveRules.callGoals.includes(goal)) return campaignObjectives[goal];
   const degraded = !hasConversionTracking ? objectiveRules.withoutTracking[goal] : undefined;
   return campaignObjectives[degraded ?? goal];
+}
+
+/** A call ad that Meta optimizes for calls: a leads goal whose button phones the business. */
+export function isCallAd(goal: AdGoal, destination?: string | null): boolean {
+  return destination === "PHONE_CALL" && objectiveRules.callGoals.includes(goal);
 }
 
 /** The ad set optimization goal for a goal and what the ad set can track. */
 export function optimizationCapability(goal: AdGoal, opts: { hasPixel: boolean; instantForm?: boolean; destination?: string }): Capability<string> {
   if (opts.instantForm) return optimizationGoals.instantForm;
+  if (isCallAd(goal, opts.destination)) return optimizationGoals.call;
   const g = optimizationGoals.byGoal[goal];
   if (opts.destination === "DIRECT_MESSAGE" && g.message) return g.message;
   if (opts.hasPixel && g.withPixel) return g.withPixel;
@@ -226,7 +251,7 @@ export function featuresForCampaign(input: {
   creativeKinds?: ("IMAGE" | "VIDEO" | "EXISTING_AD")[];
 }): string[] {
   const out = new Set<string>();
-  out.add(objectiveCapability(input.goal, input.hasConversionTracking, input.instantForm).featureKey);
+  out.add(objectiveCapability(input.goal, input.hasConversionTracking, input.instantForm, input.destination === "PHONE_CALL").featureKey);
   out.add(optimizationCapability(input.goal, { hasPixel: input.hasConversionTracking, instantForm: input.instantForm, destination: input.destination ?? undefined }).featureKey);
   out.add(delivery.bidStrategy.featureKey);
   if (input.placements.length === 0) out.add(advantagePlacements.featureKey);
@@ -234,6 +259,7 @@ export function featuresForCampaign(input: {
   if (input.advantageAudience && !input.specialAdCategory) out.add(targetingRules.advantageAudience.featureKey);
   if (input.specialAdCategory) out.add(targetingRules.specialAdCategories.featureKey);
   if (input.instantForm) out.add(destinationTypes.instantForm.featureKey);
+  if (isCallAd(input.goal, input.destination)) out.add(destinationTypes.phoneCall.featureKey);
   if (input.destination === "DIRECT_MESSAGE" && input.channel) out.add(messageChannels[input.channel].featureKey);
   for (const k of input.creativeKinds ?? []) out.add(k === "VIDEO" ? creativeFormats.video.featureKey : k === "EXISTING_AD" ? creativeFormats.existingPost.featureKey : creativeFormats.image.featureKey);
   return [...out].sort();

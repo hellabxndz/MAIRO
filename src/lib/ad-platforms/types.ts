@@ -327,6 +327,8 @@ export type PlatformMetrics = {
    * counted none (no pixel on the form).
    */
   formLeads?: number | null;
+  /** Calls Meta counted from a call ad (insightActions.calls). */
+  calls?: number | null;
   /** Meta's Schedule event: booked appointments, when the pixel sends it. */
   bookings?: number | null;
   /** Calls, messages started and Contact events. */

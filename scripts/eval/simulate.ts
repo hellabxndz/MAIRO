@@ -152,7 +152,10 @@ async function main() {
     // A: no Meta lead actions. B: Meta's pixel lead types as documented.
     // C (diagnostic): the aggregate "offsite_conversion" type, the one MAIRO's
     // conversions figure reads — shows what MAIRO does once it can see leads.
-    leadActions: variant === "B" ? ["lead", "offsite_conversion.fb_pixel_lead"] : variant === "C" ? ["offsite_conversion", "offsite_conversion.fb_pixel_lead", "lead"] : [],
+    // A call ad's results are calls, reported the way Meta reports them.
+    leadActions: s.destination === "PHONE_CALL" && variant !== "A"
+      ? ["click_to_call_native_call_placed"]
+      : variant === "B" ? ["lead", "offsite_conversion.fb_pixel_lead"] : variant === "C" ? ["offsite_conversion", "offsite_conversion.fb_pixel_lead", "lead"] : [],
     ads: { [ads[0]]: { campaignId: extCampaign, days: {} }, [ads[1]]: { campaignId: extCampaign, days: {} } },
   };
   let leadsSeeded = 0;
@@ -169,12 +172,14 @@ async function main() {
     // The leads themselves arrive in MAIRO's own inbox (its hosted form), attributed to the campaign.
     const wanted: { n: number }[] = [];
     for (let n = 0; n < cp.day; n++) { const [a, b] = syntheticDay(n); for (let k = 0; k < a.leads + b.leads; k++) wanted.push({ n }); }
-    for (const w of wanted.slice(leadsSeeded)) {
+    // A call goes to the business's phone, not MAIRO's inbox: nothing to seed
+    // (and no lead for the owner to mark — the day-14 junk-lead event doesn't apply).
+    for (const w of s.destination === "PHONE_CALL" ? [] : wanted.slice(leadsSeeded)) {
       // Where the lead arrives: Meta's instant form (pulled into MAIRO) or MAIRO's hosted page.
       const instant = s.destination === "LEAD_FORM" && planned.leadFormDelivery === "META_NATIVE";
       await db.lead.create({ data: { organizationId: org, mairoCampaignId: campaignId, source: instant ? "META_INSTANT" : "MAIRO_FORM", externalLeadId: instant ? `sim_lead_${org}_${leadsSeeded}_${w.n}_${Math.random().toString(36).slice(2, 8)}` : null, answersJson: JSON.stringify({ name: "SIMULATED lead", message: "Need a couch and a fridge removed" }), status: "NEW", createdAt: new RealDate(D0 + w.n * DAY + 15 * 3600_000) } as never });
     }
-    leadsSeeded = wanted.length;
+    leadsSeeded = s.destination === "PHONE_CALL" ? 0 : wanted.length;
     if (cp.day === 14) {
       // SIMULATED owner feedback: most leads not qualified.
       const leads = await db.lead.findMany({ where: { organizationId: org }, orderBy: { createdAt: "asc" }, select: { id: true } });

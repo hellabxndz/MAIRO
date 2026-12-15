@@ -24,7 +24,7 @@ import { createMetaCampaign, metaObjectiveFor } from "@/lib/meta/campaigns";
 import { loadMetaConnection } from "@/lib/meta/connection";
 import { isSchedulable, metaStartTime } from "@/lib/campaigns/schedule";
 import { CHANNEL_META, type Destination } from "@/lib/campaigns/destination";
-import { metaCapabilities, optimizationCapability } from "@/lib/meta-intelligence/capabilities";
+import { isCallAd, metaCapabilities, optimizationCapability } from "@/lib/meta-intelligence/capabilities";
 import { findInstagramAccount } from "@/lib/instagram/publish";
 import { checkInstagramPostForAd } from "@/lib/meta/instagram-posts";
 import {
@@ -225,6 +225,7 @@ export const metaAdapter: AdPlatformAdapter = {
         status: input.activate ? "ACTIVE" : "PAUSED",
         hasConversionTracking: input.hasConversionTracking ?? false,
         usesInstantForm: input.destination?.type === "INSTANT_FORM",
+        usesCalls: input.destination?.type === "PHONE_CALL",
         lifetimeBudgetCents: input.lifetimeBudgetCents ?? null,
         specialAdCategory: input.specialAdCategory ?? null,
       });
@@ -671,6 +672,7 @@ export function normalizeInsights(row: MetaInsightRow) {
     leads: actionValue(row.actions, LEAD_TYPES),
     bookings: actionValue(row.actions, BOOKING_TYPES),
     contacts: actionSum(row.actions, CONTACT_TYPES),
+    calls: actionValue(row.actions, metaCapabilities.insightActions.calls),
     landingPageViews: actionValue(row.actions, metaCapabilities.insightActions.landingPageViews),
     videoViews: actionValue(row.actions, metaCapabilities.insightActions.videoViews),
     engagement: actionValue(row.actions, metaCapabilities.insightActions.engagement),
@@ -702,10 +704,16 @@ export function metaAdSetBody(input: CreateAdGroupInput): Record<string, unknown
   // goal that actually means "get me these forms filled in" — the one case
   // where it is right, since MAIRO now does create the form.
   const instantForm = input.destination?.type === "INSTANT_FORM";
+  // A call ad on a leads goal: Meta delivers it to people likely to phone,
+  // not to people likely to tap (Meta's call ads guide; objective mapping
+  // OUTCOME_LEADS + PHONE_CALL + QUALITY_CALL with the Page as promoted object).
+  const callAd = isCallAd(input.goal, input.destination?.type) && Boolean(input.pageId);
   const app = input.destination?.type === "APP" ? input.destination : null;
   const optimization = instantForm
     ? metaCapabilities.optimizationGoals.instantForm.value
-    : metaOptimizationGoal(input.goal, Boolean(input.conversion), input.destination?.type);
+    : callAd
+      ? metaCapabilities.optimizationGoals.call.value
+      : metaOptimizationGoal(input.goal, Boolean(input.conversion), input.destination?.type === "PHONE_CALL" ? undefined : input.destination?.type);
 
   return {
     name: input.name,
@@ -735,6 +743,14 @@ export function metaAdSetBody(input: CreateAdGroupInput): Record<string, unknown
           promoted_object: JSON.stringify({ page_id: input.pageId }),
         }
       : {}),
+    // A call ad says so at the ad set and names the Page that takes the
+    // calls; without PHONE_CALL Meta builds a link ad optimized for taps.
+    ...(callAd
+      ? {
+          destination_type: metaCapabilities.destinationTypes.phoneCall.value,
+          promoted_object: JSON.stringify({ page_id: input.pageId }),
+        }
+      : {}),
     // When the customer booked a start. Sent as ISO 8601 in UTC, which Meta
     // converts into the ad account's own timezone — safer than MAIRO guessing
     // that timezone, where being wrong means every scheduled campaign starts
@@ -761,7 +777,7 @@ export function metaAdSetBody(input: CreateAdGroupInput): Record<string, unknown
     // the pixel over it leaves an ON_AD ad set that names no Page, which Meta
     // refuses. A form filled in inside the ad is not a pixel event anyway; the
     // lead is the conversion.
-    ...(input.conversion && !instantForm && !app
+    ...(input.conversion && !instantForm && !callAd && !app
       ? {
           promoted_object: JSON.stringify({
             pixel_id: input.conversion.pixelId,

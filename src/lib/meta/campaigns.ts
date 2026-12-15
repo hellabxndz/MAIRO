@@ -29,14 +29,15 @@ import { metaCapabilities, objectiveCapability } from "@/lib/meta-intelligence/c
 export function metaObjectiveFor(
   goal: AdGoal,
   hasConversionTracking = true,
-  usesInstantForm = false
+  usesInstantForm = false,
+  usesCalls = false
 ): string {
   // An instant form collects the lead inside the ad. That is OUTCOME_LEADS
   // whatever the customer picked from MAIRO's own list and whether or not a
   // pixel exists — there is nothing offsite to track, so the degrade does not
   // apply and would break the ad set if it did. Both rules live in
   // metaCapabilities.objectiveRules.
-  return objectiveCapability(goal, hasConversionTracking, usesInstantForm).value;
+  return objectiveCapability(goal, hasConversionTracking, usesInstantForm, usesCalls).value;
 }
 
 export type CreateMetaCampaignInput = {
@@ -50,6 +51,8 @@ export type CreateMetaCampaignInput = {
   hasConversionTracking?: boolean;
   /** Whether the ad carries Meta's own instant form. */
   usesInstantForm?: boolean;
+  /** Whether the ad's button phones the business (a call ad). */
+  usesCalls?: boolean;
   /** A total for the whole run instead of a daily amount. Needs an end date on the ad set. */
   lifetimeBudgetCents?: number | null;
   specialAdCategory?: SpecialAdCategory | null;
@@ -80,6 +83,7 @@ export function metaCampaignBody(input: {
   status?: "PAUSED" | "ACTIVE";
   hasConversionTracking?: boolean;
   usesInstantForm?: boolean;
+  usesCalls?: boolean;
   lifetimeBudgetCents?: number | null;
   specialAdCategory?: SpecialAdCategory | null;
 }): Record<string, unknown> {
@@ -88,7 +92,8 @@ export function metaCampaignBody(input: {
     objective: metaObjectiveFor(
       input.goal,
       input.hasConversionTracking ?? true,
-      input.usesInstantForm ?? false
+      input.usesInstantForm ?? false,
+      input.usesCalls ?? false
     ),
     status: input.status ?? "PAUSED",
     // Declared, never inferred: an ad in a special category that isn't

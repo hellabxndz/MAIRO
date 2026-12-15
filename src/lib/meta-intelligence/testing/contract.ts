@@ -134,7 +134,7 @@ export const CONTRACT_TESTS: ContractTest[] = [
     name: "Ad set creation: optimization goal valid for the objective; required fields stated",
     area: "Ad set creation",
     critical: true,
-    features: [metaCapabilities.delivery.billingEvent.featureKey, metaCapabilities.targetingRules.advantageAudience.featureKey, "measurement.pixel_conversions", metaCapabilities.destinationTypes.instantForm.featureKey, ...new Set(Object.values(metaCapabilities.optimizationGoals.byGoal).flatMap((g) => [g.default, g.withPixel, g.message].filter(Boolean).map((x) => x!.featureKey)))],
+    features: [metaCapabilities.delivery.billingEvent.featureKey, metaCapabilities.targetingRules.advantageAudience.featureKey, "measurement.pixel_conversions", metaCapabilities.destinationTypes.instantForm.featureKey, metaCapabilities.destinationTypes.phoneCall.featureKey, metaCapabilities.optimizationGoals.call.featureKey, ...new Set(Object.values(metaCapabilities.optimizationGoals.byGoal).flatMap((g) => [g.default, g.withPixel, g.message].filter(Boolean).map((x) => x!.featureKey)))],
     run: async () => {
       for (const goal of GOALS) {
         for (const pixel of [true, false]) {
@@ -159,6 +159,15 @@ export const CONTRACT_TESTS: ContractTest[] = [
       const form = metaAdSetBody({ name: "s", externalCampaignId: "c1", goal: "LEADS", dailyBudgetCents: 1000, campaignOwnsBudget: true, destination: { type: "INSTANT_FORM" }, pageId: "pg1", conversion: { pixelId: "p1", event: "Lead" } } as never);
       check(form.optimization_goal === "LEAD_GENERATION" && form.destination_type === "ON_AD", "instant form ad set wrong");
       check(String(form.promoted_object).includes("pg1") && !String(form.promoted_object).includes("pixel"), "instant form must name its Page, not the pixel");
+      // A call ad (Meta's objective mapping: OUTCOME_LEADS + PHONE_CALL + QUALITY_CALL, promoted object page_id).
+      for (const pixel of [true, false]) {
+        const callObjective = String(metaCampaignBody({ name: "x", goal: "LEADS", dailyBudgetCents: 1000, hasConversionTracking: pixel, usesCalls: true }).objective);
+        check(callObjective === "OUTCOME_LEADS", `call ad (pixel ${pixel}) must stay a leads campaign, got ${callObjective}`);
+        const call = metaAdSetBody({ name: "s", externalCampaignId: "c1", goal: "LEADS", dailyBudgetCents: 1000, campaignOwnsBudget: true, destination: { type: "PHONE_CALL", phone: "+13055550100" }, pageId: "pg1", conversion: pixel ? { pixelId: "p1", event: "Lead" } : null } as never);
+        check(call.optimization_goal === "QUALITY_CALL" && call.destination_type === "PHONE_CALL", `call ad set wrong (pixel ${pixel})`);
+        check(VALID_OPTIMIZATION[callObjective].includes(String(call.optimization_goal)), "QUALITY_CALL isn't valid under the call ad's objective");
+        check(String(call.promoted_object).includes("pg1") && !String(call.promoted_object).includes("pixel"), "call ad must name its Page, not the pixel");
+      }
     },
   },
   {

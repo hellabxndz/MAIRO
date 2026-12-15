@@ -227,14 +227,32 @@ export async function gatherDecisionInput(organizationId: string, now = new Date
   // campaigns, a window that delivered with no lead action is zero leads —
   // not "unknown" — or a week with no leads, and an ad spending without any,
   // could never be noticed.
+  const delivered = (m: PlatformMetrics) => (m.impressions ?? 0) > 0 || (m.spendCents ?? 0) > 0;
   for (const s of snapshots) {
     if (s.objective !== "LEADS" || s.destinationType !== "LEAD_FORM") continue;
     if (campaigns.find((c) => c.id === s.mairoCampaignId)?.leadFormDelivery !== "META_NATIVE") continue;
     const zero = (m: PlatformMetrics | null | undefined) => {
-      if (m && m.leads == null && m.conversions == null && ((m.impressions ?? 0) > 0 || (m.spendCents ?? 0) > 0)) m.leads = 0;
+      if (m && m.leads == null && m.conversions == null && delivered(m)) m.leads = 0;
     };
     for (const key of ["recent", "prior", "week", "baseline"] as const) zero(s[key]);
     for (const ad of s.ads) for (const key of ["recent", "prior", "week"] as const) zero(ad[key]);
+  }
+
+  // A call ad's results are the calls Meta counted (it optimizes for them).
+  // Judged on those and nothing else — a website pixel's leads belong to some
+  // other ad — and, as with an instant form, a delivered window with no call
+  // action is zero calls rather than unknown.
+  for (const s of snapshots) {
+    if (s.objective !== "LEADS" || s.destinationType !== "PHONE_CALL") continue;
+    const asCalls = (m: PlatformMetrics | null | undefined) => {
+      if (!m) return;
+      const calls = m.calls ?? (delivered(m) ? 0 : null);
+      m.calls = calls;
+      m.leads = calls;
+      m.conversions = null;
+    };
+    for (const key of ["recent", "prior", "week", "baseline"] as const) asCalls(s[key]);
+    for (const ad of s.ads) for (const key of ["recent", "prior", "week"] as const) asCalls(ad[key]);
   }
 
   // A page check only where it could explain something: clicks and no results.

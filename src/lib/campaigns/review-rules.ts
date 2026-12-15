@@ -2,6 +2,7 @@ import type { FundingState } from "@/lib/ad-platforms/billing";
 import type { CampaignPlan } from "@/lib/campaigns/plan";
 import { LOW_DAILY_CENTS, MIN_DAILY_CENTS, dollars, plannedSpend } from "@/lib/campaigns/plan";
 import { supportsDestination } from "@/lib/campaigns/objectives";
+import { normalizePhone } from "@/lib/campaigns/destination";
 import type { LandingProbe } from "@/lib/campaigns/landing-probe";
 import { checkCopy, maxTestAds, unsupportedNumbers } from "@/lib/campaigns/ad-copy";
 import { hasOwnWords, runningCopy } from "@/lib/campaigns/plan";
@@ -96,6 +97,16 @@ export function reviewFindings(plan: CampaignPlan, facts: ReviewFacts, now: Date
     add({ id: "landing-unchecked", severity: "recommendation", area: "Destination", title: "MAIRO couldn't open your page", detail: `${landing.message} Open it on your phone before spending money sending people there.`, fix: "goal" });
   } else if (landing && landing.ok && !landing.mobileReady) {
     add({ id: "landing-mobile", severity: "recommendation", area: "Destination", title: "Your page may not work well on phones", detail: "It has no mobile viewport setting, which usually means it shows zoomed out on a phone — where almost everyone will open it.", fix: "goal" });
+  }
+
+  // Meta's call ads guide: "The phone number included in Call to Action must
+  // be from the same country as the target audience". MAIRO's audiences are
+  // in the US, so a number outside +1 can't run.
+  if (usesMeta && plan.destinationType === "PHONE_CALL" && plan.destinationValue.trim()) {
+    const phone = normalizePhone(plan.destinationValue);
+    if (phone && !phone.startsWith("+1")) {
+      add({ id: "call-country", severity: "blocking", area: "Destination", title: "Meta needs a phone number in the same country as your audience", detail: "Call ads only run when the number on the button is from the country the ad is shown in. Use a US number, or choose a form instead.", fix: "goal" });
+    }
   }
 
   // --- Tracking -----------------------------------------------------------

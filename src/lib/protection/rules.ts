@@ -20,7 +20,7 @@ export function resultsFor(objective: AdGoal, m: PlatformMetrics | null): number
       // then the leads MAIRO's hosted form received when Meta counted none,
       // then any other tracked conversion. Reading conversions alone left the
       // optimizer blind to every lead Meta reports by its documented types.
-      return metaReportedLeads(m) ?? m.formLeads ?? null;
+      return metaReportedLeads(m) ?? m.formLeads ?? m.calls ?? null;
     case "APP_PROMOTION":
       return m.conversions;
     case "TRAFFIC":
