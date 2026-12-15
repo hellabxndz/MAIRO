@@ -1,0 +1,12 @@
+{
+  "runId": "after-fixes-2026-12-15",
+  "startedAt": "2026-12-15T16:18:51Z",
+  "gitCommit": "c87aa19f53f88149831113b4f26b94a40e4db9c4",
+  "gitDirty": true,
+  "liveAi": false,
+  "aiModelsConfigured": [{"use":"agentModel","model":"claude-sonnet-5"},{"use":"planModel","model":"claude-opus-5-5"}],
+  "metaGraphApiVersion": "v25.0",
+  "scenarios": ["ecommerce-clothing","hvac","junk-removal","landscaping","med-spa","real-estate","roofing"],
+  "simulate": "A:manual B:manual B:autopilot",
+  "simulateFor": "junk-removal"
+}

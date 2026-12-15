@@ -1,6 +1,6 @@
 import type { AgentRole, CoachConfidence } from "@/generated/prisma/enums";
 import type { PlatformMetrics } from "@/lib/ad-platforms/types";
-import { resultsFor, resultWord, usd } from "@/lib/protection/rules";
+import { metaReportedLeads, resultsFor, resultWord, usd } from "@/lib/protection/rules";
 import { MIN_CAMPAIGN_DAILY_CENTS } from "@/lib/decisions/rules";
 import type { DecisionDraft } from "@/lib/decisions/types";
 import { lostReasonLabel } from "@/lib/leads/details";
@@ -62,7 +62,7 @@ function trackingGap(input: CoachInput, cur: Funnel): Finding[] {
   const out: Finding[] = [];
   const hosted = input.campaigns.filter((c) => c.objective === "LEADS" && c.hostedForm && c.status === "ACTIVE");
   if (!hosted.length) return out;
-  const metaCounted = hosted.reduce((a, c) => a + (resultsFor("LEADS", c.current) ?? 0), 0);
+  const metaCounted = hosted.reduce((a, c) => a + (metaReportedLeads(c.current) ?? 0), 0);
   const hostedSpend = hosted.reduce((a, c) => a + (c.current?.spendCents ?? 0), 0);
   // At least a day old, so Meta's reporting has had time to catch up.
   const formLeads = leadsIn(input, "current").filter((l) => l.source === "MAIRO_FORM" && l.status !== "SPAM" && input.now.getTime() - l.createdAt.getTime() >= DAY).length;

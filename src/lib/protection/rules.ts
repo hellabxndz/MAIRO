@@ -15,6 +15,12 @@ export function resultsFor(objective: AdGoal, m: PlatformMetrics | null): number
     case "SALES":
       return m.purchases ?? m.conversions;
     case "LEADS":
+      // Meta's own lead count first (instant forms and pixel Lead events —
+      // "lead", "onsite_conversion.lead_grouped", "offsite_conversion.fb_pixel_lead"),
+      // then the leads MAIRO's hosted form received when Meta counted none,
+      // then any other tracked conversion. Reading conversions alone left the
+      // optimizer blind to every lead Meta reports by its documented types.
+      return metaReportedLeads(m) ?? m.formLeads ?? null;
     case "APP_PROMOTION":
       return m.conversions;
     case "TRAFFIC":
@@ -24,6 +30,12 @@ export function resultsFor(objective: AdGoal, m: PlatformMetrics | null): number
       // Awareness buys being seen; there is no "no result" state to protect.
       return null;
   }
+}
+
+/** The leads Meta itself counted, never MAIRO's own form count. Null when Meta reports none. */
+export function metaReportedLeads(m: PlatformMetrics | null): number | null {
+  if (!m) return null;
+  return m.leads ?? m.conversions ?? null;
 }
 
 export type StopLossCheck = { tripped: false } | { tripped: true; spendCents: number; message: string };

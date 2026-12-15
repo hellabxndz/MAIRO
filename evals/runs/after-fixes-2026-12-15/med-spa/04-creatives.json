@@ -1,0 +1,182 @@
+{
+  "label": "Suggested-ad directions (MAIRO templates from confirmed facts), image prompts MAIRO would send to the image model, AI ad copy, and the creative payload for direction 1",
+  "confirmedFacts": {
+    "businessName": "Glow Aesthetics Med Spa",
+    "offering": "Botox, dermal fillers, laser hair removal and HydraFacials",
+    "customer": "Women 28-55 interested in skincare",
+    "location": "Scottsdale, Arizona",
+    "presence": "local",
+    "problem": "Fine lines and uneven skin",
+    "outcome": "",
+    "offer": "",
+    "proof": "",
+    "objection": "",
+    "goal": "bookings",
+    "avoid": [],
+    "niche": "beauty",
+    "website": "https://glowaesthetics.example"
+  },
+  "directions": [
+    {
+      "kind": "local",
+      "title": "Local",
+      "hook": "Botox, dermal fillers, laser hair removal and HydraFacials in Scottsdale, Arizona.",
+      "body": "Botox, dermal fillers, laser hair removal and HydraFacials in Scottsdale, Arizona.",
+      "cta": "Book now",
+      "format": "Picture of your work in the area",
+      "why": "Tells nearby people this is for them; for service businesses, nearness is often the deciding fact.",
+      "builtFrom": [
+        "What you want to sell more of",
+        "Where you work"
+      ],
+      "recommended": true,
+      "recommendedWhy": "Nearness is often what decides who people call, and Meta can show this only to people near you.",
+      "headline": "Botox, dermal fillers",
+      "ctaType": "BOOK_TRAVEL",
+      "imagePrompt": "An advertising photograph for: Botox, dermal fillers, laser hair removal and HydraFacials. Show the product or service in a recognisable everyday local setting. Photographic, natural light, uncluttered. No text, words, prices or logos in the image. If people appear they are anonymous and not presented as customers, reviewers or staff. No before-and-after claims."
+    },
+    {
+      "kind": "problem",
+      "title": "The problem",
+      "hook": "Fine lines and uneven skin? Botox, dermal fillers, laser hair removal and HydraFacials in Scottsdale, Arizona.",
+      "body": "Botox, dermal fillers, laser hair removal and HydraFacials in Scottsdale, Arizona.",
+      "cta": "Book now",
+      "format": "Picture or short video",
+      "why": "Names the problem in the customer's words, so the people who have it recognise themselves.",
+      "builtFrom": [
+        "What you want to sell more of",
+        "Problems customers have",
+        "Where you work"
+      ],
+      "recommended": false,
+      "recommendedWhy": null,
+      "headline": "Botox, dermal fillers",
+      "ctaType": "BOOK_TRAVEL",
+      "imagePrompt": "An advertising photograph for: Botox, dermal fillers, laser hair removal and HydraFacials. Show the everyday situation where someone needs this, shown honestly, before it's solved. Photographic, natural light, uncluttered. No text, words, prices or logos in the image. If people appear they are anonymous and not presented as customers, reviewers or staff. No before-and-after claims."
+    },
+    {
+      "kind": "explain",
+      "title": "How it works",
+      "hook": "How botox, dermal fillers, laser hair removal and HydraFacials works — in plain words.",
+      "body": "Botox, dermal fillers, laser hair removal and HydraFacials in Scottsdale, Arizona.",
+      "cta": "Book now",
+      "format": "Carousel or 15–30 second video",
+      "why": "For people who don't know how it works yet; pairs well with a short video or a carousel.",
+      "builtFrom": [
+        "What you want to sell more of"
+      ],
+      "recommended": false,
+      "recommendedWhy": null,
+      "headline": "Botox, dermal fillers",
+      "ctaType": "BOOK_TRAVEL",
+      "imagePrompt": "An advertising photograph for: Botox, dermal fillers, laser hair removal and HydraFacials. Show the product or service clearly. Photographic, natural light, uncluttered. No text, words, prices or logos in the image. If people appear they are anonymous and not presented as customers, reviewers or staff. No before-and-after claims."
+    }
+  ],
+  "missingFactsForMore": [
+    {
+      "fact": "Standing offers",
+      "gives": "an ad that leads with your offer"
+    },
+    {
+      "fact": "What makes you different",
+      "gives": "an ad that opens with what makes you different"
+    }
+  ],
+  "aiAdCopy": {
+    "ok": false,
+    "error": "MAIRO evaluation: no Anthropic API key in this environment, so this request was recorded and not sent.",
+    "whatTheCustomerSees": "MAIRO couldn't write the ad text just now. Try again, or write your own below."
+  },
+  "creativePayloadDirection1": {
+    "name": "Glow Aesthetics Med Spa — Local",
+    "object_story_spec": "{\"page_id\":\"SIM_PAGE_ID\",\"link_data\":{\"image_hash\":\"SIM_IMAGE_HASH\",\"link\":\"https://glowaesthetics.example\",\"message\":\"Botox, dermal fillers, laser hair removal and HydraFacials in Scottsdale, Arizona.\\n\\nBotox, dermal fillers, laser hair removal and HydraFacials in Scottsdale, Arizona.\",\"name\":\"Botox, dermal fillers\",\"call_to_action\":{\"type\":\"BOOK_TRAVEL\",\"value\":{\"link\":\"https://glowaesthetics.example\"}}}}",
+    "degrees_of_freedom_spec": "{\"creative_features_spec\":{\"image_touchups\":{\"enroll_status\":\"OPT_OUT\"},\"image_brightness_and_contrast\":{\"enroll_status\":\"OPT_OUT\"},\"image_templates\":{\"enroll_status\":\"OPT_OUT\"},\"video_auto_crop\":{\"enroll_status\":\"OPT_OUT\"},\"text_optimizations\":{\"enroll_status\":\"OPT_OUT\"},\"enhance_cta\":{\"enroll_status\":\"OPT_OUT\"},\"inline_comment\":{\"enroll_status\":\"OPT_OUT\"}}}"
+  },
+  "aiCalls": [
+    {
+      "at": "2026-12-15T16:19:42.899Z",
+      "path": "/v1/messages",
+      "model": "claude-sonnet-5",
+      "request": {
+        "model": "claude-sonnet-5",
+        "max_tokens": 128000,
+        "system": [
+          {
+            "type": "text",
+            "text": "You write Facebook and Instagram ad copy for small businesses.\n\nWrite exactly three versions, each with a different angle — for example the main benefit, the problem it solves, and what makes this business different. Give each a short angle label (2–5 words).\n\nHard rules:\n- Use ONLY the facts provided. Never invent prices, discounts, offers, deadlines, reviews, ratings, customer counts, awards, years in business or guarantees.\n- Never imply you know personal things about the reader (health, finances, religion, sexuality, age, etc.). Say what the business offers, not what the reader is.\n- No fake urgency or scarcity. No ALL CAPS. At most one exclamation mark.\n- Primary text: one to three short sentences, the point first, under 200 characters.\n- Headline: under 40 characters.\n- Plain, warm, specific language. No hashtags. At most one emoji, only if it fits."
+          }
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Business: Glow Aesthetics Med Spa\nWhat it sells or offers: Botox, dermal fillers, laser hair removal and HydraFacials\nTypical customers: Women 28-55 interested in skincare\nWhat makes it different: (not given)\nAdvertising this time: My entire business\nGoal of the ad: More leads\nWebsite: https://glowaesthetics.example\n\nButton options: LEARN_MORE (Learn more), SHOP_NOW (Shop now), ORDER_NOW (Order now), BOOK_TRAVEL (Book now), GET_QUOTE (Get quote), CONTACT_US (Contact us), SIGN_UP (Sign up), SUBSCRIBE (Subscribe), GET_OFFER (Get offer), APPLY_NOW (Apply now), DOWNLOAD (Download), SEE_MENU (See menu). Pick the one that fits each version."
+              }
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "name": "json",
+            "description": "Respond with a JSON object.",
+            "input_schema": {
+              "$schema": "http://json-schema.org/draft-07/schema#",
+              "type": "object",
+              "properties": {
+                "versions": {
+                  "minItems": 1,
+                  "maxItems": 3,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "angle": {
+                        "type": "string"
+                      },
+                      "primaryText": {
+                        "type": "string"
+                      },
+                      "headline": {
+                        "type": "string"
+                      },
+                      "cta": {
+                        "type": "string",
+                        "description": "One of: LEARN_MORE, SHOP_NOW, ORDER_NOW, BOOK_TRAVEL, GET_QUOTE, CONTACT_US, SIGN_UP, SUBSCRIBE, GET_OFFER, APPLY_NOW, DOWNLOAD, SEE_MENU"
+                      }
+                    },
+                    "required": [
+                      "angle",
+                      "primaryText",
+                      "headline",
+                      "cta"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "versions"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "tool_choice": {
+          "type": "tool",
+          "name": "json",
+          "disable_parallel_tool_use": true
+        }
+      },
+      "mode": "record-only",
+      "response": {
+        "type": "error",
+        "error": {
+          "type": "authentication_error",
+          "message": "MAIRO evaluation: no Anthropic API key in this environment, so this request was recorded and not sent."
+        }
+      }
+    }
+  ]
+}

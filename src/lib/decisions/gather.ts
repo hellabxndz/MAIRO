@@ -185,6 +185,26 @@ export async function gatherDecisionInput(organizationId: string, now = new Date
     };
   });
 
+  // Leads MAIRO's own hosted form received, over the same windows. Without a
+  // pixel on the form Meta never counts them, and the rules would judge a
+  // campaign that is bringing in enquiries as one with no results at all.
+  // Campaign-level only: a hosted-form lead is known to come from a campaign
+  // (?c= on the form link), not from which of its ads.
+  const hosted = snapshots.filter(
+    (s) => s.objective === "LEADS" && s.destinationType === "LEAD_FORM" && campaigns.find((c) => c.id === s.mairoCampaignId)?.leadFormDelivery !== "META_NATIVE",
+  );
+  await Promise.all(
+    hosted.flatMap((s) =>
+      (["recent", "prior", "week"] as const).map(async (key) => {
+        const m = s[key];
+        if (!m) return;
+        m.formLeads = await db.lead.count({
+          where: { organizationId, mairoCampaignId: s.mairoCampaignId, ...fromAds, createdAt: { gte: w[key].since, lt: new Date(w[key].until.getTime() + DAY) } },
+        });
+      }),
+    ),
+  );
+
   // A page check only where it could explain something: clicks and no results.
   const landing: DecisionInput["landing"] = {};
   await Promise.all(

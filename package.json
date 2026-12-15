@@ -111,6 +111,7 @@
     "check:signup": "tsx scripts/check-signup.ts",
     "check:page-token": "tsx scripts/check-page-token.ts",
     "check:instagram-posts": "tsx scripts/check-instagram-posts.ts",
+    "check:lead-campaigns": "tsx scripts/check-lead-campaigns.ts",
     "eval:mairo": "bash scripts/eval/run.sh",
     "check:safe-fetch": "tsx scripts/check-safe-fetch.ts",
     "check:plan-guide": "tsx scripts/check-plan-guide.ts",

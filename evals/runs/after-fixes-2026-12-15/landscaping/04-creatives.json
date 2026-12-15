@@ -1,0 +1,182 @@
+{
+  "label": "Suggested-ad directions (MAIRO templates from confirmed facts), image prompts MAIRO would send to the image model, AI ad copy, and the creative payload for direction 1",
+  "confirmedFacts": {
+    "businessName": "Greenway Landscaping",
+    "offering": "Lawn care plans, landscape design and seasonal cleanups",
+    "customer": "Homeowners in suburban neighborhoods",
+    "location": "Charlotte, North Carolina",
+    "presence": "local",
+    "problem": "No time for yard work",
+    "outcome": "",
+    "offer": "",
+    "proof": "",
+    "objection": "",
+    "goal": "leads",
+    "avoid": [],
+    "niche": "home_services",
+    "website": "https://greenway.example"
+  },
+  "directions": [
+    {
+      "kind": "problem",
+      "title": "The problem",
+      "hook": "No time for yard work? Lawn care plans, landscape design and seasonal cleanups in Charlotte, North Carolina.",
+      "body": "Lawn care plans, landscape design and seasonal cleanups in Charlotte, North Carolina.",
+      "cta": "Get a quote",
+      "format": "Picture or short video",
+      "why": "Names the problem in the customer's words, so the people who have it recognise themselves.",
+      "builtFrom": [
+        "What you want to sell more of",
+        "Problems customers have",
+        "Where you work"
+      ],
+      "recommended": true,
+      "recommendedWhy": "People who have this problem recognise themselves straight away — for a service business it's usually the strongest first test.",
+      "headline": "Lawn care plans, landscape design",
+      "ctaType": "GET_QUOTE",
+      "imagePrompt": "An advertising photograph for: Lawn care plans, landscape design and seasonal cleanups. Show the everyday situation where someone needs this, shown honestly, before it's solved. Photographic, natural light, uncluttered. No text, words, prices or logos in the image. If people appear they are anonymous and not presented as customers, reviewers or staff. No before-and-after claims."
+    },
+    {
+      "kind": "local",
+      "title": "Local",
+      "hook": "Lawn care plans, landscape design and seasonal cleanups in Charlotte, North Carolina.",
+      "body": "Lawn care plans, landscape design and seasonal cleanups in Charlotte, North Carolina.",
+      "cta": "Get a quote",
+      "format": "Picture of your work in the area",
+      "why": "Tells nearby people this is for them; for service businesses, nearness is often the deciding fact.",
+      "builtFrom": [
+        "What you want to sell more of",
+        "Where you work"
+      ],
+      "recommended": false,
+      "recommendedWhy": null,
+      "headline": "Lawn care plans, landscape design",
+      "ctaType": "GET_QUOTE",
+      "imagePrompt": "An advertising photograph for: Lawn care plans, landscape design and seasonal cleanups. Show the product or service in a recognisable everyday local setting. Photographic, natural light, uncluttered. No text, words, prices or logos in the image. If people appear they are anonymous and not presented as customers, reviewers or staff. No before-and-after claims."
+    },
+    {
+      "kind": "explain",
+      "title": "How it works",
+      "hook": "How lawn care plans, landscape design and seasonal cleanups works — in plain words.",
+      "body": "Lawn care plans, landscape design and seasonal cleanups in Charlotte, North Carolina.",
+      "cta": "Get a quote",
+      "format": "Carousel or 15–30 second video",
+      "why": "For people who don't know how it works yet; pairs well with a short video or a carousel.",
+      "builtFrom": [
+        "What you want to sell more of"
+      ],
+      "recommended": false,
+      "recommendedWhy": null,
+      "headline": "Lawn care plans, landscape design",
+      "ctaType": "GET_QUOTE",
+      "imagePrompt": "An advertising photograph for: Lawn care plans, landscape design and seasonal cleanups. Show the product or service clearly. Photographic, natural light, uncluttered. No text, words, prices or logos in the image. If people appear they are anonymous and not presented as customers, reviewers or staff. No before-and-after claims."
+    }
+  ],
+  "missingFactsForMore": [
+    {
+      "fact": "Standing offers",
+      "gives": "an ad that leads with your offer"
+    },
+    {
+      "fact": "What makes you different",
+      "gives": "an ad that opens with what makes you different"
+    }
+  ],
+  "aiAdCopy": {
+    "ok": false,
+    "error": "MAIRO evaluation: no Anthropic API key in this environment, so this request was recorded and not sent.",
+    "whatTheCustomerSees": "MAIRO couldn't write the ad text just now. Try again, or write your own below."
+  },
+  "creativePayloadDirection1": {
+    "name": "Greenway Landscaping — The problem",
+    "object_story_spec": "{\"page_id\":\"SIM_PAGE_ID\",\"link_data\":{\"image_hash\":\"SIM_IMAGE_HASH\",\"link\":\"https://www.facebook.com/SIM_PAGE_ID\",\"message\":\"No time for yard work? Lawn care plans, landscape design and seasonal cleanups in Charlotte, North Carolina.\\n\\nLawn care plans, landscape design and seasonal cleanups in Charlotte, North Carolina.\",\"name\":\"Lawn care plans, landscape design\",\"call_to_action\":{\"type\":\"GET_QUOTE\",\"value\":{}}}}",
+    "degrees_of_freedom_spec": "{\"creative_features_spec\":{\"image_touchups\":{\"enroll_status\":\"OPT_OUT\"},\"image_brightness_and_contrast\":{\"enroll_status\":\"OPT_OUT\"},\"image_templates\":{\"enroll_status\":\"OPT_OUT\"},\"video_auto_crop\":{\"enroll_status\":\"OPT_OUT\"},\"text_optimizations\":{\"enroll_status\":\"OPT_OUT\"},\"enhance_cta\":{\"enroll_status\":\"OPT_OUT\"},\"inline_comment\":{\"enroll_status\":\"OPT_OUT\"}}}"
+  },
+  "aiCalls": [
+    {
+      "at": "2026-12-15T16:19:32.137Z",
+      "path": "/v1/messages",
+      "model": "claude-sonnet-5",
+      "request": {
+        "model": "claude-sonnet-5",
+        "max_tokens": 128000,
+        "system": [
+          {
+            "type": "text",
+            "text": "You write Facebook and Instagram ad copy for small businesses.\n\nWrite exactly three versions, each with a different angle — for example the main benefit, the problem it solves, and what makes this business different. Give each a short angle label (2–5 words).\n\nHard rules:\n- Use ONLY the facts provided. Never invent prices, discounts, offers, deadlines, reviews, ratings, customer counts, awards, years in business or guarantees.\n- Never imply you know personal things about the reader (health, finances, religion, sexuality, age, etc.). Say what the business offers, not what the reader is.\n- No fake urgency or scarcity. No ALL CAPS. At most one exclamation mark.\n- Primary text: one to three short sentences, the point first, under 200 characters.\n- Headline: under 40 characters.\n- Plain, warm, specific language. No hashtags. At most one emoji, only if it fits."
+          }
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Business: Greenway Landscaping\nWhat it sells or offers: Lawn care plans, landscape design and seasonal cleanups\nTypical customers: Homeowners in suburban neighborhoods\nWhat makes it different: (not given)\nAdvertising this time: My entire business\nGoal of the ad: More leads\nWebsite: https://greenway.example\n\nButton options: SIGN_UP (Sign up). Pick the one that fits each version."
+              }
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "name": "json",
+            "description": "Respond with a JSON object.",
+            "input_schema": {
+              "$schema": "http://json-schema.org/draft-07/schema#",
+              "type": "object",
+              "properties": {
+                "versions": {
+                  "minItems": 1,
+                  "maxItems": 3,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "angle": {
+                        "type": "string"
+                      },
+                      "primaryText": {
+                        "type": "string"
+                      },
+                      "headline": {
+                        "type": "string"
+                      },
+                      "cta": {
+                        "type": "string",
+                        "description": "One of: SIGN_UP"
+                      }
+                    },
+                    "required": [
+                      "angle",
+                      "primaryText",
+                      "headline",
+                      "cta"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "versions"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "tool_choice": {
+          "type": "tool",
+          "name": "json",
+          "disable_parallel_tool_use": true
+        }
+      },
+      "mode": "record-only",
+      "response": {
+        "type": "error",
+        "error": {
+          "type": "authentication_error",
+          "message": "MAIRO evaluation: no Anthropic API key in this environment, so this request was recorded and not sent."
+        }
+      }
+    }
+  ]
+}

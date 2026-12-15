@@ -17,3 +17,4 @@ EVAL_SIMULATE="A:manual C:autopilot" npm run eval:mairo -- junk-removal
 Safe by construction: local database only (refuses a hosted one), Meta is a recording stand-in, emails and texts are captured in-process, nothing is published, spent or sent.
 
 Baseline: `evals/runs/baseline-2026-12-15/` (no AI key available — AI steps not executed).
+Re-test after fixing the lead-form build and lead counting: `evals/runs/after-fixes-2026-12-15/` (its own `assessment.md` compares the two).

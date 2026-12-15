@@ -319,6 +319,14 @@ export type PlatformMetrics = {
    * about appointments must never show clicks as if they were bookings.
    */
   leads?: number | null;
+  /**
+   * Leads MAIRO's own hosted form received for this campaign over the same
+   * days — set only on campaign-level figures by the daily review
+   * (lib/decisions/gather.ts). Kept apart from `leads` (what Meta counted) so
+   * a check comparing the two still can; results use it only when Meta
+   * counted none (no pixel on the form).
+   */
+  formLeads?: number | null;
   /** Meta's Schedule event: booked appointments, when the pixel sends it. */
   bookings?: number | null;
   /** Calls, messages started and Contact events. */

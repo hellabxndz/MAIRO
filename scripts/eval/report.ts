@@ -31,7 +31,8 @@ out(run.liveAi
 out("Legend:", "", ...Object.values(tag).map((t) => `- ${t}`), "");
 out("Nothing in this evaluation reached Meta, spent money, published an ad, or messaged a real person. Businesses and performance are simulated; the database is local.", "");
 
-const assessmentPath = "evals/assessment.md";
+// A run can carry its own assessment (a re-test); otherwise the baseline grades.
+const assessmentPath = existsSync(join(RUN, "assessment.md")) ? join(RUN, "assessment.md") : "evals/assessment.md";
 if (existsSync(assessmentPath)) out(readFileSync(assessmentPath, "utf8").trim(), "");
 
 // ---------------------------------------------------------------- per scenario

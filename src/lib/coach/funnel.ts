@@ -1,6 +1,6 @@
 import type { LeadStatus } from "@/generated/prisma/enums";
 import type { PlatformMetrics } from "@/lib/ad-platforms/types";
-import { resultsFor } from "@/lib/protection/rules";
+import { metaReportedLeads } from "@/lib/protection/rules";
 import { STAGE } from "@/lib/leads/outcomes";
 import type { CoachInput, CoachLead, Funnel, Period, StepChange } from "./types";
 
@@ -55,7 +55,8 @@ export function funnelFor(input: CoachInput, which: "current" | "previous", camp
   const ms = camps.map((c) => c[which]);
   const spendCents = sum(ms, "spendCents");
   const leadCamps = camps.filter((c) => c.objective === "LEADS");
-  const metaLeadVals = leadCamps.map((c) => resultsFor("LEADS", c[which])).filter((v): v is number => typeof v === "number");
+  // What Meta counted, apart from MAIRO's own form count (which the funnel reads from the leads themselves).
+  const metaLeadVals = leadCamps.map((c) => metaReportedLeads(c[which])).filter((v): v is number => typeof v === "number");
   const metaLeads = metaLeadVals.length ? metaLeadVals.reduce((a, b) => a + b, 0) : null;
   const salesCamps = camps.filter((c) => c.objective === "SALES");
   const metaPurchases = salesCamps.length ? sum(salesCamps.map((c) => c[which]), "purchases") : null;

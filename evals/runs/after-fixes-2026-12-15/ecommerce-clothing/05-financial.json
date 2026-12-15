@@ -1,0 +1,82 @@
+{
+  "label": "MAIRO's calculators (lib/calc/economics). These exist as tools; this checks whether the strategy/optimizer use them.",
+  "inputs": {
+    "job": 85,
+    "jobCost": 38.25,
+    "marginPercent": 55,
+    "monthly": 5000,
+    "qualifiedRate": 1
+  },
+  "byCloseRate": [
+    {
+      "leadToCustomer": 0.02,
+      "mairoServiceEconomics": {
+        "ok": true,
+        "value": {
+          "contributionPerJob": 46.75,
+          "leadToSale": 0.02,
+          "leadToBooking": null,
+          "breakEvenCpl": 0.935,
+          "targetCpl": 0.935,
+          "breakEvenCostPerBooking": null,
+          "atCurrentCpl": null,
+          "leadsPerJob": 50
+        },
+        "notes": []
+      }
+    },
+    {
+      "leadToCustomer": 0.03,
+      "mairoServiceEconomics": {
+        "ok": true,
+        "value": {
+          "contributionPerJob": 46.75,
+          "leadToSale": 0.03,
+          "leadToBooking": null,
+          "breakEvenCpl": 1.4024999999999999,
+          "targetCpl": 1.4024999999999999,
+          "breakEvenCostPerBooking": null,
+          "atCurrentCpl": null,
+          "leadsPerJob": 33.333333333333336
+        },
+        "notes": []
+      }
+    },
+    {
+      "leadToCustomer": 0.04,
+      "mairoServiceEconomics": {
+        "ok": true,
+        "value": {
+          "contributionPerJob": 46.75,
+          "leadToSale": 0.04,
+          "leadToBooking": null,
+          "breakEvenCpl": 1.87,
+          "targetCpl": 1.87,
+          "breakEvenCostPerBooking": null,
+          "atCurrentCpl": null,
+          "leadsPerJob": 25
+        },
+        "notes": []
+      }
+    }
+  ],
+  "shop": {
+    "sale": {
+      "ok": true,
+      "value": {
+        "netRevenue": 85,
+        "variableCosts": 41.015,
+        "contribution": 43.985,
+        "contributionMargin": 0.5174705882352941
+      },
+      "notes": []
+    },
+    "breakEven": {
+      "contribution": 43.985,
+      "breakEvenRoas": 1.9324769807889053,
+      "breakEvenCpa": 43.985,
+      "targetCpa": 43.985,
+      "targetRoas": 1.9324769807889053
+    }
+  }
+}

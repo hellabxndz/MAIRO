@@ -1,0 +1,183 @@
+{
+  "label": "Suggested-ad directions (MAIRO templates from confirmed facts), image prompts MAIRO would send to the image model, AI ad copy, and the creative payload for direction 1",
+  "confirmedFacts": {
+    "businessName": "Harbor Realty Group",
+    "offering": "Helping families buy and sell homes in San Diego; free home valuations",
+    "customer": "Homeowners thinking of selling and first-time buyers",
+    "location": "San Diego, California",
+    "presence": "local",
+    "problem": "Not knowing what their home is worth",
+    "outcome": "",
+    "offer": "Free home valuation",
+    "proof": "",
+    "objection": "",
+    "goal": "leads",
+    "avoid": [],
+    "niche": "real_estate",
+    "website": "https://harborrealty.example"
+  },
+  "directions": [
+    {
+      "kind": "problem",
+      "title": "The problem",
+      "hook": "Not knowing what their home is worth? Helping families buy and sell homes in San Diego; free home valuations in San Diego, California.",
+      "body": "Free home valuation.",
+      "cta": "Get a quote",
+      "format": "Picture or short video",
+      "why": "Names the problem in the customer's words, so the people who have it recognise themselves.",
+      "builtFrom": [
+        "What you want to sell more of",
+        "Problems customers have",
+        "Where you work"
+      ],
+      "recommended": true,
+      "recommendedWhy": "People who have this problem recognise themselves straight away — for a service business it's usually the strongest first test.",
+      "headline": "Helping families buy and sell homes in",
+      "ctaType": "GET_QUOTE",
+      "imagePrompt": "An advertising photograph for: Helping families buy and sell homes in San Diego; free home valuations. Show the everyday situation where someone needs this, shown honestly, before it's solved. Photographic, natural light, uncluttered. No text, words, prices or logos in the image. If people appear they are anonymous and not presented as customers, reviewers or staff. No before-and-after claims."
+    },
+    {
+      "kind": "offer",
+      "title": "The offer",
+      "hook": "Free home valuation — helping families buy and sell homes in San Diego; free home valuations in San Diego, California.",
+      "body": "Helping families buy and sell homes in San Diego; free home valuations in San Diego, California.",
+      "cta": "Get a quote",
+      "format": "Picture with the offer on it",
+      "why": "Puts your real offer first. Strong when the offer is the reason to act now.",
+      "builtFrom": [
+        "What you want to sell more of",
+        "Standing offers",
+        "Where you work"
+      ],
+      "recommended": false,
+      "recommendedWhy": null,
+      "headline": "Helping families buy and sell homes in",
+      "ctaType": "GET_QUOTE",
+      "imagePrompt": "An advertising photograph for: Helping families buy and sell homes in San Diego; free home valuations. Show the product or service itself, clean and well lit, with space to read an offer beside it. Photographic, natural light, uncluttered. No text, words, prices or logos in the image. If people appear they are anonymous and not presented as customers, reviewers or staff. No before-and-after claims."
+    },
+    {
+      "kind": "explain",
+      "title": "How it works",
+      "hook": "How helping families buy and sell homes in San Diego; free home valuations works — in plain words.",
+      "body": "Free home valuation.",
+      "cta": "Get a quote",
+      "format": "Carousel or 15–30 second video",
+      "why": "For people who don't know how it works yet; pairs well with a short video or a carousel.",
+      "builtFrom": [
+        "What you want to sell more of"
+      ],
+      "recommended": false,
+      "recommendedWhy": null,
+      "headline": "Helping families buy and sell homes in",
+      "ctaType": "GET_QUOTE",
+      "imagePrompt": "An advertising photograph for: Helping families buy and sell homes in San Diego; free home valuations. Show the product or service clearly. Photographic, natural light, uncluttered. No text, words, prices or logos in the image. If people appear they are anonymous and not presented as customers, reviewers or staff. No before-and-after claims."
+    }
+  ],
+  "missingFactsForMore": [
+    {
+      "fact": "What makes you different",
+      "gives": "an ad that opens with what makes you different"
+    },
+    {
+      "fact": "What customers want",
+      "gives": "an ad that shows the result customers want"
+    }
+  ],
+  "aiAdCopy": {
+    "ok": false,
+    "error": "MAIRO evaluation: no Anthropic API key in this environment, so this request was recorded and not sent.",
+    "whatTheCustomerSees": "MAIRO couldn't write the ad text just now. Try again, or write your own below."
+  },
+  "creativePayloadDirection1": {
+    "name": "Harbor Realty Group — The problem",
+    "object_story_spec": "{\"page_id\":\"SIM_PAGE_ID\",\"link_data\":{\"image_hash\":\"SIM_IMAGE_HASH\",\"link\":\"https://www.facebook.com/SIM_PAGE_ID\",\"message\":\"Not knowing what their home is worth? Helping families buy and sell homes in San Diego; free home valuations in San Diego, California.\\n\\nFree home valuation.\",\"name\":\"Helping families buy and sell homes in\",\"call_to_action\":{\"type\":\"GET_QUOTE\",\"value\":{}}}}",
+    "degrees_of_freedom_spec": "{\"creative_features_spec\":{\"image_touchups\":{\"enroll_status\":\"OPT_OUT\"},\"image_brightness_and_contrast\":{\"enroll_status\":\"OPT_OUT\"},\"image_templates\":{\"enroll_status\":\"OPT_OUT\"},\"video_auto_crop\":{\"enroll_status\":\"OPT_OUT\"},\"text_optimizations\":{\"enroll_status\":\"OPT_OUT\"},\"enhance_cta\":{\"enroll_status\":\"OPT_OUT\"},\"inline_comment\":{\"enroll_status\":\"OPT_OUT\"}}}"
+  },
+  "aiCalls": [
+    {
+      "at": "2026-12-15T16:19:53.907Z",
+      "path": "/v1/messages",
+      "model": "claude-sonnet-5",
+      "request": {
+        "model": "claude-sonnet-5",
+        "max_tokens": 128000,
+        "system": [
+          {
+            "type": "text",
+            "text": "You write Facebook and Instagram ad copy for small businesses.\n\nWrite exactly three versions, each with a different angle — for example the main benefit, the problem it solves, and what makes this business different. Give each a short angle label (2–5 words).\n\nHard rules:\n- Use ONLY the facts provided. Never invent prices, discounts, offers, deadlines, reviews, ratings, customer counts, awards, years in business or guarantees.\n- Never imply you know personal things about the reader (health, finances, religion, sexuality, age, etc.). Say what the business offers, not what the reader is.\n- No fake urgency or scarcity. No ALL CAPS. At most one exclamation mark.\n- Primary text: one to three short sentences, the point first, under 200 characters.\n- Headline: under 40 characters.\n- Plain, warm, specific language. No hashtags. At most one emoji, only if it fits."
+          }
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Business: Harbor Realty Group\nWhat it sells or offers: Helping families buy and sell homes in San Diego; free home valuations\nTypical customers: Homeowners thinking of selling and first-time buyers\nWhat makes it different: (not given)\nAdvertising this time: My entire business\nGoal of the ad: More leads\nWebsite: https://harborrealty.example\n\nButton options: SIGN_UP (Sign up). Pick the one that fits each version."
+              }
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "name": "json",
+            "description": "Respond with a JSON object.",
+            "input_schema": {
+              "$schema": "http://json-schema.org/draft-07/schema#",
+              "type": "object",
+              "properties": {
+                "versions": {
+                  "minItems": 1,
+                  "maxItems": 3,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "angle": {
+                        "type": "string"
+                      },
+                      "primaryText": {
+                        "type": "string"
+                      },
+                      "headline": {
+                        "type": "string"
+                      },
+                      "cta": {
+                        "type": "string",
+                        "description": "One of: SIGN_UP"
+                      }
+                    },
+                    "required": [
+                      "angle",
+                      "primaryText",
+                      "headline",
+                      "cta"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "versions"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "tool_choice": {
+          "type": "tool",
+          "name": "json",
+          "disable_parallel_tool_use": true
+        }
+      },
+      "mode": "record-only",
+      "response": {
+        "type": "error",
+        "error": {
+          "type": "authentication_error",
+          "message": "MAIRO evaluation: no Anthropic API key in this environment, so this request was recorded and not sent."
+        }
+      }
+    }
+  ]
+}

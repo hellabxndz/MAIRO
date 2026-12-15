@@ -1068,9 +1068,13 @@ async function destinationFor(
   return resolveDestination(
     {
       type: campaign.destinationType,
+      url: campaign.destinationType === "LEAD_FORM" ? null : campaign.destinationUrl,
       // MAIRO's own form, linked with this campaign named, so each lead is
-      // known to have come from it.
-      url: campaign.destinationType === "LEAD_FORM" ? tagFormUrl(campaign.destinationUrl, mairoCampaignId) : campaign.destinationUrl,
+      // known to have come from it. resolveDestination reads a hosted form
+      // from formUrl, never url — passing it as url left every hosted-form
+      // campaign without an ad set ("MAIRO hasn't written one for this
+      // business yet") although the form existed.
+      formUrl: campaign.destinationType === "LEAD_FORM" ? tagFormUrl(campaign.destinationUrl, mairoCampaignId) : null,
       phone: campaign.destinationPhone,
       channel: campaign.messageChannel,
       metaAppId: campaign.metaAppId,
