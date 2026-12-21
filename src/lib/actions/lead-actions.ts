@@ -13,6 +13,7 @@ import {
 } from "@/lib/leads/forms";
 import { validateFields, type LeadField } from "@/lib/leads/fields";
 import { syncAllMetaLeads } from "@/lib/leads/meta-form";
+import { alertNewLead } from "@/lib/leads/alert";
 import { reportLeadToMeta } from "@/lib/leads/report";
 import { LEAD_OUTCOMES } from "@/lib/leads/outcomes";
 import { cleanStageLabels, isLostReason, lostReasonLabel } from "@/lib/leads/details";
@@ -52,6 +53,9 @@ export async function submitLeadAction(input: {
   if (!result.ok) return result;
   const leadId = result.leadId;
   if (leadId) after(() => reportLeadToMeta(leadId).then(() => undefined));
+  // The owner hears about it now, not when they next open MAIRO. After the
+  // answer has gone back, so the person filling it in never waits on it.
+  if (leadId) after(() => alertNewLead(leadId).then(() => undefined).catch((error) => console.error("New-lead alert failed:", error instanceof Error ? error.name : "unknown")));
   return { ok: true, thankYou: result.thankYou };
 }
 

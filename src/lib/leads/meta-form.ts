@@ -4,6 +4,7 @@ import { loadMetaConnection } from "@/lib/meta/connection";
 import { pageAccessToken } from "@/lib/meta/page-token";
 import { hashEmail, hashPhone } from "@/lib/tracking/hash";
 import { recordLeadEvent } from "./history";
+import { alertNewLead } from "./alert";
 import { normalizePhone } from "@/lib/campaigns/destination";
 import { contactFrom, toMetaQuestion, type LeadField } from "@/lib/leads/fields";
 import { parseFields } from "@/lib/leads/forms";
@@ -200,6 +201,7 @@ export async function syncMetaLeads(
 
     const rows = res.data ?? [];
     let added = 0;
+    const createdIds: string[] = [];
 
     // Meta names the campaign for a lead that came through an ad; MAIRO keeps
     // it only for this business's own campaigns.
@@ -238,6 +240,7 @@ export async function syncMetaLeads(
           },
         });
         await recordLeadEvent({ organizationId: form.organizationId, leadId: created.id, kind: "created", actorLabel: "Meta", toStatus: "NEW", note: "Filled in your instant form on Facebook or Instagram" }).catch(() => null);
+        createdIds.push(created.id);
         added++;
       } catch {
         // Already stored. The unique index on externalLeadId is doing its job,
@@ -249,6 +252,12 @@ export async function syncMetaLeads(
       where: { id: leadFormId },
       data: { metaSyncedAt: new Date(), metaError: null },
     });
+
+    // Each new one told to the owner, oldest first. A failed alert never
+    // fails the sync: the leads are stored either way.
+    for (const id of createdIds.reverse()) {
+      await alertNewLead(id).catch((error) => console.error("New-lead alert failed:", error instanceof Error ? error.name : "unknown"));
+    }
 
     return { ok: true, added };
   } catch (error) {

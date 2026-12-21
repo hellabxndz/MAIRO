@@ -195,6 +195,10 @@ async function main() {
       assert.equal(leads[0].source, "META_INSTANT");
       assert.equal(leads[0].mairoCampaignId, campaignId, "tied to the campaign it came from");
       assert.equal(leads[1].mairoCampaignId, null, "a campaign that isn't this business's isn't attached");
+      // Each one told to the owner as it comes in — once, however often the sync runs.
+      const alerts = await db.notification.findMany({ where: { organizationId: ORG, OR: [{ dedupeKey: "first-result" }, { dedupeKey: { startsWith: "lead:" } }] } });
+      assert.equal(alerts.length, 2, "an alert per new lead, not per sync");
+      assert.ok(alerts.some((a) => a.title === "Your first enquiry from your ads"));
     });
 
     await check("a window Meta reports without a lead action is zero leads on an instant form, not unknown", async () => {
