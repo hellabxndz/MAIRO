@@ -52,6 +52,12 @@ export type StrategyInput = {
   purchaseTracking: boolean;
   /** The owner's own numbers (setup answers or a calculator): what a lead or a sale is worth. */
   economics?: ConfirmedEconomics | null;
+  /**
+   * What MAIRO has learned from this business's own results and feedback
+   * (lib/reports/learnings.ts), and its past campaigns — this business's only,
+   * never another's. Null when there's nothing yet.
+   */
+  learned?: string | null;
 };
 
 /**
@@ -165,6 +171,7 @@ export function strategyFacts(i: StrategyInput): string {
     ...(i.purchaseTracking ? [] : ["Website tracking isn't working yet: for leads, use a quick form (LEAD_FORM) rather than the website — Meta can't see website enquiries without it."]),
     economicsLine(i) ? `The owner's economics (calculated by MAIRO, use as given): ${economicsLine(i)}` : "The owner hasn't said what a customer is worth.",
     i.brainBrief ? `What the website showed:\n${i.brainBrief}` : "The website has not been read.",
+    i.learned ? `${i.learned}\nBuild on what worked and avoid repeating what didn't. These are observations, not proof of cause.` : "",
     i.siteIssues.length ? `Website problems found:\n${i.siteIssues.map((s) => `- ${s.issue} → ${s.fix}`).join("\n")}` : "",
   ].filter(Boolean).join("\n");
 }

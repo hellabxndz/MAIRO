@@ -21,7 +21,7 @@ export { approvalHash, approvalState, approvalTerms, type ApprovalTermsInput } f
 
 export const APPROVAL_TERMS_SELECT = {
   objective: true, budgetType: true, totalDailyBudgetCents: true, lifetimeBudgetCents: true, startDate: true, endDate: true,
-  geoKey: true, geoRadius: true, ageMin: true, ageMax: true, genders: true, destinationType: true, destinationUrl: true,
+  geoKey: true, geoRadius: true, geoTargetsJson: true, ageMin: true, ageMax: true, genders: true, destinationType: true, destinationUrl: true,
   destinationPhone: true, placements: true, specialAdCategory: true, advantageAudience: true, launchApprovedAt: true, launchApprovalHash: true,
   platformCampaigns: { select: { platform: true, dailyBudgetCents: true, lifetimeBudgetCents: true } },
 } as const;

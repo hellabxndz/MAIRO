@@ -3,12 +3,14 @@
 import { useState, useTransition } from "react";
 import type { SpecialAdCategory } from "@/generated/prisma/enums";
 import { searchPlacesAction } from "@/lib/actions/campaign-actions";
-import { AGE_CEILING, AGE_FLOOR, RADIUS_CHOICES, SPECIAL_CATEGORY_MIN_RADIUS } from "@/lib/campaigns/audience";
+import { AGE_CEILING, AGE_FLOOR, SPECIAL_CATEGORY_MIN_RADIUS, type GeoTarget, type LocationScope } from "@/lib/campaigns/audience";
+import { describePlanGeo, LOCATION_SCOPES, locationProblems, planGeo, scopeOf, SERVICE_RADII } from "@/lib/campaigns/locations";
 import { PLACEMENT_OPTIONS } from "@/lib/campaigns/placements";
 import type { CampaignPlan } from "@/lib/campaigns/plan";
-import type { Place } from "@/lib/meta/places";
+import type { Place, PlaceKind } from "@/lib/meta/places";
 import { inputClass } from "@/components/ui";
 import { Choice, Note, Question, SubQuestion } from "./wizard-parts";
+import { AudienceDescriber } from "./audience-describer";
 
 const CATEGORIES: { value: SpecialAdCategory | null; label: string }[] = [
   { value: null, label: "None of these" },
@@ -25,9 +27,12 @@ export function isLocal(plan: CampaignPlan): boolean {
 
 /** What "Let MAIRO find my customers" will do, said before they rely on it. */
 export function aiAudienceStrategy(plan: CampaignPlan): string {
-  const where = plan.geoLabel
-    ? `people within ${plan.specialAdCategory ? Math.max(SPECIAL_CATEGORY_MIN_RADIUS, plan.geoRadius) : plan.geoRadius} miles of ${plan.geoLabel}`
-    : "adults across the US";
+  const geo = planGeo(plan);
+  const where = geo.geoKey
+    ? `people within ${plan.specialAdCategory ? Math.max(SPECIAL_CATEGORY_MIN_RADIUS, geo.geoRadius ?? 10) : geo.geoRadius} miles of ${geo.geoLabel}`
+    : geo.places.length
+      ? `people in ${describePlanGeo(plan)}`
+      : "adults across the US";
   const widen = plan.specialAdCategory
     ? "Because of the special category, Meta keeps to exactly this area and every adult age."
     : "Meta's Advantage+ audience then finds the people within it most likely to respond — it learns from who actually clicks and buys.";
@@ -64,23 +69,21 @@ export function StepAudience({
         />
       </div>
 
+      <SubQuestion title="Who is your ideal customer?" sub="Describe them in your own words. MAIRO turns it into an audience and the ad's message.">
+        <AudienceDescriber plan={plan} update={update} local={local} />
+      </SubQuestion>
+
+      <SubQuestion title="Where do you want to advertise?"
+        sub={local ? "Your customers come to you or call you, so the ad should stay near you." : undefined}>
+        <LocationPicker plan={plan} update={update} />
+      </SubQuestion>
+
       {plan.audienceMode === "ai" ? (
         <SubQuestion title="Based on your business, here's the audience strategy I recommend">
-          {local && (
-            <div className="mb-4">
-              <p className="mb-2 text-[13px] text-white">
-                Your customers come to you or call you, so the ad should stay near you. Where are you based?
-              </p>
-              <PlaceSearch plan={plan} update={update} />
-            </div>
-          )}
           <Note>{aiAudienceStrategy(plan)}</Note>
         </SubQuestion>
       ) : (
         <SubQuestion title="Your audience">
-          <p className="mb-2 text-[13px] text-white">Where are your customers?</p>
-          <PlaceSearch plan={plan} update={update} />
-          <p className="mt-1.5 text-[11.5px] text-faint">Leave it empty to advertise across the whole US.</p>
 
           <div className="mt-5 grid gap-5 sm:grid-cols-2">
             <div>
@@ -174,8 +177,201 @@ export function StepAudience({
   );
 }
 
-/** A town, searched against Meta — it targets by its own id and there are eleven Austins. */
-function PlaceSearch({ plan, update }: { plan: CampaignPlan; update: (patch: Partial<CampaignPlan>) => void }) {
+/** Where the ad runs: six plain choices, each with only the input it needs. */
+export function LocationPicker({ plan, update }: { plan: CampaignPlan; update: (patch: Partial<CampaignPlan>) => void }) {
+  const scope = scopeOf(plan);
+  const places = plan.places ?? [];
+  const problems = locationProblems(plan);
+  const setScope = (locationScope: LocationScope) => update({ locationScope });
+  const add = (p: GeoTarget) => update({ places: [...places.filter((x) => !(x.kind === p.kind && "key" in x && "key" in p && x.key === p.key)), p] });
+  const remove = (i: number) => update({ places: places.filter((_, j) => j !== i) });
+  const ofKind = (kind: GeoTarget["kind"]) => places.map((p, i) => ({ p, i })).filter((x) => x.p.kind === kind);
+  const radius = plan.geoRadius;
+
+  return (
+    <div>
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Where to advertise">
+        {LOCATION_SCOPES.map((o) => (
+          <button key={o.value} type="button" role="radio" aria-checked={scope === o.value} title={o.sub} onClick={() => setScope(o.value)}
+            className="rounded-full border px-3.5 py-2 text-[12.5px] transition"
+            style={{
+              borderColor: scope === o.value ? "rgba(238,238,238,0.5)" : "var(--v3-line)",
+              background: scope === o.value ? "rgba(214,214,214,0.1)" : "transparent",
+              color: scope === o.value ? "var(--color-white)" : undefined,
+            }}>
+            {o.label}
+          </button>
+        ))}
+      </div>
+      <p className="mt-2 text-[11.5px] text-faint">{LOCATION_SCOPES.find((o) => o.value === scope)?.sub}</p>
+
+      <div className="mt-4">
+        {scope === "local" && (
+          <div className="space-y-3">
+            {ofKind("point").length > 0 && !plan.geoKey ? (
+              <Chips items={ofKind("point").map(({ p, i }) => ({ label: p.kind === "point" ? `${p.label} + ${p.radius} mi` : "", i }))} onRemove={remove} />
+            ) : (
+              <PlaceSearch kind="city" placeholder="Your town or city" selected={plan.geoKey ? plan.geoLabel : null}
+                onPick={(p) => update({ geoKey: p.key, geoLabel: p.label })} onClear={() => update({ geoKey: null, geoLabel: null })} />
+            )}
+            <RadiusSelect value={radius} onChange={(r) => update({ geoRadius: r, places: places.map((p) => (p.kind === "point" ? { ...p, radius: r } : p)) })} label="How far will you travel, or will customers come from?" />
+            {!plan.geoKey && ofKind("point").length === 0 && (
+              <UseMyLocation radius={radius} onPin={(p) => update({ places: [...places.filter((x) => x.kind !== "point"), p] })} />
+            )}
+          </div>
+        )}
+
+        {scope === "cities" && (
+          <div className="space-y-3">
+            <Chips items={ofKind("city").map(({ p, i }) => ({ label: p.kind === "city" ? `${p.label} + ${p.radius} mi` : "", i }))} onRemove={remove} />
+            <PlaceSearch kind="city" placeholder="Add a town or city" onPick={(p) => add({ kind: "city", key: p.key, label: p.label, radius })} />
+            <RadiusSelect value={radius} onChange={(r) => update({ geoRadius: r, places: places.map((p) => (p.kind === "city" ? { ...p, radius: r } : p)) })} label="Distance around each city" />
+          </div>
+        )}
+
+        {scope === "zips" && <ZipEntry chosen={ofKind("zip")} onAdd={(list) => update({ places: [...places, ...list] })} onRemove={remove} />}
+
+        {scope === "state" && (
+          <div className="space-y-3">
+            <Chips items={ofKind("region").map(({ p, i }) => ({ label: p.label, i }))} onRemove={remove} />
+            <PlaceSearch kind="region" placeholder="Add a state, e.g. Texas" onPick={(p) => add({ kind: "region", key: p.key, label: p.label })} />
+          </div>
+        )}
+
+        {scope === "nationwide" && <Note>Your ad can show to people anywhere in the US. Meta finds the ones most likely to respond.</Note>}
+
+        {scope === "custom" && (
+          <div className="space-y-3">
+            <Chips items={ofKind("point").map(({ p, i }) => ({ label: p.kind === "point" ? `${p.label} + ${p.radius} mi` : "", i }))} onRemove={remove} />
+            <RadiusSelect value={radius} onChange={(r) => update({ geoRadius: r, places: places.map((p) => (p.kind === "point" ? { ...p, radius: r } : p)) })} label="Distance around the pin" />
+            <UseMyLocation radius={radius} onPin={(p) => update({ places: [...places, p] })} />
+            <PinEntry radius={radius} onPin={(p) => update({ places: [...places, p] })} />
+          </div>
+        )}
+      </div>
+
+      {problems.map((p) => (
+        <p key={p} className="mt-3 text-[12px] text-amber-200/90">{p}</p>
+      ))}
+    </div>
+  );
+}
+
+function Chips({ items, onRemove }: { items: { label: string; i: number }[]; onRemove: (i: number) => void }) {
+  if (items.length === 0) return null;
+  return (
+    <ul className="flex flex-wrap gap-2">
+      {items.map((it) => (
+        <li key={it.i} className="flex items-center gap-2 rounded-lg border px-3 py-1.5 text-[12.5px] text-white" style={{ borderColor: "rgba(238,238,238,0.4)" }}>
+          {it.label}
+          <button type="button" aria-label={`Remove ${it.label}`} onClick={() => onRemove(it.i)} className="text-muted hover:text-white">×</button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function RadiusSelect({ value, onChange, label }: { value: number; onChange: (r: number) => void; label: string }) {
+  return (
+    <label className="flex flex-wrap items-center gap-2 text-[12.5px] text-muted">
+      <span>{label}</span>
+      <select value={value} onChange={(e) => onChange(Number(e.target.value))}
+        className="rounded-lg border bg-transparent px-2 py-1.5 text-[13px] text-white outline-none" style={{ borderColor: "var(--v3-line)" }}>
+        {[...new Set([...SERVICE_RADII, value])].sort((a, b) => a - b).map((r) => (
+          <option key={r} value={r} className="bg-neutral-900">{r} miles</option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+/** A pin where the owner is now — the browser asks them first; nothing is guessed. */
+function UseMyLocation({ radius, onPin }: { radius: number; onPin: (p: GeoTarget) => void }) {
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  function locate() {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setError("This browser can't share a location. Search for your town instead.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setBusy(false);
+        onPin({ kind: "point", latitude: pos.coords.latitude, longitude: pos.coords.longitude, radius, label: "Around where you are now" });
+      },
+      () => {
+        setBusy(false);
+        setError("The location wasn't shared. Search for your town instead.");
+      },
+      { timeout: 10_000 },
+    );
+  }
+  return (
+    <div>
+      <button type="button" onClick={locate} disabled={busy}
+        className="rounded-lg border px-3 py-2 text-[12.5px] text-white/85 transition hover:text-white disabled:opacity-40" style={{ borderColor: "var(--v3-line)" }}>
+        {busy ? "Finding you…" : "Use where I am now"}
+      </button>
+      {error && <p className="mt-2 text-[12px] text-amber-200/90">{error}</p>}
+    </div>
+  );
+}
+
+/** A pin typed as latitude and longitude — for an address MAIRO can't look up. */
+function PinEntry({ radius, onPin }: { radius: number; onPin: (p: GeoTarget) => void }) {
+  const [lat, setLat] = useState("");
+  const [lng, setLng] = useState("");
+  const [name, setName] = useState("");
+  const la = Number(lat);
+  const lo = Number(lng);
+  const valid = lat.trim() !== "" && lng.trim() !== "" && Number.isFinite(la) && Number.isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180;
+  return (
+    <details className="rounded-lg border px-3 py-2" style={{ borderColor: "var(--v3-line)" }}>
+      <summary className="cursor-pointer text-[12.5px] text-muted">Enter a pin by coordinates</summary>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name, e.g. Our warehouse" aria-label="Pin name" className={`${inputClass} w-48`} />
+        <input value={lat} onChange={(e) => setLat(e.target.value)} placeholder="Latitude" aria-label="Latitude" inputMode="decimal" className={`${inputClass} w-28`} />
+        <input value={lng} onChange={(e) => setLng(e.target.value)} placeholder="Longitude" aria-label="Longitude" inputMode="decimal" className={`${inputClass} w-28`} />
+        <button type="button" disabled={!valid}
+          onClick={() => { onPin({ kind: "point", latitude: la, longitude: lo, radius, label: name.trim() || "Your pin" }); setLat(""); setLng(""); setName(""); }}
+          className="rounded-lg border px-3 py-2 text-[12.5px] text-white/85 transition hover:text-white disabled:opacity-40" style={{ borderColor: "var(--v3-line)" }}>
+          Add pin
+        </button>
+      </div>
+    </details>
+  );
+}
+
+/** ZIP codes typed or pasted; Meta keys a US ZIP as "US:12345", so no lookup is needed. */
+function ZipEntry({ chosen, onAdd, onRemove }: { chosen: { p: GeoTarget; i: number }[]; onAdd: (list: GeoTarget[]) => void; onRemove: (i: number) => void }) {
+  const [text, setText] = useState("");
+  const have = new Set(chosen.map(({ p }) => p.label));
+  const found = [...new Set(text.match(/\b\d{5}\b/g) ?? [])].filter((z) => !have.has(z));
+  return (
+    <div className="space-y-3">
+      <Chips items={chosen.map(({ p, i }) => ({ label: `ZIP ${p.label}`, i }))} onRemove={onRemove} />
+      <div className="flex flex-wrap gap-2">
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. 33101, 33139, 33140" aria-label="ZIP codes" className={`${inputClass} max-w-sm`} />
+        <button type="button" disabled={found.length === 0}
+          onClick={() => { onAdd(found.map((z) => ({ kind: "zip", key: `US:${z}`, label: z }))); setText(""); }}
+          className="rounded-lg border px-3 py-2 text-[13px] text-white/85 transition hover:text-white disabled:opacity-40" style={{ borderColor: "var(--v3-line)" }}>
+          Add {found.length > 1 ? `${found.length} ZIP codes` : "ZIP code"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** A place searched against Meta — it targets by its own id, and there are eleven Austins. */
+function PlaceSearch({ kind, placeholder, selected = null, onPick, onClear }: {
+  kind: PlaceKind;
+  placeholder: string;
+  selected?: string | null;
+  onPick: (p: Place) => void;
+  onClear?: () => void;
+}) {
   const [query, setQuery] = useState("");
   const [places, setPlaces] = useState<Place[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -184,28 +380,22 @@ function PlaceSearch({ plan, update }: { plan: CampaignPlan; update: (patch: Par
   function search() {
     start(async () => {
       setError(null);
-      const result = await searchPlacesAction(query);
+      const result = await searchPlacesAction(query, kind);
       if (result.ok) setPlaces(result.places);
       else setError(result.error);
     });
   }
 
-  if (plan.geoKey) {
+  if (selected) {
     return (
       <div className="flex flex-wrap items-center gap-3">
-        <span className="rounded-lg border px-3 py-2 text-[13px] text-white" style={{ borderColor: "rgba(238,238,238,0.5)" }}>
-          {plan.geoLabel}
-        </span>
-        <select value={plan.geoRadius} onChange={(e) => update({ geoRadius: Number(e.target.value) })}
-          className="rounded-lg border bg-transparent px-2 py-2 text-[13px] text-white outline-none" style={{ borderColor: "var(--v3-line)" }}>
-          {RADIUS_CHOICES.map((r) => (
-            <option key={r} value={r} className="bg-neutral-900">within {r} miles</option>
-          ))}
-        </select>
-        <button type="button" onClick={() => { update({ geoKey: null, geoLabel: null }); setPlaces(null); setQuery(""); }}
-          className="text-[12px] text-muted underline underline-offset-4 hover:text-white">
-          Change
-        </button>
+        <span className="rounded-lg border px-3 py-2 text-[13px] text-white" style={{ borderColor: "rgba(238,238,238,0.5)" }}>{selected}</span>
+        {onClear && (
+          <button type="button" onClick={() => { onClear(); setPlaces(null); setQuery(""); }}
+            className="text-[12px] text-muted underline underline-offset-4 hover:text-white">
+            Change
+          </button>
+        )}
       </div>
     );
   }
@@ -215,19 +405,19 @@ function PlaceSearch({ plan, update }: { plan: CampaignPlan; update: (patch: Par
       <div className="flex flex-wrap gap-2">
         <input value={query} onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); search(); } }}
-          placeholder="Your town or city" aria-label="Town or city" className={`${inputClass} max-w-xs`} />
+          placeholder={placeholder} aria-label={placeholder} className={`${inputClass} max-w-xs`} />
         <button type="button" onClick={search} disabled={pending || query.trim().length < 2}
           className="rounded-lg border px-3 py-2 text-[13px] text-white/85 transition hover:text-white disabled:opacity-40" style={{ borderColor: "var(--v3-line)" }}>
           {pending ? "Looking…" : "Find it"}
         </button>
       </div>
       {error && <p className="mt-2 text-[12px] text-amber-200/90">{error}</p>}
-      {places && places.length === 0 && <p className="mt-2 text-[12px] text-amber-200/90">Meta doesn&rsquo;t know that one. Try the nearest bigger town.</p>}
+      {places && places.length === 0 && <p className="mt-2 text-[12px] text-amber-200/90">Meta doesn&rsquo;t know that one. Try a different spelling or the nearest bigger town.</p>}
       {places && places.length > 0 && (
         <ul className="mt-2 max-w-md overflow-hidden rounded-lg border" style={{ borderColor: "var(--v3-line)" }}>
           {places.map((p) => (
             <li key={p.key}>
-              <button type="button" onClick={() => update({ geoKey: p.key, geoLabel: p.label })}
+              <button type="button" onClick={() => { onPick(p); setPlaces(null); setQuery(""); }}
                 className="w-full px-3 py-2 text-left text-[13px] text-white/85 transition hover:bg-white/[0.04] hover:text-white">
                 {p.label}
               </button>

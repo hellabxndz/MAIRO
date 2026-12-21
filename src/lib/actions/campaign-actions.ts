@@ -44,7 +44,7 @@ import {
 } from "@/lib/campaigns/destination";
 import { blankLeadForm, ensureLeadForm, leadFormUrl } from "@/lib/leads/forms";
 import { pushFormToMeta } from "@/lib/leads/meta-form";
-import { searchPlaces, type Place } from "@/lib/meta/places";
+import { searchPlaces, type Place, type PlaceKind } from "@/lib/meta/places";
 import { FACEBOOK_POST_ID, INSTAGRAM_MEDIA_ID } from "@/lib/campaigns/sales-source";
 import { supportsDestination } from "@/lib/campaigns/objectives";
 import { appStoreUrl, META_APP_ID } from "@/lib/campaigns/destination";
@@ -53,6 +53,8 @@ import { linkBuiltCampaign } from "@/lib/strategy/campaign";
 import { deniedFor } from "@/lib/members/authorize";
 import { recordLaunchApproval } from "@/lib/campaigns/approval";
 import { claimOnce, finishOnce, releaseOnce } from "@/lib/requests/once";
+import { parsePlaces } from "@/lib/campaigns/audience";
+import { DUPLICATE_WINDOW_MS, isDuplicateOf } from "@/lib/campaigns/duplicates";
 
 // MAIRO runs Meta only. Anything else arriving from a form is refused here.
 const PLATFORM_VALUES = ["META"] as const;
@@ -94,6 +96,8 @@ const createCampaignSchema = z.object({
   geoKey: z.string().nullish(),
   geoLabel: z.string().nullish(),
   geoRadius: z.coerce.number().nullish(),
+  /** Several places (lib/campaigns/audience.ts GeoTarget[]), as JSON. Re-checked by cleanPlaces. */
+  geoTargets: z.string().max(20_000).nullish(),
   ageMin: z.coerce.number().nullish(),
   ageMax: z.coerce.number().nullish(),
   genders: z.coerce.number().nullish(),
@@ -183,6 +187,7 @@ export async function createCampaignAction(
     geoKey: formData.get("geoKey") || null,
     geoLabel: formData.get("geoLabel") || null,
     geoRadius: formData.get("geoRadius") || null,
+    geoTargets: formData.get("geoTargets") || null,
     ageMin: formData.get("ageMin") || null,
     ageMax: formData.get("ageMax") || null,
     genders: formData.get("genders") || null,
@@ -426,6 +431,21 @@ export async function createCampaignAction(
     await db.onboardingIntake.updateMany({ where: { organizationId }, data: businessAnswers });
   }
 
+  // The same campaign, arriving again as a new submit minutes after the
+  // first (a reload, a second tab): refused, so it can't be built and paid
+  // for twice. Renaming it is how to make a deliberate second copy.
+  const recent = await db.mairoCampaign.findMany({
+    // Only ones that reached Meta: a build Meta refused is saved as a draft
+    // for the owner to fix and build again, and that retry must go through.
+    where: { organizationId, status: { not: "ARCHIVED" }, createdAt: { gte: new Date(Date.now() - DUPLICATE_WINDOW_MS) }, platformCampaigns: { some: { externalCampaignId: { not: null } } } },
+    select: { name: true, objective: true, totalDailyBudgetCents: true, destinationType: true, destinationUrl: true, destinationPhone: true, createdAt: true },
+    take: 20,
+  });
+  const fingerprint = { name, objective, totalDailyBudgetCents, destinationType, destinationUrl, destinationPhone };
+  if (recent.some((r) => isDuplicateOf(fingerprint, r))) {
+    return { error: "You made this exact campaign a few minutes ago, so MAIRO didn't build it again. You'll find it on the Campaigns page — or give this one a different name to make a second copy." };
+  }
+
   // Claimed before anything is built, so a double click or a retried request
   // for the same draft can't create the campaign twice. The claim is atomic:
   // only one request can move the draft to BUILDING.
@@ -490,6 +510,7 @@ export async function createCampaignAction(
       geoKey: parsed.data.geoKey ?? null,
       geoLabel: parsed.data.geoLabel ?? null,
       geoRadius: parsed.data.geoRadius ?? null,
+      places: parsePlaces(parsed.data.geoTargets ?? null),
       ageMin: parsed.data.ageMin ?? undefined,
       ageMax: parsed.data.ageMax ?? undefined,
       genders: parsed.data.genders ?? undefined,
@@ -803,13 +824,15 @@ export async function deleteCampaignAction(
  * around the wrong Austin spends the whole budget before anybody notices.
  */
 export async function searchPlacesAction(
-  query: string
+  query: string,
+  kind: PlaceKind = "city",
 ): Promise<{ ok: true; places: Place[] } | { ok: false; error: string }> {
   const session = await auth();
   if (!session?.user?.organizationId) return { ok: false, error: "Not signed in." };
   const organizationId = (await activeOrganizationId()) ?? session.user.organizationId;
 
-  return searchPlaces(organizationId, query);
+  const safeKind: PlaceKind = kind === "region" || kind === "zip" ? kind : "city";
+  return searchPlaces(organizationId, String(query ?? "").slice(0, 80), safeKind);
 }
 
 /**

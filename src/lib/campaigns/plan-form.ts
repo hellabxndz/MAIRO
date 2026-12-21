@@ -1,3 +1,4 @@
+import { planGeo } from "@/lib/campaigns/locations";
 import type { AdGoal } from "@/generated/prisma/enums";
 import { AGE_CEILING, AGE_FLOOR } from "@/lib/campaigns/audience";
 import { hasOwnWords, MAX_OWN_IMAGES, plannedSpend, runningCopy, type CampaignPlan } from "@/lib/campaigns/plan";
@@ -80,11 +81,14 @@ export function planFormEntries(
   // Letting MAIRO find customers keeps only the place, and lets Meta widen
   // from there. Choosing yourself sends every answer and keeps to them.
   const ai = plan.audienceMode === "ai";
-  if (plan.geoKey) {
-    put("geoKey", plan.geoKey);
-    put("geoLabel", plan.geoLabel);
-    put("geoRadius", plan.geoRadius);
+  // Only the places that belong to the chosen scope (lib/campaigns/locations.ts).
+  const geo = planGeo(plan);
+  if (geo.geoKey) {
+    put("geoKey", geo.geoKey);
+    put("geoLabel", geo.geoLabel);
+    put("geoRadius", geo.geoRadius);
   }
+  if (geo.places.length) put("geoTargets", JSON.stringify(geo.places));
   put("ageMin", ai ? AGE_FLOOR : plan.ageMin);
   put("ageMax", ai ? AGE_CEILING : plan.ageMax);
   put("genders", ai ? 0 : plan.genders);

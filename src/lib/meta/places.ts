@@ -10,9 +10,10 @@ import { loadCredentials } from "@/lib/ad-platforms/connections";
 // whole budget before anybody notices, and looks exactly like an ad nobody
 // wanted.
 //
-// Cities only, on purpose. A radius means something around a town and nothing
-// around a country, and offering regions and countries in the same list is how
-// somebody ends up advertising to Texas when they meant a suburb.
+// One kind per search, on purpose. A radius means something around a town and
+// nothing around a state, and offering regions and cities in the same list is
+// how somebody ends up advertising to Texas when they meant a suburb. The
+// owner picks "cities", "ZIP codes" or "a state" first; each searches its own.
 
 export type Place = {
   /** Meta's own id, which is what the targeting spec carries. */
@@ -21,9 +22,13 @@ export type Place = {
   label: string;
 };
 
+/** What can be searched: a town, a US state, or a US ZIP code — each kept to its own list. */
+export type PlaceKind = "city" | "region" | "zip";
+
 export async function searchPlaces(
   organizationId: string,
-  query: string
+  query: string,
+  kind: PlaceKind = "city",
 ): Promise<{ ok: true; places: Place[] } | { ok: false; error: string }> {
   const trimmed = query.trim();
   if (trimmed.length < 2) return { ok: true, places: [] };
@@ -40,8 +45,10 @@ export async function searchPlaces(
       accessToken: creds.accessToken,
       params: {
         type: "adgeolocation",
-        location_types: JSON.stringify(["city"]),
+        location_types: JSON.stringify([kind]),
         q: trimmed,
+        // States and ZIP codes are offered for the US only, where MAIRO runs.
+        ...(kind === "city" ? {} : { country_code: "US" }),
         limit: 8,
       },
     });

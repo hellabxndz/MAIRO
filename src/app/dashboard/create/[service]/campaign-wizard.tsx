@@ -16,6 +16,8 @@ import { ViewToggle } from "@/components/mairo/app-shell";
 import { inputClass } from "@/components/ui";
 import { destinationsFor, goalOption, PROMOTES_OPTIONS, recommendedGoal } from "@/lib/campaigns/objectives";
 import { PLACEMENT_OPTIONS } from "@/lib/campaigns/placements";
+import { describePlanGeo, geoPhrase, locationProblems } from "@/lib/campaigns/locations";
+import { strategyExplanation } from "@/lib/campaigns/guide";
 import { contextOf, dollars, hasOwnWords, plannedSpend, runningCopy, WIZARD_STEPS, type CampaignPlan, type WizardStep } from "@/lib/campaigns/plan";
 import { brandAllows, type BrandRules } from "@/lib/brain/brand-check";
 import { checkCopy } from "@/lib/campaigns/ad-copy";
@@ -31,6 +33,7 @@ import { StepBusiness } from "./step-business";
 import { StepGoal } from "./step-goal";
 import type { InstantFormState } from "./step-goal";
 import { StepReview } from "./step-review";
+import { GuidedFlow } from "./guided-flow";
 import { applyEdits } from "@/lib/score/edits";
 import { Question } from "./wizard-parts";
 
@@ -88,6 +91,10 @@ type Props = {
   instantForms?: InstantFormState;
   /** Meta's answer when "Allow instant forms" didn't go through. */
   instantFormError?: string | null;
+  /** Open in the guided, one-question-at-a-time flow. */
+  guided?: boolean;
+  /** A fresh plan (no draft, nothing prefilled): offer the guided flow. */
+  newPlan?: boolean;
 };
 
 /** The wizard's seven screens as the four things the owner is doing. */
@@ -126,6 +133,7 @@ export function CampaignWizard(props: Props) {
   const [agreedHere, setConfirmed] = useState(false);
   const confirmed = finalReviewLater || agreedHere;
   const [customName, setCustomName] = useState("");
+  const [guided, setGuided] = useState(Boolean(props.guided));
 
   const [state, formAction, pending] = useActionState<CampaignActionState, FormData>(createCampaignAction, undefined);
   const [attempt, setAttempt] = useState(0);
@@ -292,7 +300,7 @@ export function CampaignWizard(props: Props) {
 
       {/* Four phases, whatever the screen: what you're advertising, goal and
           budget, the ad, review and launch. The detailed steps are the rail. */}
-      {!showAnalysis && (
+      {!showAnalysis && !guided && (
         <div className="mairo-glass mb-8 flex items-center gap-4 rounded-[24px] px-4 py-3 sm:px-5">
           <MairoCore size={40} caption={false} className="shrink-0" />
           <div className="min-w-0 flex-1">
@@ -388,6 +396,22 @@ export function CampaignWizard(props: Props) {
             </div>
           )}
 
+          {guided ? (
+            <GuidedFlow plan={plan} update={update} businessPhone={businessPhone} instantForms={props.instantForms === "ready"}
+              onExit={() => setGuided(false)}
+              onFinish={() => { setGuided(false); goTo(STEPS.findIndex((s) => s.id === "ad")); }} />
+          ) : (<>
+          {props.newPlan && current === "business" && (
+            <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4" style={{ borderColor: "rgba(238,238,238,0.35)", background: "rgba(214,214,214,0.05)" }}>
+              <div className="min-w-0">
+                <p className="text-[14px] text-white">New to advertising?</p>
+                <p className="mt-0.5 text-[12.5px] text-muted">Answer seven quick questions, one at a time. MAIRO handles the Meta settings.</p>
+              </div>
+              <button type="button" onClick={() => setGuided(true)} className="rounded-full px-4 py-2 text-[12.5px] font-medium text-white" style={{ backgroundImage: "var(--mairo-ramp)" }}>
+                Guide me
+              </button>
+            </div>
+          )}
           <div key={current} className="mairo-page-in">
           {current === "business" && <StepBusiness plan={plan} update={update} orgName={orgName} />}
           {current === "goal" && (
@@ -539,6 +563,7 @@ export function CampaignWizard(props: Props) {
             <AskMairo name={studio.assistantName} step={current} plan={plan} />
           </div>
           </div>
+          </>)}
         </section>
 
         {/* What's decided so far, and help. Desktop only; phones get it inline. */}
@@ -589,6 +614,7 @@ function blockedBecause(
       return null;
     }
     case "audience":
+      if (locationProblems(plan).length) return locationProblems(plan)[0];
       if (plan.audienceMode === "manual" && plan.ageMin > plan.ageMax) return "The youngest age is above the oldest.";
       if (plan.choosingPlacements && plan.placements.length === 0) return "Pick at least one place, or let Meta choose.";
       return null;
@@ -666,10 +692,11 @@ export function PlanSummary({ plan, mode, detailed = false }: { plan: CampaignPl
     ? destinationsFor(plan.goal).find((d) => d.type === plan.destinationType)
     : null;
   const promotes = PROMOTES_OPTIONS.find((o) => o.value === plan.promotes)?.label;
+  const where = describePlanGeo(plan);
   const audience =
     plan.audienceMode === "ai"
-      ? detailed ? aiAudienceStrategy(plan) : `Found by MAIRO${plan.geoLabel ? ` near ${plan.geoLabel}` : ", across the US"}`
-      : `${plan.geoLabel ? `Within ${plan.geoRadius} mi of ${plan.geoLabel}` : "Across the US"}, ages ${plan.ageMin}–${plan.ageMax}${plan.genders === 1 ? ", men" : plan.genders === 2 ? ", women" : ""}`;
+      ? detailed ? aiAudienceStrategy(plan) : `Found by MAIRO, ${geoPhrase(plan)}`
+      : `${where}, ages ${plan.ageMin}–${plan.ageMax}${plan.genders === 1 ? ", men" : plan.genders === 2 ? ", women" : ""}`;
   const budget = plan.budgetType === "LIFETIME" ? `${dollars(Math.round(plan.lifetimeAmount * 100))} in total` : `${dollars(Math.round(plan.dailyAmount * 100))} a day`;
   const when = `${plan.startOnDate && plan.startLocal ? `From ${fmt(plan.startLocal)}` : "Starts once approved"}${
     (plan.endOnDate || plan.budgetType === "LIFETIME") && plan.endLocal ? `, ends ${fmt(plan.endLocal)}` : ", no end date"
@@ -682,17 +709,17 @@ export function PlanSummary({ plan, mode, detailed = false }: { plan: CampaignPl
     ["People go to", destination ? `${destination.label}${plan.destinationValue.trim() && plan.destinationType !== "DIRECT_MESSAGE" ? ` — ${plan.destinationValue.trim()}` : ""}` : null],
     ["Audience", audience],
     ...(plan.specialAdCategory ? [["Special category", SPECIAL_LABEL[plan.specialAdCategory]] as [string, string]] : []),
-    ...(mode === "advanced" || plan.choosingPlacements
-      ? [["Shows on", plan.choosingPlacements ? PLACEMENT_OPTIONS.filter((p) => plan.placements.includes(p.value)).map((p) => p.label).join(", ") || "—" : "Where Meta finds it works best"] as [string, string]]
-      : []),
+    ["Where it shows", plan.choosingPlacements ? PLACEMENT_OPTIONS.filter((p) => plan.placements.includes(p.value)).map((p) => p.label).join(", ") || "—" : "Facebook and Instagram — feeds, Stories and Reels, wherever Meta finds it works best"],
     ["Budget", budget],
     ["When", when],
-    ["Planned spend", spend.maxCents !== null ? `Up to ${dollars(spend.maxCents)}` : `About ${dollars(spend.per30DaysCents)} per 30 days`],
+    ["Planned spend", spend.maxCents !== null ? `Up to ${dollars(spend.maxCents)} in total${spend.days ? `, over ${spend.days} day${spend.days === 1 ? "" : "s"}` : ""}` : `About ${dollars(spend.per30DaysCents)} per 30 days, until you stop it`],
     ...(hasOwnWords(plan) && runningCopy(plan).length > 0
       ? [["Words", runningCopy(plan).length > 1 ? `${runningCopy(plan).length} versions, tested against each other` : `“${runningCopy(plan)[0].headline || runningCopy(plan)[0].primaryText.slice(0, 50)}”`] as [string, string]]
       : []),
     ["Ad", plan.adChoice === "images" ? `${(plan.images ?? []).length} of your own picture${(plan.images ?? []).length === 1 ? "" : "s"}, each its own ad` : plan.adChoice === "EXISTING_AD" && plan.existingAd ? `${AD_LABEL.EXISTING_AD} — ${plan.existingAd.name}` : plan.selectedPost ? `${AD_LABEL[plan.adChoice]}${plan.selectedPost.message ? ` — “${plan.selectedPost.message.slice(0, 60)}”` : ""}` : AD_LABEL[plan.adChoice]],
   ];
+
+  if (detailed) rows.push(["Why this plan", strategyExplanation(plan)]);
 
   return (
     <dl className={detailed ? "grid gap-x-6 gap-y-3 rounded-xl border p-5 sm:grid-cols-[150px_minmax(0,1fr)]" : "space-y-2.5"}

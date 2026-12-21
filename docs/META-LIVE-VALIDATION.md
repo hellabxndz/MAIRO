@@ -11,6 +11,7 @@ It covers the configurations added in December 2026:
 | 3 | **Call ad** | Campaign `OUTCOME_LEADS`. Ad set `optimization_goal: QUALITY_CALL`, `destination_type: PHONE_CALL`, `promoted_object: {"page_id": …}`. Ad button `CALL_NOW` → `tel:+1…`. |
 | 4 | **Real estate** (Housing) | Any of the above, plus campaign `special_ad_categories: ["HOUSING"]`, ad set ages 18–65 and a radius of at least 15 miles. |
 | 5 | **Online shop without tracking** | Campaign `OUTCOME_TRAFFIC`, ad set `LINK_CLICKS`. Expected: it is held and never switched on. Optional part B checks the rebuild to `OUTCOME_SALES` / `PURCHASE`. |
+| 6 | **Locations and the Budget Advisor** (guided builder) | Ad set `targeting.geo_locations` with `cities` (several, each with a radius), `zips` (`US:33101`), `regions` (a state key) or `custom_locations` (lat/long + radius). The Budget Advisor reads `GET act_ID/delivery_estimate`. |
 
 ---
 
@@ -43,6 +44,13 @@ For each test, go to **Create campaign → Meta** in the test account. Use a sma
 5. **Shop.** In **Settings**, set **Industry** to "Clothing" (any online shop). On the test ad account, either have no pixel or have one that hasn't seen a purchase. Then goal **Get More Sales**, then **Your website**, with any web address.
    - The review should say MAIRO builds the campaign now and holds it, and rebuilds it to look for buyers before switching it on.
 
+6. **Locations and the Budget Advisor.** Press **Guide me** on a new campaign and answer the seven questions. Build three campaigns, one for each of these answers to "Where do you want to advertise?":
+   - **Specific cities:** two towns, e.g. Tampa and Clearwater.
+   - **Specific ZIP codes:** e.g. `33602, 33606`.
+   - **An entire state:** e.g. Florida.
+
+   On the budget question, press **I'm not sure — help me choose** before picking an option. With the test ad account connected, the options should show "Meta's estimate of how many people are in this audience". Reach per day appears only for goals Meta can estimate without a form or pixel, such as **Get website visitors**.
+
 ## Part 3 — Read back what Meta accepted (read-only)
 
 1. **Check MAIRO first.** Each campaign page in MAIRO should show it built, switched off, with no error. If Meta refused anything, MAIRO shows Meta's message there; copy that message (never a token) for me.
@@ -53,6 +61,13 @@ For each test, go to **Create campaign → Meta** in the test account. Use a sma
 GET act_ID/campaigns?fields=name,objective,status,effective_status,special_ad_categories&limit=20
 GET act_ID/adsets?fields=name,campaign_id,status,optimization_goal,destination_type,promoted_object,billing_event,targeting{age_min,age_max,geo_locations}&limit=20
 GET act_ID/ads?fields=name,status,effective_status,creative{object_story_spec}&limit=20
+```
+
+For test 6, also run Meta's estimate directly. It is read-only and creates nothing:
+
+```
+GET act_ID/delivery_estimate?optimization_goal=LINK_CLICKS&targeting_spec={"geo_locations":{"zips":[{"key":"US:33602"}]},"age_min":18,"age_max":65}
+GET search?type=adgeolocation&location_types=["region"]&country_code=US&q=Florida
 ```
 
 ### What passes
@@ -67,6 +82,8 @@ Compare each campaign against the table at the top.
 - **Instant form:** the creative's `call_to_action.value.lead_gen_form_id` is set, and the form appears in the Page's Instant Forms library (Meta Business Suite).
 - **Hosted page:** a pixel named "… — MAIRO" exists in Events Manager if there wasn't one before.
 - **Shop:** `OUTCOME_TRAFFIC` / `LINK_CLICKS` and **still paused** an hour later. The hourly job must not switch it on.
+- **Locations (test 6):** each ad set's `geo_locations` holds only the kind chosen (`cities`, `zips` or `regions`), with no `countries` alongside it.
+- **Estimate (test 6):** `delivery_estimate` returns `estimate_mau_lower_bound` / `estimate_mau_upper_bound`. If it also returns `daily_outcomes_curve`, note whether `spend` looks like cents (e.g. `1000` for $10). MAIRO assumes cents; if the numbers look like dollars, tell me, because the reach shown per budget would then be wrong.
 
 **What to send me if something fails:** the test number, MAIRO's error message, and the JSON of that campaign or ad set from the Explorer, with tokens removed. The likeliest single fix is in `metaAdSetBody` (`src/lib/ad-platforms/meta/adapter.ts`).
 

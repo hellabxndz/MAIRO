@@ -3,6 +3,7 @@
 import { inputClass } from "@/components/ui";
 import { DAILY_PRESETS, dollars, plannedSpend, type CampaignPlan } from "@/lib/campaigns/plan";
 import { Choice, DateChoice, Note, Question, SubQuestion } from "./wizard-parts";
+import { BudgetAdvisor } from "./budget-advisor";
 
 /** Step 4 — how much, and for how long. */
 export function StepBudget({
@@ -18,6 +19,9 @@ export function StepBudget({
 
   return (
     <Question title="How much would you like to spend on advertising?">
+      <div className="mb-5">
+        <BudgetAdvisor plan={plan} update={update} />
+      </div>
       <div className="grid gap-2.5 sm:grid-cols-2">
         <Choice selected={plan.budgetType === "DAILY"} onClick={() => update({ budgetType: "DAILY" })}
           label="Daily budget" sub="The same amount each day, until it stops" />
@@ -28,7 +32,7 @@ export function StepBudget({
       {plan.budgetType === "DAILY" ? (
         <div className="mt-5 flex flex-wrap items-center gap-2">
           {DAILY_PRESETS.map((a) => (
-            <button key={a} type="button" aria-pressed={plan.dailyAmount === a} onClick={() => update({ dailyAmount: a })}
+            <button key={a} type="button" aria-pressed={plan.dailyAmount === a} onClick={() => update({ dailyAmount: a, budgetChoice: null })}
               className="rounded-full border px-4 py-2 text-[13px] transition"
               style={{
                 borderColor: plan.dailyAmount === a ? "rgba(238,238,238,0.5)" : "var(--v3-line)",
@@ -42,7 +46,7 @@ export function StepBudget({
             <span className={preset ? "" : "text-white"}>Custom</span>
             <span className="text-faint">$</span>
             <input type="number" min={1} step={1} value={plan.dailyAmount} aria-label="Daily budget in dollars"
-              onChange={(e) => update({ dailyAmount: Math.max(0, Number(e.target.value) || 0) })} className={`${inputClass} w-24`} />
+              onChange={(e) => update({ dailyAmount: Math.max(0, Number(e.target.value) || 0), budgetChoice: null })} className={`${inputClass} w-24`} />
             <span>/ day</span>
           </label>
         </div>
@@ -50,7 +54,7 @@ export function StepBudget({
         <label className="mt-5 flex items-center gap-2 text-[13px] text-muted">
           <span className="text-faint">$</span>
           <input type="number" min={1} step={10} value={plan.lifetimeAmount} aria-label="Total budget in dollars"
-            onChange={(e) => update({ lifetimeAmount: Math.max(0, Number(e.target.value) || 0) })} className={`${inputClass} w-32`} />
+            onChange={(e) => update({ lifetimeAmount: Math.max(0, Number(e.target.value) || 0), budgetChoice: null })} className={`${inputClass} w-32`} />
           <span>in total</span>
         </label>
       )}

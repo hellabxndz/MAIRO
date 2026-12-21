@@ -13,6 +13,8 @@ export type ApprovalTermsInput = {
   endDate: Date | null;
   geoKey: string | null;
   geoRadius: number | null;
+  /** Several places, when the campaign has them. Absent or null keeps older fingerprints unchanged. */
+  geoTargetsJson?: string | null;
   ageMin: number;
   ageMax: number;
   genders: number;
@@ -31,7 +33,7 @@ export function approvalTerms(c: ApprovalTermsInput) {
     objective: c.objective,
     budget: { type: c.budgetType, daily: c.totalDailyBudgetCents, lifetime: c.lifetimeBudgetCents ?? null },
     schedule: { start: c.startDate?.toISOString() ?? null, end: c.endDate?.toISOString() ?? null },
-    audience: { geo: c.geoKey ?? null, radius: c.geoRadius ?? null, ageMin: c.ageMin, ageMax: c.ageMax, genders: c.genders, advantage: c.advantageAudience, special: c.specialAdCategory ?? null },
+    audience: { geo: c.geoKey ?? null, radius: c.geoRadius ?? null, ageMin: c.ageMin, ageMax: c.ageMax, genders: c.genders, advantage: c.advantageAudience, special: c.specialAdCategory ?? null, ...(c.geoTargetsJson ? { places: c.geoTargetsJson } : {}) },
     destination: { type: c.destinationType, url: c.destinationUrl ?? null, phone: c.destinationPhone ?? null },
     placements: [...c.placements].sort(),
     networks: c.platformCampaigns

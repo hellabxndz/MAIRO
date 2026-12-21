@@ -189,6 +189,7 @@ export default async function CampaignPage({
     geoKey: campaign.geoKey,
     geoLabel: campaign.geoLabel,
     geoRadius: campaign.geoRadius,
+    geoTargetsJson: campaign.geoTargetsJson,
     ageMin: campaign.ageMin,
     ageMax: campaign.ageMax,
     genders: campaign.genders,
@@ -200,7 +201,7 @@ export default async function CampaignPage({
     connected,
     requested,
     creativeCount: campaign.creatives.length,
-    hasTargeting: Boolean(campaign.geoKey) || campaign.ageMin !== 18 || campaign.ageMax !== 65,
+    hasTargeting: Boolean(campaign.geoKey) || Boolean(campaign.geoTargetsJson) || campaign.ageMin !== 18 || campaign.ageMax !== 65,
     blockers,
     appliedActions: actions.length,
     autoOptimizeOn: autoOptimize?.enabled ?? false,
@@ -298,6 +299,13 @@ export default async function CampaignPage({
               </div>
               <p className="mt-2 text-[11.5px] text-faint">Advice only — MAIRO doesn&rsquo;t change anything here without you.</p>
             </section>
+          )}
+
+          {campaign.platformCampaigns.some((p) => p.externalCampaignId) && (
+            <Link href={`/dashboard/campaigns/${campaign.id}/feedback`}
+              className="inline-flex rounded-full border px-4 py-2 text-[12.5px] text-white/90 transition hover:text-white" style={{ borderColor: "var(--v3-line)" }}>
+              I&rsquo;m not happy with my results
+            </Link>
           )}
 
           {!live && <CampaignApproval campaignId={campaign.id} blockers={blockers} />}

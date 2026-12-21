@@ -117,6 +117,7 @@
     "check:call-ads": "tsx scripts/check-call-ads.ts",
     "check:website-tracking": "tsx scripts/check-website-tracking.ts",
     "check:lead-alerts": "tsx scripts/check-lead-alerts.ts",
+    "check:campaign-guide": "tsx scripts/check-campaign-guide.ts",
     "eval:mairo": "bash scripts/eval/run.sh",
     "check:safe-fetch": "tsx scripts/check-safe-fetch.ts",
     "check:plan-guide": "tsx scripts/check-plan-guide.ts",

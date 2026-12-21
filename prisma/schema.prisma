@@ -1109,6 +1109,10 @@ model MairoCampaign {
   geoLabel  String?
   /// How far around it to advertise, in miles. Meta's own unit here.
   geoRadius Int?
+  /// Several places instead of the one city above: cities with radii, ZIP
+  /// codes, a state, or a pin with a radius (lib/campaigns/audience.ts
+  /// GeoTarget[] as JSON). Null for one city or nationwide.
+  geoTargetsJson String? @db.Text
   ageMin    Int     @default(18)
   ageMax    Int     @default(65)
   /// 0 everyone, 1 men, 2 women — Meta's own numbering, kept so nothing has to

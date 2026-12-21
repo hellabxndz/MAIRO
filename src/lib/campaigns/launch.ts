@@ -20,6 +20,7 @@ import { parseAdCopy } from "@/lib/meta/creative-copy";
 import { describeMissing, resolveDestination, type Destination } from "@/lib/campaigns/destination";
 import { metaPostToRun, type MetaPostToRun } from "@/lib/campaigns/sales-source";
 import {
+  audienceColumns,
   metaTargeting,
   normalizeAudience,
   restrictForSpecialCategory,
@@ -234,7 +235,7 @@ export async function createMairoCampaign(
       destinationPhone: input.destination?.phone ?? null,
       messageChannel: input.destination?.channel ?? "MESSENGER",
       leadFormDelivery: input.destination?.delivery ?? "HOSTED_PAGE",
-      ...(input.specialAdCategory ? restrictForSpecialCategory(audience) : audience),
+      ...audienceColumns(input.specialAdCategory ? restrictForSpecialCategory(audience) : audience),
       status: "DRAFT",
       ads: {
         create: (input.ads ?? []).map((ad, position) => ({ ...ad, position })),
@@ -969,6 +970,7 @@ async function audienceFor(mairoCampaignId: string): Promise<Audience> {
       geoKey: true,
       geoLabel: true,
       geoRadius: true,
+      geoTargetsJson: true,
       ageMin: true,
       ageMax: true,
       genders: true,

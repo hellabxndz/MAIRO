@@ -28,6 +28,10 @@ import { goalOption, PROMOTES_OPTIONS } from "@/lib/campaigns/objectives";
 import { listAccountAds, type AccountAd } from "@/lib/meta/existing-ads";
 import { deniedFor } from "@/lib/members/authorize";
 import { notesContext } from "@/lib/creative-studio/ad-details";
+import { budgetAdviceFor } from "@/lib/campaigns/budget-advisor-data";
+import type { BudgetAdvice } from "@/lib/campaigns/budget-advisor";
+import { readAudience } from "@/lib/ai/audience-reading";
+import type { AudienceReading } from "@/lib/campaigns/audience-interpreter";
 
 // Saving an unfinished campaign, and checking a finished one before it's built.
 // Every query is scoped to the signed-in organization in its WHERE clause.
@@ -370,3 +374,64 @@ export async function answerBusinessQuestionAction(input: {
   return { ok: true, saved: result.kind === "save" ? "saved" : "declined", label: def.label };
 }
 
+
+/**
+ * The Budget Advisor's three options for this plan (lib/campaigns/budget-advisor.ts),
+ * from this business's own numbers, results and Meta's estimate. Read-only:
+ * choosing an option only changes the plan in the browser.
+ */
+export async function budgetAdviceAction(plan: CampaignPlan): Promise<{ ok: true; advice: BudgetAdvice } | { ok: false; error: string }> {
+  const scope = await currentScope();
+  if (!scope) return { ok: false, error: "Not signed in." };
+  if (!SERVICES.has(plan?.service)) return { ok: false, error: "That campaign can't be planned here." };
+  try {
+    return {
+      ok: true,
+      advice: await budgetAdviceFor(scope.organizationId, {
+        goal: plan.goal ?? null,
+        destinationType: plan.destinationType ?? null,
+        locationScope: plan.locationScope ?? null,
+        places: Array.isArray(plan.places) ? plan.places : [],
+        geoKey: typeof plan.geoKey === "string" ? plan.geoKey : null,
+        geoLabel: typeof plan.geoLabel === "string" ? plan.geoLabel : null,
+        geoRadius: Number(plan.geoRadius) || 10,
+        ageMin: Number(plan.ageMin) || 18,
+        ageMax: Number(plan.ageMax) || 65,
+        genders: Number(plan.genders) || 0,
+        audienceMode: plan.audienceMode === "manual" ? "manual" : "ai",
+        comfortDaily: typeof plan.comfortDaily === "number" && plan.comfortDaily > 0 ? Math.min(plan.comfortDaily, 100_000) : null,
+      }),
+    };
+  } catch (error) {
+    console.error("Budget advice failed:", error);
+    return { ok: false, error: "MAIRO couldn't work out budget options just now. You can still enter an amount yourself." };
+  }
+}
+
+/** The owner's description of their ideal customer, read into an audience (lib/campaigns/audience-interpreter.ts). */
+export async function interpretAudienceAction(input: {
+  text: string;
+  answers?: Record<string, string>;
+  goal: CampaignPlan["goal"];
+  local: boolean;
+  specialAdCategory: CampaignPlan["specialAdCategory"];
+}): Promise<{ ok: true; reading: AudienceReading } | { ok: false; error: string }> {
+  const scope = await currentScope();
+  if (!scope) return { ok: false, error: "Not signed in." };
+  const text = String(input?.text ?? "").slice(0, 1500);
+  const answers = Object.fromEntries(
+    Object.entries(input?.answers && typeof input.answers === "object" ? input.answers : {})
+      .slice(0, 6)
+      .map(([k, v]) => [String(k).slice(0, 24), String(v ?? "").slice(0, 300)]),
+  );
+  try {
+    const brain = await Promise.race([brainPromptFor(scope.organizationId).catch(() => ""), new Promise<string>((r) => setTimeout(() => r(""), 5_000))]);
+    return {
+      ok: true,
+      reading: await readAudience({ text, answers, goal: input.goal ?? null, local: Boolean(input.local), specialAdCategory: input.specialAdCategory ?? null, brain }),
+    };
+  } catch (error) {
+    console.error("Reading the audience failed:", error);
+    return { ok: false, error: "MAIRO couldn't read that just now. Try again in a moment." };
+  }
+}

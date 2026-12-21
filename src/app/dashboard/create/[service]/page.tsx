@@ -44,13 +44,13 @@ export default async function CreateServicePage({
   searchParams,
 }: {
   params: Promise<{ service: string }>;
-  searchParams: Promise<{ draft?: string | string[]; posts?: string; connected?: string; from?: string; about?: string; step?: string; igAccess?: string; formAccess?: string; metaError?: string }>;
+  searchParams: Promise<{ draft?: string | string[]; posts?: string; connected?: string; from?: string; about?: string; step?: string; igAccess?: string; formAccess?: string; metaError?: string; guided?: string }>;
 }) {
   const { service: slug } = await params;
   if (RETIRED.has(slug)) redirect("/dashboard/create/meta");
   const service = SERVICES[slug];
   if (!service) notFound();
-  const { draft: draftParam, posts: postsParam, connected: connectedParam, from: fromParam, about: aboutParam, step: stepParam, igAccess, formAccess, metaError } = await searchParams;
+  const { draft: draftParam, posts: postsParam, connected: connectedParam, from: fromParam, about: aboutParam, step: stepParam, igAccess, formAccess, metaError, guided: guidedParam } = await searchParams;
   const draftId = typeof draftParam === "string" ? draftParam.slice(0, 64) : null;
 
   const session = await auth();
@@ -144,7 +144,7 @@ export default async function CreateServicePage({
         where: { id: fromParam.slice(0, 64), organizationId },
         select: {
           name: true, objective: true, destinationType: true, destinationUrl: true, destinationPhone: true, messageChannel: true,
-          geoKey: true, geoLabel: true, geoRadius: true, ageMin: true, ageMax: true, genders: true, totalDailyBudgetCents: true,
+          geoKey: true, geoLabel: true, geoRadius: true, geoTargetsJson: true, ageMin: true, ageMax: true, genders: true, totalDailyBudgetCents: true,
           budgetType: true, lifetimeBudgetCents: true, placements: true, specialAdCategory: true, metaAppId: true, promotes: true,
         },
       })
@@ -215,6 +215,8 @@ export default async function CreateServicePage({
         connected={service.platforms.filter((p) => connections.get(p)?.connected)}
         justConnected={connectedParam === "1"}
         openPosts={postsParam === "1"}
+        guided={guidedParam === "1"}
+        newPlan={!draftId && !fromPlan && !previous}
         instagramAccessError={instagramAccessError}
         instantForms={instantForms.state}
         instantFormError={instantFormError}

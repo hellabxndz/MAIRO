@@ -7,7 +7,7 @@ import type {
 } from "@/generated/prisma/enums";
 import type { PagePost } from "@/lib/campaigns/sales-source";
 import type { Promotes } from "@/lib/campaigns/objectives";
-import { AGE_CEILING, AGE_FLOOR } from "@/lib/campaigns/audience";
+import { AGE_CEILING, AGE_FLOOR, type GeoTarget, type LocationScope } from "@/lib/campaigns/audience";
 import { instantFromLocal } from "@/lib/campaigns/schedule";
 import type { CopyOption } from "@/lib/campaigns/ad-copy";
 
@@ -73,6 +73,14 @@ export type CampaignPlan = {
   geoKey: string | null;
   geoLabel: string | null;
   geoRadius: number;
+  /**
+   * Where the ad runs, as the owner chose it (lib/campaigns/locations.ts).
+   * Null in drafts saved before the choice existed: read as "local" with a
+   * city, otherwise nationwide.
+   */
+  locationScope?: LocationScope | null;
+  /** Several cities, ZIP codes, states or a pin, for the scopes that take them. */
+  places?: GeoTarget[];
   ageMin: number;
   ageMax: number;
   genders: number;
@@ -84,6 +92,13 @@ export type CampaignPlan = {
   dailyAmount: number;
   /** Dollars for the whole run. */
   lifetimeAmount: number;
+  /**
+   * The Budget Advisor option the owner chose, when they used it — so the
+   * launch summary can say why this budget, in MAIRO's words.
+   */
+  budgetChoice?: { id: "testing" | "recommended" | "growth"; why: string } | null;
+  /** The most the owner said they're comfortable spending a day, in dollars; null when not said. */
+  comfortDaily?: number | null;
   /** Meta's share of the budget, in whole per cent. Always 100 now MAIRO runs Meta only. */
   metaPercent: number;
   startOnDate: boolean;
@@ -227,6 +242,8 @@ export function newPlan(input: {
     geoKey: null,
     geoLabel: null,
     geoRadius: 10,
+    locationScope: null,
+    places: [],
     ageMin: AGE_FLOOR,
     ageMax: AGE_CEILING,
     genders: 0,
@@ -236,6 +253,8 @@ export function newPlan(input: {
     budgetType: "DAILY",
     dailyAmount: 20,
     lifetimeAmount: 300,
+    budgetChoice: null,
+    comfortDaily: null,
     metaPercent: input.metaPercent,
     startOnDate: false,
     startLocal: "",

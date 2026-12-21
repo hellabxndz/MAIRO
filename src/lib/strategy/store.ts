@@ -1,3 +1,4 @@
+import { learningsBrief } from "@/lib/reports/learnings";
 import { recordRun } from "@/lib/team/runs";
 import { db } from "@/lib/db";
 import { costLimit, parseEconomics, TOOL_NAME } from "@/lib/calc/assumptions";
@@ -121,7 +122,22 @@ export async function strategyInputFor(organizationId: string): Promise<Strategy
     brainBrief: brain.analyzedAt ? brainBrief(brain.profile) : null,
     siteIssues: (brain.analysis?.conversionIssues ?? []).slice(0, 5).map((c) => ({ issue: c.issue, fix: c.fix })),
     purchaseTracking: pixel ? canOptimizeTowards(pixel.status) : false,
+    learned: await learnedFor(organizationId),
   };
+}
+
+/**
+ * This business's own lessons for a new plan: MAIRO Learning Memory and the
+ * owner's recent feedback on campaigns. Scoped to the one organization — one
+ * business's results never shape another's plan.
+ */
+export async function learnedFor(organizationId: string): Promise<string | null> {
+  const [lessons, feedback] = await Promise.all([
+    learningsBrief(organizationId).catch(() => ""),
+    db.brainEvent.findMany({ where: { organizationId, kind: "note", source: "customer", text: { startsWith: "Feedback on" } }, orderBy: { createdAt: "desc" }, take: 3, select: { text: true } }),
+  ]);
+  const lines = [lessons, feedback.length ? `What the owner said about past campaigns:\n${feedback.map((f) => `- ${f.text}`).join("\n")}` : ""].filter(Boolean);
+  return lines.length ? lines.join("\n") : null;
 }
 
 /**

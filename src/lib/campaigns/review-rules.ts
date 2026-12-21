@@ -9,6 +9,7 @@ import type { LandingProbe } from "@/lib/campaigns/landing-probe";
 import { checkCopy, maxTestAds, unsupportedNumbers } from "@/lib/campaigns/ad-copy";
 import { hasOwnWords, runningCopy } from "@/lib/campaigns/plan";
 import { playbookFor, specialCategoryFor } from "@/lib/strategy/playbooks";
+import { locationProblems, planGeo } from "@/lib/campaigns/locations";
 
 // The checks run before a campaign is built. Each one is a rule MAIRO can
 // actually verify from the plan and the account, not a score. Blocking issues
@@ -141,11 +142,15 @@ export function reviewFindings(plan: CampaignPlan, facts: ReviewFacts, now: Date
   if (usesMeta && pb?.policy && !required) {
     add({ id: "industry-policy", severity: "recommendation", area: "Advertisement", title: "Meta has extra rules for this kind of business", detail: pb.policy, fix: "ad" });
   }
+  for (const problem of locationProblems(plan)) {
+    add({ id: problem.startsWith("Meta doesn't allow ZIP") ? "special-zip" : "no-location", severity: "blocking", area: "Audience", title: problem.startsWith("Meta doesn't allow ZIP") ? "ZIP codes aren't allowed for this kind of ad" : "Choose where the ad runs", detail: problem, fix: "audience" });
+  }
   const local = plan.promotes === "SERVICE" || plan.destinationType === "PHONE_CALL";
-  if (plan.audienceMode === "manual" && local && !plan.geoKey) {
+  const geo = planGeo(plan);
+  if (local && geo.scope === "nationwide") {
     add({ id: "local-nationwide", severity: "recommendation", area: "Audience", title: "Your ad would run across the whole country", detail: "For a business customers visit or call, most of that budget reaches people too far away to come. Add your town.", fix: "audience" });
   }
-  if (plan.audienceMode === "manual" && plan.geoKey && plan.geoRadius <= 5 && plan.ageMax - plan.ageMin < 15) {
+  if (plan.audienceMode === "manual" && geo.geoKey && (geo.geoRadius ?? 10) <= 5 && plan.ageMax - plan.ageMin < 15) {
     add({ id: "narrow", severity: "recommendation", area: "Audience", title: "Your audience may be too small", detail: "A 5-mile area and a narrow age range can leave Meta too few people to show the ad to. Widen one of them.", fix: "audience" });
   }
 

@@ -23,7 +23,12 @@ type InsightRow = Parameters<typeof normalizeInsights>[0] & { campaign_id?: stri
 const FIELDS = "campaign_id,spend,impressions,reach,clicks,ctr,cpc,cpm,actions,action_values,purchase_roas";
 const date = (s: string | undefined) => (s ? new Date(s) : null);
 
-export async function loadAccountHistory(organizationId: string, now = new Date()): Promise<AccountHistory> {
+export async function loadAccountHistory(
+  organizationId: string,
+  now = new Date(),
+  /** includeMairo: list MAIRO's own campaigns too (the Budget Advisor reads every past result). */
+  opts: { includeMairo?: boolean } = {},
+): Promise<AccountHistory> {
   const [connection, mine] = await Promise.all([
     loadMetaConnection(organizationId),
     // Everything MAIRO built on Meta, archived or not, so none of it is
@@ -55,7 +60,7 @@ export async function loadAccountHistory(organizationId: string, now = new Date(
     ]);
     const byId = new Map((insights.data ?? []).filter((r) => r.campaign_id).map((r) => [r.campaign_id!, r]));
     const campaigns: AccountCampaign[] = rows
-      .filter((r) => r.id && !ours.has(r.id))
+      .filter((r) => r.id && (opts.includeMairo || !ours.has(r.id)))
       .map((r) => {
         const stop = date(r.stop_time);
         const row = byId.get(r.id);
