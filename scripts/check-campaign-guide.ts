@@ -33,6 +33,7 @@ import { strategyFacts } from "../src/lib/ai/strategy";
 import { learnedFor } from "../src/lib/strategy/store";
 import { searchPlaces } from "../src/lib/meta/places";
 import { loadBrain } from "../src/lib/business/brain";
+import { specialCategoryFor } from "../src/lib/strategy/playbooks";
 
 const TAG = `guide-${Date.now()}`;
 const ORG = `${TAG}-org`;
@@ -267,6 +268,12 @@ async function main() {
     assert.equal((r.places![0] as { radius: number }).radius, 15);
     const ids = reviewFindings({ ...plan({ goal: "LEADS", destinationType: "LEAD_FORM", specialAdCategory: "HOUSING" }), locationScope: "zips", places: zips }, { metaConnected: true, pageChosen: true, funding: "funded", currency: "USD", metaPixelActive: false, hasApprovedCreative: true, landing: null }).map((f) => f.id);
     assert.ok(ids.includes("special-zip"), "the review blocks it before launch");
+  });
+
+  await check("location", "a home builder needs Meta's Housing category too (found by the AI comparison)", () => {
+    assert.equal(specialCategoryFor("Home builder"), "HOUSING");
+    assert.equal(specialCategoryFor("New homes"), "HOUSING");
+    assert.equal(specialCategoryFor("Roofing"), null, "a trade isn't housing");
   });
 
   await check("location", "a local business sent nationwide is flagged; an empty list is blocked", () => {

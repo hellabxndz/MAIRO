@@ -4199,3 +4199,31 @@ model IdempotencyKey {
 
   @@index([organizationId, createdAt])
 }
+
+
+/// One AI call made through MAIRO's intelligence router (lib/ai/router): which
+/// model did which job, whether it worked, how long it took and what it cost.
+/// No prompts or outputs are stored — only the measurements. Used to route
+/// around failing models and to report AI cost per customer.
+model AiCallLog {
+  id             String   @id @default(cuid())
+  createdAt      DateTime @default(now())
+  /// The business it was for, when there was one. Not a relation: logs outlive deleted businesses' data only as numbers.
+  organizationId String?
+  task           String
+  provider       String
+  model          String
+  ok             Boolean
+  /// timeout, rate_limited, unauthorized, bad_request, server, network, invalid_output
+  errorKind      String?
+  latencyMs      Int
+  inputTokens    Int      @default(0)
+  outputTokens   Int      @default(0)
+  /// Millionths of a US dollar.
+  costMicros     Int      @default(0)
+  /// 1 for the first model tried; 2+ when this was a fallback.
+  attempt        Int      @default(1)
+
+  @@index([task, model, createdAt])
+  @@index([organizationId, createdAt])
+}

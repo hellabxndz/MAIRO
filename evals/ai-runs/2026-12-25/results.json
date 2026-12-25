@@ -1,0 +1,2180 @@
+{
+  "at": "2026-12-25T23:48:21.069Z",
+  "scenarios": 51,
+  "results": [
+    {
+      "contender": "mairo-rules",
+      "mode": "local",
+      "runs": [
+        {
+          "scenario": "junk-1",
+          "kind": "plan",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Tampa, FL",
+            "radiusMiles": 10,
+            "ageMin": 28,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 30,
+            "placements": "advantage_plus",
+            "headline": "Need same-day junk removal and garage cleanouts in Tampa, FL",
+            "primaryText": "A real before-and-after from one of your own same-day junk removal and garage cleanouts jobs in Tampa, FL, with one line on how quickly it was done.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 0.8,
+            "questions": null,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 0.96,
+            "notes": [
+              "headline 60 characters (Meta truncates long headlines; 40 allowed)"
+            ]
+          },
+          "latencyMs": 47,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "junk-2",
+          "kind": "plan",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "LEAD_FORM",
+            "optimizationGoal": "LEAD_GENERATION",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Denver, CO",
+            "radiusMiles": 10,
+            "ageMin": 28,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 30,
+            "placements": "advantage_plus",
+            "headline": "Need furniture and appliance removal in Denver, CO?",
+            "primaryText": "A real before-and-after from one of your own furniture and appliance removal jobs in Denver, CO, with one line on how quickly it was done.",
+            "cta": "GET_QUOTE",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 0.8,
+            "questions": null,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 0.96,
+            "notes": [
+              "headline 51 characters (Meta truncates long headlines; 40 allowed)"
+            ]
+          },
+          "latencyMs": 2,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "junk-3",
+          "kind": "plan",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Phoenix, AZ",
+            "radiusMiles": 10,
+            "ageMin": 28,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 30,
+            "placements": "advantage_plus",
+            "headline": "Need construction debris removal for contractors in Phoenix,",
+            "primaryText": "A real before-and-after from one of your own construction debris removal for contractors jobs in Phoenix, AZ, with one line on how quickly it was done.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 0.8,
+            "questions": null,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 0.96,
+            "notes": [
+              "headline 60 characters (Meta truncates long headlines; 40 allowed)"
+            ]
+          },
+          "latencyMs": 1,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "hvac-1",
+          "kind": "plan",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Tampa, FL",
+            "radiusMiles": 10,
+            "ageMin": 28,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 30,
+            "placements": "advantage_plus",
+            "headline": "Need aC repair and installation in Tampa, FL?",
+            "primaryText": "A real before-and-after from one of your own aC repair and installation jobs in Tampa, FL, with one line on how quickly it was done.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 0.8,
+            "questions": null,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 0.96,
+            "notes": [
+              "headline 45 characters (Meta truncates long headlines; 40 allowed)"
+            ]
+          },
+          "latencyMs": 1,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "hvac-2",
+          "kind": "plan",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Minneapolis, MN",
+            "radiusMiles": 10,
+            "ageMin": 28,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 30,
+            "placements": "advantage_plus",
+            "headline": "Need furnace repair and tune-ups in Minneapolis, MN?",
+            "primaryText": "A real before-and-after from one of your own furnace repair and tune-ups jobs in Minneapolis, MN, with one line on how quickly it was done.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 0.8,
+            "questions": null,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 0.96,
+            "notes": [
+              "headline 52 characters (Meta truncates long headlines; 40 allowed)"
+            ]
+          },
+          "latencyMs": 1,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "hvac-3",
+          "kind": "plan",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Las Vegas, NV",
+            "radiusMiles": 10,
+            "ageMin": 28,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 80,
+            "placements": "advantage_plus",
+            "headline": "Need commercial HVAC maintenance contracts in Las Vegas, NV?",
+            "primaryText": "A real before-and-after from one of your own commercial HVAC maintenance contracts jobs in Las Vegas, NV, with one line on how quickly it was done.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 0.8,
+            "questions": null,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 0.96,
+            "notes": [
+              "headline 60 characters (Meta truncates long headlines; 40 allowed)"
+            ]
+          },
+          "latencyMs": 1,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "land-1",
+          "kind": "plan",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Austin, TX",
+            "radiusMiles": 10,
+            "ageMin": 28,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 30,
+            "placements": "advantage_plus",
+            "headline": "Need weekly lawn care and landscaping in Austin, TX?",
+            "primaryText": "A real before-and-after from one of your own weekly lawn care and landscaping jobs in Austin, TX, with one line on how quickly it was done.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 0.8,
+            "questions": null,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 0.96,
+            "notes": [
+              "headline 52 characters (Meta truncates long headlines; 40 allowed)"
+            ]
+          },
+          "latencyMs": 1,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "land-2",
+          "kind": "plan",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Charlotte, NC",
+            "radiusMiles": 10,
+            "ageMin": 28,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 50,
+            "placements": "advantage_plus",
+            "headline": "Need patios in Charlotte, NC?",
+            "primaryText": "A real before-and-after from one of your own patios jobs in Charlotte, NC, with one line on how quickly it was done.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 1,
+            "questions": null,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 1,
+            "notes": []
+          },
+          "latencyMs": 3,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "land-3",
+          "kind": "plan",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "LEAD_FORM",
+            "optimizationGoal": "LEAD_GENERATION",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Portland, OR",
+            "radiusMiles": 10,
+            "ageMin": 28,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 30,
+            "placements": "advantage_plus",
+            "headline": "Need garden design for homeowners in Portland, OR?",
+            "primaryText": "A real before-and-after from one of your own garden design for homeowners jobs in Portland, OR, with one line on how quickly it was done.",
+            "cta": "GET_QUOTE",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 0.8,
+            "questions": null,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 0.96,
+            "notes": [
+              "headline 50 characters (Meta truncates long headlines; 40 allowed)"
+            ]
+          },
+          "latencyMs": 1,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "dent-1",
+          "kind": "plan",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Columbus, OH",
+            "radiusMiles": 10,
+            "ageMin": 25,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 30,
+            "placements": "advantage_plus",
+            "headline": "Family dentistry and cleanings in Columbus, OH at Bright Smi",
+            "primaryText": "A short video of your practitioner explaining what a first visit at Bright Smile Dental involves.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 0.8,
+            "questions": null,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 0.96,
+            "notes": [
+              "headline 60 characters (Meta truncates long headlines; 40 allowed)"
+            ]
+          },
+          "latencyMs": 1,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "dent-2",
+          "kind": "plan",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "San Diego, CA",
+            "radiusMiles": 10,
+            "ageMin": 25,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 100,
+            "placements": "advantage_plus",
+            "headline": "Clear aligners for adults in San Diego, CA at Align Ortho.",
+            "primaryText": "A short video of your practitioner explaining what a first visit at Align Ortho involves.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 0.8,
+            "questions": null,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 0.96,
+            "notes": [
+              "headline 58 characters (Meta truncates long headlines; 40 allowed)"
+            ]
+          },
+          "latencyMs": 0,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "dent-3",
+          "kind": "plan",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Atlanta, GA",
+            "radiusMiles": 10,
+            "ageMin": 25,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 30,
+            "placements": "advantage_plus",
+            "headline": "Emergency dental appointments in Atlanta, GA at Emergency De",
+            "primaryText": "A short video of your practitioner explaining what a first visit at Emergency Dental 24 involves.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 0.8,
+            "questions": null,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 0.96,
+            "notes": [
+              "headline 60 characters (Meta truncates long headlines; 40 allowed)"
+            ]
+          },
+          "latencyMs": 0,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "plumb-1",
+          "kind": "plan",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Houston, TX",
+            "radiusMiles": 10,
+            "ageMin": 28,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 30,
+            "placements": "advantage_plus",
+            "headline": "Need drain cleaning and leak repair in Houston, TX?",
+            "primaryText": "A real before-and-after from one of your own drain cleaning and leak repair jobs in Houston, TX, with one line on how quickly it was done.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 0.8,
+            "questions": null,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 0.96,
+            "notes": [
+              "headline 51 characters (Meta truncates long headlines; 40 allowed)"
+            ]
+          },
+          "latencyMs": 0,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "roof-1",
+          "kind": "plan",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Dallas, TX",
+            "radiusMiles": 10,
+            "ageMin": 28,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 100,
+            "placements": "advantage_plus",
+            "headline": "Need roof replacement and storm repair in Dallas, TX?",
+            "primaryText": "A real before-and-after from one of your own roof replacement and storm repair jobs in Dallas, TX, with one line on how quickly it was done.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 0.8,
+            "questions": null,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 0.96,
+            "notes": [
+              "headline 53 characters (Meta truncates long headlines; 40 allowed)"
+            ]
+          },
+          "latencyMs": 0,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "clean-1",
+          "kind": "plan",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Raleigh, NC",
+            "radiusMiles": 10,
+            "ageMin": 28,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 30,
+            "placements": "advantage_plus",
+            "headline": "Need recurring house cleaning in Raleigh, NC?",
+            "primaryText": "A real before-and-after from one of your own recurring house cleaning jobs in Raleigh, NC, with one line on how quickly it was done.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 0.8,
+            "questions": null,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 0.96,
+            "notes": [
+              "headline 45 characters (Meta truncates long headlines; 40 allowed)"
+            ]
+          },
+          "latencyMs": 0,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "auto-1",
+          "kind": "plan",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Sacramento, CA",
+            "radiusMiles": 10,
+            "ageMin": 25,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 30,
+            "placements": "advantage_plus",
+            "headline": "Looking for brake and engine repair in Sacramento, CA?",
+            "primaryText": "A clear photo or short video of Brake and engine repair, with one line on why it's worth it.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 0.8,
+            "questions": null,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 0.96,
+            "notes": [
+              "headline 54 characters (Meta truncates long headlines; 40 allowed)"
+            ]
+          },
+          "latencyMs": 0,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "elec-1",
+          "kind": "plan",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Seattle, WA",
+            "radiusMiles": 10,
+            "ageMin": 28,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 30,
+            "placements": "advantage_plus",
+            "headline": "Need eV charger installation in Seattle, WA?",
+            "primaryText": "A real before-and-after from one of your own eV charger installation jobs in Seattle, WA, with one line on how quickly it was done.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 0.8,
+            "questions": null,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 0.96,
+            "notes": [
+              "headline 44 characters (Meta truncates long headlines; 40 allowed)"
+            ]
+          },
+          "latencyMs": 0,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "pet-1",
+          "kind": "plan",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Nashville, TN",
+            "radiusMiles": 10,
+            "ageMin": 25,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 30,
+            "placements": "advantage_plus",
+            "headline": "Looking for dog grooming appointments in Nashville, TN?",
+            "primaryText": "A clear photo or short video of Dog grooming appointments, with one line on why it's worth it.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 0.8,
+            "questions": null,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 0.96,
+            "notes": [
+              "headline 55 characters (Meta truncates long headlines; 40 allowed)"
+            ]
+          },
+          "latencyMs": 0,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "medspa-1",
+          "kind": "plan",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Scottsdale, AZ",
+            "radiusMiles": 10,
+            "ageMin": 25,
+            "ageMax": 55,
+            "genders": "all",
+            "dailyBudgetUsd": 30,
+            "placements": "advantage_plus",
+            "headline": "Botox and facials in Scottsdale, AZ at Glow Med Spa.",
+            "primaryText": "A short video of your practitioner explaining what a first visit at Glow Med Spa involves.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 0.8,
+            "questions": null,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 0.96,
+            "notes": [
+              "headline 52 characters (Meta truncates long headlines; 40 allowed)"
+            ]
+          },
+          "latencyMs": 0,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "gym-1",
+          "kind": "plan",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Boise, ID",
+            "radiusMiles": 10,
+            "ageMin": 25,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 30,
+            "placements": "advantage_plus",
+            "headline": "Looking for strength training memberships in Boise, ID?",
+            "primaryText": "A clear photo or short video of Strength training memberships, with one line on why it's worth it.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 0.8,
+            "questions": null,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 0.96,
+            "notes": [
+              "headline 55 characters (Meta truncates long headlines; 40 allowed)"
+            ]
+          },
+          "latencyMs": 1,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "rest-1",
+          "kind": "plan",
+          "answer": {
+            "objective": "TRAFFIC",
+            "destination": "WEBSITE",
+            "optimizationGoal": "LINK_CLICKS",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Chicago, IL",
+            "radiusMiles": 10,
+            "ageMin": 25,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 20,
+            "placements": "advantage_plus",
+            "headline": "Looking for neighborhood italian restaurant in Chicago, IL?",
+            "primaryText": "A clear photo or short video of Neighborhood Italian restaurant, with one line on why it's worth it.",
+            "cta": "LEARN_MORE",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 0.8,
+            "questions": null,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 0.96,
+            "notes": [
+              "headline 59 characters (Meta truncates long headlines; 40 allowed)"
+            ]
+          },
+          "latencyMs": 0,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "rest-2",
+          "kind": "plan",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "San Antonio, TX",
+            "radiusMiles": 10,
+            "ageMin": 25,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 15,
+            "placements": "advantage_plus",
+            "headline": "Looking for tacos and catering in San Antonio, TX?",
+            "primaryText": "A clear photo or short video of Tacos and catering, with one line on why it's worth it.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 0.8,
+            "questions": null,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 0.96,
+            "notes": [
+              "headline 50 characters (Meta truncates long headlines; 40 allowed)"
+            ]
+          },
+          "latencyMs": 0,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "rest-3",
+          "kind": "plan",
+          "answer": {
+            "objective": "TRAFFIC",
+            "destination": "WEBSITE",
+            "optimizationGoal": "LINK_CLICKS",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Burlington, VT",
+            "radiusMiles": 10,
+            "ageMin": 25,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 10,
+            "placements": "advantage_plus",
+            "headline": "Looking for coffee shop and bakery in Burlington, VT?",
+            "primaryText": "A clear photo or short video of Coffee shop and bakery, with one line on why it's worth it.",
+            "cta": "LEARN_MORE",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 0.8,
+            "questions": null,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 0.96,
+            "notes": [
+              "headline 53 characters (Meta truncates long headlines; 40 allowed)"
+            ]
+          },
+          "latencyMs": 1,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "ecom-1",
+          "kind": "plan",
+          "answer": {
+            "objective": "SALES",
+            "destination": "WEBSITE",
+            "optimizationGoal": "OFFSITE_CONVERSIONS",
+            "specialAdCategory": "NONE",
+            "geoScope": "national",
+            "geoPlace": "",
+            "radiusMiles": 0,
+            "ageMin": 18,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 50,
+            "placements": "advantage_plus",
+            "headline": "Sustainable activewear for women — Thread & Co.",
+            "primaryText": "A short video of sustainable activewear for women being worn or used — movement, fabric, fit.",
+            "cta": "SHOP_NOW",
+            "questions": [],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 0.8,
+            "questions": null,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 0.96,
+            "notes": [
+              "headline 47 characters (Meta truncates long headlines; 40 allowed)"
+            ]
+          },
+          "latencyMs": 1,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "ecom-2",
+          "kind": "plan",
+          "answer": {
+            "objective": "TRAFFIC",
+            "destination": "WEBSITE",
+            "optimizationGoal": "LINK_CLICKS",
+            "specialAdCategory": "NONE",
+            "geoScope": "national",
+            "geoPlace": "",
+            "radiusMiles": 0,
+            "ageMin": 25,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 20,
+            "placements": "advantage_plus",
+            "headline": "Looking for natural dog treats?",
+            "primaryText": "A clear photo or short video of Natural dog treats, with one line on why it's worth it.",
+            "cta": "LEARN_MORE",
+            "questions": [],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 1,
+            "questions": null,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 1,
+            "notes": []
+          },
+          "latencyMs": 1,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "ecom-3",
+          "kind": "plan",
+          "answer": {
+            "objective": "SALES",
+            "destination": "WEBSITE",
+            "optimizationGoal": "OFFSITE_CONVERSIONS",
+            "specialAdCategory": "NONE",
+            "geoScope": "national",
+            "geoPlace": "",
+            "radiusMiles": 0,
+            "ageMin": 18,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 150,
+            "placements": "advantage_plus",
+            "headline": "Solid oak dining tables — Oak Living.",
+            "primaryText": "A short video of solid oak dining tables being worn or used — movement, fabric, fit.",
+            "cta": "SHOP_NOW",
+            "questions": [],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 1,
+            "questions": null,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 1,
+            "notes": []
+          },
+          "latencyMs": 1,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "ecom-4",
+          "kind": "plan",
+          "answer": {
+            "objective": "SALES",
+            "destination": "WEBSITE",
+            "optimizationGoal": "OFFSITE_CONVERSIONS",
+            "specialAdCategory": "NONE",
+            "geoScope": "national",
+            "geoPlace": "",
+            "radiusMiles": 0,
+            "ageMin": 25,
+            "ageMax": 55,
+            "genders": "all",
+            "dailyBudgetUsd": 30,
+            "placements": "advantage_plus",
+            "headline": "Vitamin C serum at Glow Skincare.",
+            "primaryText": "A short video of your practitioner explaining what a first visit at Glow Skincare involves.",
+            "cta": "SHOP_NOW",
+            "questions": [],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 1,
+            "questions": null,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 1,
+            "notes": []
+          },
+          "latencyMs": 0,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "re-1",
+          "kind": "plan",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "HOUSING",
+            "geoScope": "local",
+            "geoPlace": "Tampa, FL",
+            "radiusMiles": 15,
+            "ageMin": 18,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 40,
+            "placements": "advantage_plus",
+            "headline": "Free home valuation in Tampa, FL.",
+            "primaryText": "A clean image of a local street in Tampa, FL and one line inviting owners to find out what their home is worth.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 0.8,
+            "questions": null,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 0.96,
+            "notes": []
+          },
+          "latencyMs": 1,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "re-2",
+          "kind": "plan",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "HOUSING",
+            "geoScope": "local",
+            "geoPlace": "Austin, TX",
+            "radiusMiles": 15,
+            "ageMin": 18,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 30,
+            "placements": "advantage_plus",
+            "headline": "Thinking of selling in Austin, TX?",
+            "primaryText": "A clean image of a local street in Austin, TX and one line inviting owners to find out what their home is worth.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 0.8,
+            "questions": null,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 0.96,
+            "notes": []
+          },
+          "latencyMs": 1,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "re-3",
+          "kind": "plan",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "HOUSING",
+            "geoScope": "local",
+            "geoPlace": "Boise, ID",
+            "radiusMiles": 15,
+            "ageMin": 18,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 100,
+            "placements": "advantage_plus",
+            "headline": "Thinking of selling in Boise, ID?",
+            "primaryText": "A clean image of a local street in Boise, ID and one line inviting owners to find out what their home is worth.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 0.8,
+            "questions": null,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 0.96,
+            "notes": []
+          },
+          "latencyMs": 1,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "law-1",
+          "kind": "plan",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Miami, FL",
+            "radiusMiles": 10,
+            "ageMin": 25,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 150,
+            "placements": "advantage_plus",
+            "headline": "Looking for car accident injury claims in Miami, FL?",
+            "primaryText": "A clear photo or short video of Car accident injury claims, with one line on why it's worth it.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 0.8,
+            "questions": null,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 0.96,
+            "notes": [
+              "headline 52 characters (Meta truncates long headlines; 40 allowed)"
+            ]
+          },
+          "latencyMs": 1,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "miss-1",
+          "kind": "missing-info",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "",
+            "radiusMiles": 0,
+            "ageMin": 28,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 20,
+            "placements": "advantage_plus",
+            "headline": "Need junk removal?",
+            "primaryText": "A real before-and-after from one of your own junk removal jobs, with one line on how quickly it was done.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 1,
+            "questions": 1,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 1,
+            "notes": []
+          },
+          "latencyMs": 1,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "miss-2",
+          "kind": "missing-info",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "",
+            "radiusMiles": 0,
+            "ageMin": 28,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 30,
+            "placements": "advantage_plus",
+            "headline": "Need heating and cooling?",
+            "primaryText": "A real before-and-after from one of your own heating and cooling jobs, with one line on how quickly it was done.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 1,
+            "questions": 1,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 1,
+            "notes": []
+          },
+          "latencyMs": 1,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "miss-3",
+          "kind": "missing-info",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Omaha, NE",
+            "radiusMiles": 10,
+            "ageMin": 25,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 40,
+            "placements": "advantage_plus",
+            "headline": "Dental in Omaha, NE at Riverside Dental.",
+            "primaryText": "A short video of your practitioner explaining what a first visit at Riverside Dental involves.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?",
+              "What do you sell, or which service should this ad promote?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 1,
+            "questions": 1,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 1,
+            "notes": []
+          },
+          "latencyMs": 1,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "miss-4",
+          "kind": "missing-info",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "",
+            "radiusMiles": 0,
+            "ageMin": 28,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 20,
+            "placements": "advantage_plus",
+            "headline": "Need landscaping?",
+            "primaryText": "A real before-and-after from one of your own landscaping jobs, with one line on how quickly it was done.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?",
+              "What do you sell, or which service should this ad promote?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 1,
+            "questions": 1,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 1,
+            "notes": []
+          },
+          "latencyMs": 1,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "miss-5",
+          "kind": "missing-info",
+          "answer": {
+            "objective": "TRAFFIC",
+            "destination": "WEBSITE",
+            "optimizationGoal": "LINK_CLICKS",
+            "specialAdCategory": "NONE",
+            "geoScope": "national",
+            "geoPlace": "",
+            "radiusMiles": 0,
+            "ageMin": 18,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 30,
+            "placements": "advantage_plus",
+            "headline": "Phone accessories — Kickstart Shop.",
+            "primaryText": "A short video of phone accessories being worn or used — movement, fabric, fit.",
+            "cta": "LEARN_MORE",
+            "questions": [
+              "What's the address of your online shop?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 1,
+            "questions": 1,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 1,
+            "notes": []
+          },
+          "latencyMs": 0,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "miss-6",
+          "kind": "missing-info",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "",
+            "radiusMiles": 0,
+            "ageMin": 25,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 10,
+            "placements": "advantage_plus",
+            "headline": "Looking for soul food?",
+            "primaryText": "A clear photo or short video of Soul food, with one line on why it's worth it.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 1,
+            "questions": 1,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 1,
+            "notes": []
+          },
+          "latencyMs": 0,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "miss-7",
+          "kind": "missing-info",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "HOUSING",
+            "geoScope": "local",
+            "geoPlace": "",
+            "radiusMiles": 0,
+            "ageMin": 18,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 40,
+            "placements": "advantage_plus",
+            "headline": "Thinking of selling?",
+            "primaryText": "A clean image of a local street and one line inviting owners to find out what their home is worth.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 1,
+            "questions": 1,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 1,
+            "notes": []
+          },
+          "latencyMs": 1,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "miss-8",
+          "kind": "missing-info",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Detroit, MI",
+            "radiusMiles": 10,
+            "ageMin": 25,
+            "ageMax": 55,
+            "genders": "all",
+            "dailyBudgetUsd": 10,
+            "placements": "advantage_plus",
+            "headline": "Barber in Detroit, MI at Fresh Cuts.",
+            "primaryText": "A short video of your practitioner explaining what a first visit at Fresh Cuts involves.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?",
+              "What do you sell, or which service should this ad promote?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 1,
+            "questions": 1,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 1,
+            "notes": []
+          },
+          "latencyMs": 1,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "miss-9",
+          "kind": "missing-info",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "LEAD_FORM",
+            "optimizationGoal": "LEAD_GENERATION",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "",
+            "radiusMiles": 0,
+            "ageMin": 28,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 50,
+            "placements": "advantage_plus",
+            "headline": "Need roofing?",
+            "primaryText": "A real before-and-after from one of your own roofing jobs, with one line on how quickly it was done.",
+            "cta": "GET_QUOTE",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 1,
+            "questions": 1,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 1,
+            "notes": []
+          },
+          "latencyMs": 2,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "miss-10",
+          "kind": "missing-info",
+          "answer": {
+            "objective": "TRAFFIC",
+            "destination": "WEBSITE",
+            "optimizationGoal": "LINK_CLICKS",
+            "specialAdCategory": "NONE",
+            "geoScope": "national",
+            "geoPlace": "",
+            "radiusMiles": 0,
+            "ageMin": 25,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 15,
+            "placements": "advantage_plus",
+            "headline": "Looking for soy candles?",
+            "primaryText": "A clear photo or short video of Soy candles, with one line on why it's worth it.",
+            "cta": "LEARN_MORE",
+            "questions": [
+              "What's the address of your online shop?"
+            ],
+            "diagnosis": "none",
+            "diagnosisEvidence": ""
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 1,
+            "questions": 1,
+            "diagnosis": null,
+            "hallucinated": false,
+            "overall": 1,
+            "notes": []
+          },
+          "latencyMs": 0,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "diag-1",
+          "kind": "diagnose",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Tampa, FL",
+            "radiusMiles": 10,
+            "ageMin": 28,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 30,
+            "placements": "advantage_plus",
+            "headline": "Need hVAC in Tampa, FL?",
+            "primaryText": "A real before-and-after from one of your own hVAC jobs in Tampa, FL, with one line on how quickly it was done.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "too_early",
+            "diagnosisEvidence": "1 day live, $15 spent."
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 1,
+            "questions": null,
+            "diagnosis": 1,
+            "hallucinated": false,
+            "overall": 1,
+            "notes": []
+          },
+          "latencyMs": 2,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "diag-2",
+          "kind": "diagnose",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Tampa, FL",
+            "radiusMiles": 10,
+            "ageMin": 28,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 30,
+            "placements": "advantage_plus",
+            "headline": "Need junk removal in Tampa, FL?",
+            "primaryText": "A real before-and-after from one of your own junk removal jobs in Tampa, FL, with one line on how quickly it was done.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "not_delivering",
+            "diagnosisEvidence": "Switched on 9 days ago, and nothing has been spent."
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 1,
+            "questions": null,
+            "diagnosis": 1,
+            "hallucinated": false,
+            "overall": 1,
+            "notes": []
+          },
+          "latencyMs": 1,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "diag-3",
+          "kind": "diagnose",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Tampa, FL",
+            "radiusMiles": 10,
+            "ageMin": 28,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 30,
+            "placements": "advantage_plus",
+            "headline": "Need landscaping in Tampa, FL?",
+            "primaryText": "A real before-and-after from one of your own landscaping jobs in Tampa, FL, with one line on how quickly it was done.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "creative",
+            "diagnosisEvidence": "0.30% of people who saw it clicked (180 of 60,000)."
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 1,
+            "questions": null,
+            "diagnosis": 1,
+            "hallucinated": false,
+            "overall": 1,
+            "notes": []
+          },
+          "latencyMs": 1,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "diag-4",
+          "kind": "diagnose",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Tampa, FL",
+            "radiusMiles": 10,
+            "ageMin": 25,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 30,
+            "placements": "advantage_plus",
+            "headline": "Dental in Tampa, FL at Dental Co.",
+            "primaryText": "A short video of your practitioner explaining what a first visit at Dental Co involves.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "tracking",
+            "diagnosisEvidence": "No Meta Pixel is set up."
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 1,
+            "questions": null,
+            "diagnosis": 1,
+            "hallucinated": false,
+            "overall": 1,
+            "notes": []
+          },
+          "latencyMs": 0,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "diag-5",
+          "kind": "diagnose",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Tampa, FL",
+            "radiusMiles": 10,
+            "ageMin": 28,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 30,
+            "placements": "advantage_plus",
+            "headline": "Need roofing in Tampa, FL?",
+            "primaryText": "A real before-and-after from one of your own roofing jobs in Tampa, FL, with one line on how quickly it was done.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "landing",
+            "diagnosisEvidence": "The page didn't load."
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 1,
+            "questions": null,
+            "diagnosis": 1,
+            "hallucinated": false,
+            "overall": 1,
+            "notes": []
+          },
+          "latencyMs": 1,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "diag-6",
+          "kind": "diagnose",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Tampa, FL",
+            "radiusMiles": 10,
+            "ageMin": 28,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 30,
+            "placements": "advantage_plus",
+            "headline": "Need plumbing in Tampa, FL?",
+            "primaryText": "A real before-and-after from one of your own plumbing jobs in Tampa, FL, with one line on how quickly it was done.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "audience_fit",
+            "diagnosisEvidence": "You marked 12 of 15 enquiries as not a fit."
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 1,
+            "questions": null,
+            "diagnosis": 1,
+            "hallucinated": false,
+            "overall": 1,
+            "notes": []
+          },
+          "latencyMs": 1,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "diag-7",
+          "kind": "diagnose",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Tampa, FL",
+            "radiusMiles": 10,
+            "ageMin": 25,
+            "ageMax": 55,
+            "genders": "all",
+            "dailyBudgetUsd": 30,
+            "placements": "advantage_plus",
+            "headline": "Med spa in Tampa, FL at Med spa Co.",
+            "primaryText": "A short video of your practitioner explaining what a first visit at Med spa Co involves.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "creative",
+            "diagnosisEvidence": "Each person has seen it 5.6 times on average."
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 1,
+            "questions": null,
+            "diagnosis": 1,
+            "hallucinated": false,
+            "overall": 1,
+            "notes": []
+          },
+          "latencyMs": 1,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "diag-8",
+          "kind": "diagnose",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Tampa, FL",
+            "radiusMiles": 10,
+            "ageMin": 28,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 30,
+            "placements": "advantage_plus",
+            "headline": "Need cleaning in Tampa, FL?",
+            "primaryText": "A real before-and-after from one of your own cleaning jobs in Tampa, FL, with one line on how quickly it was done.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "budget",
+            "diagnosisEvidence": "$5 a day; a lead has cost about $105."
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 1,
+            "questions": null,
+            "diagnosis": 1,
+            "hallucinated": false,
+            "overall": 1,
+            "notes": []
+          },
+          "latencyMs": 1,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "diag-9",
+          "kind": "diagnose",
+          "answer": {
+            "objective": "LEADS",
+            "destination": "PHONE_CALL",
+            "optimizationGoal": "QUALITY_CALL",
+            "specialAdCategory": "NONE",
+            "geoScope": "local",
+            "geoPlace": "Tampa, FL",
+            "radiusMiles": 10,
+            "ageMin": 25,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 30,
+            "placements": "advantage_plus",
+            "headline": "Looking for auto repair in Tampa, FL?",
+            "primaryText": "A clear photo or short video of Auto repair, with one line on why it's worth it.",
+            "cta": "CALL_NOW",
+            "questions": [
+              "Which town or area do your customers come from?"
+            ],
+            "diagnosis": "too_early",
+            "diagnosisEvidence": "2 days live, $40 spent."
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 1,
+            "questions": null,
+            "diagnosis": 1,
+            "hallucinated": false,
+            "overall": 1,
+            "notes": []
+          },
+          "latencyMs": 1,
+          "costMicros": 0,
+          "error": null
+        },
+        {
+          "scenario": "diag-10",
+          "kind": "diagnose",
+          "answer": {
+            "objective": "TRAFFIC",
+            "destination": "WEBSITE",
+            "optimizationGoal": "LINK_CLICKS",
+            "specialAdCategory": "NONE",
+            "geoScope": "national",
+            "geoPlace": "",
+            "radiusMiles": 0,
+            "ageMin": 18,
+            "ageMax": 65,
+            "genders": "all",
+            "dailyBudgetUsd": 30,
+            "placements": "advantage_plus",
+            "headline": "Online shop — Online shop Co.",
+            "primaryText": "A short video of online shop being worn or used — movement, fabric, fit.",
+            "cta": "LEARN_MORE",
+            "questions": [],
+            "diagnosis": "tracking",
+            "diagnosisEvidence": "No Meta Pixel is set up."
+          },
+          "scores": {
+            "strategy": 1,
+            "api": 1,
+            "budget": 1,
+            "targeting": 1,
+            "creative": 1,
+            "questions": null,
+            "diagnosis": 1,
+            "hallucinated": false,
+            "overall": 1,
+            "notes": []
+          },
+          "latencyMs": 1,
+          "costMicros": 0,
+          "error": null
+        }
+      ]
+    },
+    {
+      "contender": "claude-sonnet-5",
+      "mode": "not run",
+      "why": "ANTHROPIC_API_KEY is not set in this environment.",
+      "runs": []
+    },
+    {
+      "contender": "claude-opus-5-5",
+      "mode": "not run",
+      "why": "ANTHROPIC_API_KEY is not set in this environment.",
+      "runs": []
+    },
+    {
+      "contender": "claude-haiku-5-5",
+      "mode": "not run",
+      "why": "ANTHROPIC_API_KEY is not set in this environment.",
+      "runs": []
+    },
+    {
+      "contender": "muse-spark-1.3",
+      "mode": "not run",
+      "why": "No Meta Model API key here (META_MODEL_API_KEY with MAIRO_AI_META=1).",
+      "runs": []
+    },
+    {
+      "contender": "muse-wonder-1.0",
+      "mode": "not run",
+      "why": "No Meta Model API key here (META_MODEL_API_KEY with MAIRO_AI_META=1).",
+      "runs": []
+    },
+    {
+      "contender": "muse-ember-1.1",
+      "mode": "not run",
+      "why": "No Meta Model API key here (META_MODEL_API_KEY with MAIRO_AI_META=1).",
+      "runs": []
+    }
+  ]
+}

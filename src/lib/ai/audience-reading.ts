@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { AdGoal } from "@/generated/prisma/enums";
 import { agentModel } from "@/lib/ai/model";
 import { aiAvailable } from "@/lib/ai/strategy";
+import { routerEnabled, runTask } from "@/lib/ai/router/router";
 import { interpretAudience, settleReading, type AudienceReading } from "@/lib/campaigns/audience-interpreter";
 
 // The owner's description of their ideal customer, read by the model for what
@@ -32,21 +33,33 @@ export async function readAudience(input: {
   answers?: Record<string, string>;
   /** The Business Brain, for context only. */
   brain?: string;
+  /** For the router's cost records only. */
+  organizationId?: string | null;
 }): Promise<AudienceReading> {
   const rules = interpretAudience(input);
-  if (!aiAvailable() || input.text.trim().length < 3) return rules;
-  try {
-    const { object } = await generateObject({
-      model: agentModel,
-      schema,
-      system: SYSTEM,
-      prompt: [
+  if (input.text.trim().length < 3) return rules;
+  const prompt = [
         input.brain ? `Business profile:\n${input.brain.slice(0, 4000)}` : "",
         `Campaign goal: ${input.goal ?? "not chosen yet"}.`,
         `The owner's description of their ideal customer:\n"""${input.text.slice(0, 1500)}"""`,
         Object.keys(input.answers ?? {}).length ? `Their answers to follow-up questions:\n${Object.entries(input.answers ?? {}).map(([k, v]) => `- ${k}: ${v.slice(0, 300)}`).join("\n")}` : "",
         `What simple rules already read from it (keep consistent with this): ${rules.summary}`,
-      ].filter(Boolean).join("\n\n"),
+  ].filter(Boolean).join("\n\n");
+
+  // The intelligence router (lib/ai/router), when switched on: it picks the
+  // model, falls back on failure and records the call. Same checks after.
+  if (routerEnabled()) {
+    const routed = await runTask({ task: "audience-reading", schema, schemaName: "audience_reading", system: SYSTEM, prompt, organizationId: input.organizationId ?? null });
+    return routed.ok ? settleReading(routed.value, rules) : rules;
+  }
+
+  if (!aiAvailable()) return rules;
+  try {
+    const { object } = await generateObject({
+      model: agentModel,
+      schema,
+      system: SYSTEM,
+      prompt,
       maxOutputTokens: 1500,
       abortSignal: AbortSignal.timeout(25_000),
     });

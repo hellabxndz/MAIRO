@@ -342,7 +342,9 @@ export const NICHES: Niche[] = [
   {
     id: "real_estate",
     label: "Property and lettings",
-    keywords: ["estate agent", "real estate", "property", "letting", "realtor", "rental"],
+    // Meta's Housing special category also covers new homes for sale, so a
+    // home builder is property, not a trade (the longest keyword wins).
+    keywords: ["estate agent", "real estate", "property", "letting", "realtor", "rental", "home builder", "homebuilder", "new homes", "new-build homes", "new build homes", "apartments for rent"],
     summary: "Viewings and enquiries, with listing views as the early signal.",
     actions: [
       {

@@ -428,7 +428,7 @@ export async function interpretAudienceAction(input: {
     const brain = await Promise.race([brainPromptFor(scope.organizationId).catch(() => ""), new Promise<string>((r) => setTimeout(() => r(""), 5_000))]);
     return {
       ok: true,
-      reading: await readAudience({ text, answers, goal: input.goal ?? null, local: Boolean(input.local), specialAdCategory: input.specialAdCategory ?? null, brain }),
+      reading: await readAudience({ text, answers, goal: input.goal ?? null, local: Boolean(input.local), specialAdCategory: input.specialAdCategory ?? null, brain, organizationId: scope.organizationId }),
     };
   } catch (error) {
     console.error("Reading the audience failed:", error);
